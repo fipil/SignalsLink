@@ -1,0 +1,317 @@
+{
+ "editor": {
+  "allAngles": false,
+  "entityTextureMode": false
+ },
+ "textureWidth": 16,
+ "textureHeight": 16,
+ "textures": {
+  "glass": "block/transceiver-ringglass"
+ },
+ "elements": [
+  {
+   "name": "ring_north",
+   "from": [
+    6.4,
+    4,
+    6.4
+   ],
+   "to": [
+    9.6,
+    6,
+    6.9
+   ],
+   "faces": {
+    "north": {
+     "texture": "#glass",
+     "uv": [
+      0,
+      0,
+      3.1999999999999993,
+      2
+     ],
+     "autoUv": false
+    },
+    "east": {
+     "texture": "#glass",
+     "uv": [
+      0,
+      0,
+      0.5,
+      2
+     ],
+     "autoUv": false
+    },
+    "south": {
+     "texture": "#glass",
+     "uv": [
+      0,
+      0,
+      3.1999999999999993,
+      2
+     ],
+     "autoUv": false
+    },
+    "west": {
+     "texture": "#glass",
+     "uv": [
+      0,
+      0,
+      0.5,
+      2
+     ],
+     "autoUv": false
+    },
+    "up": {
+     "texture": "#glass",
+     "uv": [
+      0,
+      0,
+      3.1999999999999993,
+      0.5
+     ],
+     "autoUv": false
+    },
+    "down": {
+     "texture": "#glass",
+     "uv": [
+      0,
+      0,
+      3.1999999999999993,
+      0.5
+     ],
+     "autoUv": false
+    }
+   },
+   "shade": false
+  },
+  {
+   "name": "ring_south",
+   "from": [
+    6.4,
+    4,
+    9.1
+   ],
+   "to": [
+    9.6,
+    6,
+    9.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#glass",
+     "uv": [
+      0,
+      0,
+      3.1999999999999993,
+      2
+     ],
+     "autoUv": false
+    },
+    "east": {
+     "texture": "#glass",
+     "uv": [
+      0,
+      0,
+      0.5,
+      2
+     ],
+     "autoUv": false
+    },
+    "south": {
+     "texture": "#glass",
+     "uv": [
+      0,
+      0,
+      3.1999999999999993,
+      2
+     ],
+     "autoUv": false
+    },
+    "west": {
+     "texture": "#glass",
+     "uv": [
+      0,
+      0,
+      0.5,
+      2
+     ],
+     "autoUv": false
+    },
+    "up": {
+     "texture": "#glass",
+     "uv": [
+      0,
+      0,
+      3.1999999999999993,
+      0.5
+     ],
+     "autoUv": false
+    },
+    "down": {
+     "texture": "#glass",
+     "uv": [
+      0,
+      0,
+      3.1999999999999993,
+      0.5
+     ],
+     "autoUv": false
+    }
+   },
+   "shade": false
+  },
+  {
+   "name": "ring_west",
+   "from": [
+    6.4,
+    4,
+    6.9
+   ],
+   "to": [
+    6.9,
+    6,
+    9.1
+   ],
+   "faces": {
+    "north": {
+     "texture": "#glass",
+     "uv": [
+      0,
+      0,
+      0.5,
+      2
+     ],
+     "autoUv": false
+    },
+    "east": {
+     "texture": "#glass",
+     "uv": [
+      0,
+      0,
+      2.1999999999999993,
+      2
+     ],
+     "autoUv": false
+    },
+    "south": {
+     "texture": "#glass",
+     "uv": [
+      0,
+      0,
+      0.5,
+      2
+     ],
+     "autoUv": false
+    },
+    "west": {
+     "texture": "#glass",
+     "uv": [
+      0,
+      0,
+      2.1999999999999993,
+      2
+     ],
+     "autoUv": false
+    },
+    "up": {
+     "texture": "#glass",
+     "uv": [
+      0,
+      0,
+      0.5,
+      2.1999999999999993
+     ],
+     "autoUv": false
+    },
+    "down": {
+     "texture": "#glass",
+     "uv": [
+      0,
+      0,
+      0.5,
+      2.1999999999999993
+     ],
+     "autoUv": false
+    }
+   },
+   "shade": false
+  },
+  {
+   "name": "ring_east",
+   "from": [
+    9.1,
+    4,
+    6.9
+   ],
+   "to": [
+    9.6,
+    6,
+    9.1
+   ],
+   "faces": {
+    "north": {
+     "texture": "#glass",
+     "uv": [
+      0,
+      0,
+      0.5,
+      2
+     ],
+     "autoUv": false
+    },
+    "east": {
+     "texture": "#glass",
+     "uv": [
+      0,
+      0,
+      2.1999999999999993,
+      2
+     ],
+     "autoUv": false
+    },
+    "south": {
+     "texture": "#glass",
+     "uv": [
+      0,
+      0,
+      0.5,
+      2
+     ],
+     "autoUv": false
+    },
+    "west": {
+     "texture": "#glass",
+     "uv": [
+      0,
+      0,
+      2.1999999999999993,
+      2
+     ],
+     "autoUv": false
+    },
+    "up": {
+     "texture": "#glass",
+     "uv": [
+      0,
+      0,
+      0.5,
+      2.1999999999999993
+     ],
+     "autoUv": false
+    },
+    "down": {
+     "texture": "#glass",
+     "uv": [
+      0,
+      0,
+      0.5,
+      2.1999999999999993
+     ],
+     "autoUv": false
+    }
+   },
+   "shade": false
+  }
+ ]
+}

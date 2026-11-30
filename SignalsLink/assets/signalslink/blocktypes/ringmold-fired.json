@@ -1,0 +1,123 @@
+{
+ "code": "ringmold",
+ "shape": {
+  "base": "block/ringmold"
+ },
+ "blockmaterial": "Ceramic",
+ "creativeinventory": {
+  "general": [
+   "*"
+  ],
+  "signalslink": [
+   "*"
+  ]
+ },
+ "replaceable": 700,
+ "resistance": 1.5,
+ "maxStackSize": 8,
+ "lightAbsorption": 0,
+ "sounds": {
+  "walk": "game:walk/stone",
+  "place": "game:block/planks",
+  "break": "game:block/ceramicbreak"
+ },
+ "collisionbox": {
+  "x1": 0.0625,
+  "y1": 0,
+  "z1": 0.0625,
+  "x2": 0.9375,
+  "y2": 0.125,
+  "z2": 0.9375
+ },
+ "selectionbox": {
+  "x1": 0.0625,
+  "y1": 0,
+  "z1": 0.0625,
+  "x2": 0.9375,
+  "y2": 0.125,
+  "z2": 0.9375
+ },
+ "sideopaque": {
+  "all": false
+ },
+ "sidesolid": {
+  "all": false
+ },
+ "class": "RingMold",
+ "entityClass": "RingMold",
+ "behaviors": [
+  {
+   "name": "UnstableFalling"
+  }
+ ],
+ "entityBehaviors": [
+  {
+   "name": "TemperatureSensitive"
+  }
+ ],
+ "variantgroups": [
+  {
+   "code": "color",
+   "states": [
+    "blue",
+    "fire",
+    "black",
+    "brown",
+    "cream",
+    "earthyorange",
+    "gray",
+    "orange",
+    "red",
+    "tan"
+   ]
+  },
+  {
+   "code": "materialtype",
+   "states": [
+    "fired"
+   ]
+  }
+ ],
+ "textures": {
+  "clay": {
+   "base": "game:block/clay/hardened/{color}"
+  }
+ },
+ "attributes": {
+  "requiredUnits": 100,
+  "fillHeight": 1,
+  "moldrackable": true,
+  "onmoldrackTransform": {
+   "rotation": {
+    "z": 90
+   }
+  },
+  "fillQuadsByLevel": [
+   {
+    "x1": 2,
+    "z1": 2,
+    "x2": 14,
+    "z2": 14
+   }
+  ],
+  "drop": {
+   "type": "item",
+   "code": "modulatorring",
+   "quantity": 4
+  },
+  "shatteredShape": {
+   "base": "game:block/clay/mold/shattered-ingot"
+  },
+  "handbook": {
+   "extraSections": [
+    {
+     "title": "signalslink:block-handbooktitle-signalslink",
+     "text": "signalslink:block-handbooktext-ringmold"
+    }
+   ],
+   "groupBy": [
+    "ringmold-*-fired"
+   ]
+  }
+ }
+}

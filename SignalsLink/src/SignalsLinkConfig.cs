@@ -94,6 +94,16 @@ namespace SignalsLink.src
 
         public int TaxiWaitMinutes = 5;
 
+        [JsonProperty("ModulatorChannelsPerPlayer-description")]
+        public string ModulatorChannelsPerPlayerDescription =
+            "TRANSCEIVER. How many channels one player may claim by casting modulator rings. A channel is "
+            + "the pigment mix of the ring; the first player to pour it owns it and nobody else can cast it. "
+            + "At 3 every player gets three channels, so channels stay scarce and nobody steps on "
+            + "another's. Lower it on a crowded server, raise it on a small one. Claims already made are kept; /slchannels lists, "
+            + "releases and assigns them (privilege signalslink-channels).";
+
+        public int ModulatorChannelsPerPlayer = 3;
+
         [JsonProperty("AnchorsEnabled-description")]
         public string AnchorsEnabledDescription =
             "Set to false to switch chunk anchors off on this server altogether. Placed anchors "
@@ -123,6 +133,7 @@ namespace SignalsLink.src
             if (AnchorApproachBlocks < 0) { AnchorApproachBlocks = 160; valid = false; }
             if (TaxiSummonMaxBlocks < 0) { TaxiSummonMaxBlocks = 2000; valid = false; }
             if (TaxiWaitMinutes < 0) { TaxiWaitMinutes = 5; valid = false; }
+            if (ModulatorChannelsPerPlayer < 0) { ModulatorChannelsPerPlayer = 3; valid = false; }
             return valid;
         }
     }

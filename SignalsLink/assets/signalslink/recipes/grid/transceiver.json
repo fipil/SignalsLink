@@ -1,0 +1,15 @@
+{
+	"ingredientPattern": "WRL,EIE,PPP",
+	"ingredients": {
+		"W": { "type": "item", "code": "game:wrench-*", "isTool": true, "toolDurabilityCost": 2 },
+		"L": { "type": "item", "code": "game:solderingiron", "isTool": true, "toolDurabilityCost": 3 },
+		"R": { "type": "item", "code": "signalslink:modulatorring" },
+		"E": { "type": "item", "code": "signals:el_wire" },
+		"I": { "type": "item", "code": "game:metalbit-iron", "quantity": 4 },
+		"P": { "type": "item", "code": "game:plank-*" }
+	},
+	"width": 3,
+	"height": 3,
+	"copyAttributesFrom": "R",
+	"output": { "type": "block", "code": "signalslink:transceiver-off-north-down", "quantity": 1 }
+}

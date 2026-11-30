@@ -1,0 +1,156 @@
+{
+ "code": "modulatorring",
+ "class": "ItemModulatorRing",
+ "maxstacksize": 64,
+ "creativeinventoryStacks": [
+  {
+   "tabs": [
+    "general",
+    "signalslink"
+   ],
+   "stacks": [
+    {
+     "type": "item",
+     "code": "modulatorring",
+     "attributes": {
+      "channel": "6-0-0"
+     }
+    },
+    {
+     "type": "item",
+     "code": "modulatorring",
+     "attributes": {
+      "channel": "0-6-0"
+     }
+    },
+    {
+     "type": "item",
+     "code": "modulatorring",
+     "attributes": {
+      "channel": "0-0-6"
+     }
+    },
+    {
+     "type": "item",
+     "code": "modulatorring",
+     "attributes": {
+      "channel": "6-6-0"
+     }
+    },
+    {
+     "type": "item",
+     "code": "modulatorring",
+     "attributes": {
+      "channel": "0-6-6"
+     }
+    },
+    {
+     "type": "item",
+     "code": "modulatorring",
+     "attributes": {
+      "channel": "6-0-6"
+     }
+    },
+    {
+     "type": "item",
+     "code": "modulatorring",
+     "attributes": {
+      "channel": "6-3-0"
+     }
+    },
+    {
+     "type": "item",
+     "code": "modulatorring",
+     "attributes": {
+      "channel": "5-5-5"
+     }
+    }
+   ]
+  }
+ ],
+ "shape": {
+  "base": "item/modulatorring"
+ },
+ "attributes": {
+  "handbook": {
+   "extraSections": [
+    {
+     "title": "signalslink:block-handbooktitle-signalslink",
+     "text": "signalslink:item-handbooktext-modulatorring"
+    }
+   ]
+  }
+ },
+ "guiTransform": {
+  "translation": {
+   "x": -2.5,
+   "y": -2.5,
+   "z": 0
+  },
+  "rotation": {
+   "x": 149,
+   "y": -36,
+   "z": 0
+  },
+  "origin": {
+   "x": 0.5,
+   "y": 0.25,
+   "z": 0.5
+  },
+  "scale": 1.2
+ },
+ "fpHandTransform": {
+  "translation": {
+   "x": 0,
+   "y": 0.1,
+   "z": 0
+  },
+  "rotation": {
+   "x": 0,
+   "y": -20,
+   "z": 0
+  },
+  "origin": {
+   "x": 0.5,
+   "y": 0.25,
+   "z": 0.5
+  },
+  "scale": 1.2
+ },
+ "tpHandTransform": {
+  "translation": {
+   "x": -0.77,
+   "y": -0.15,
+   "z": -0.64
+  },
+  "rotation": {
+   "x": 0,
+   "y": -71,
+   "z": 18
+  },
+  "origin": {
+   "x": 0.5,
+   "y": 0.25,
+   "z": 0.5
+  },
+  "scale": 0.6
+ },
+ "groundTransform": {
+  "translation": {
+   "x": 0,
+   "y": 0,
+   "z": 0
+  },
+  "rotation": {
+   "x": 0,
+   "y": 0,
+   "z": 0
+  },
+  "origin": {
+   "x": 0.5,
+   "y": 0,
+   "z": 0.5
+  },
+  "scale": 2.5
+ }
+}

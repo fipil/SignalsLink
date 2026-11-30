@@ -1,0 +1,192 @@
+{
+ "code": "ringmold",
+ "shape": {
+  "base": "block/ringmold"
+ },
+ "blockmaterial": "Ceramic",
+ "creativeinventory": {
+  "general": [
+   "*"
+  ],
+  "signalslink": [
+   "*"
+  ]
+ },
+ "replaceable": 700,
+ "resistance": 1.5,
+ "maxStackSize": 8,
+ "lightAbsorption": 0,
+ "sounds": {
+  "walk": "game:walk/stone",
+  "place": "game:block/planks",
+  "break": "game:block/ceramicbreak"
+ },
+ "collisionbox": {
+  "x1": 0.0625,
+  "y1": 0,
+  "z1": 0.0625,
+  "x2": 0.9375,
+  "y2": 0.125,
+  "z2": 0.9375
+ },
+ "selectionbox": {
+  "x1": 0.0625,
+  "y1": 0,
+  "z1": 0.0625,
+  "x2": 0.9375,
+  "y2": 0.125,
+  "z2": 0.9375
+ },
+ "sideopaque": {
+  "all": false
+ },
+ "sidesolid": {
+  "all": false
+ },
+ "class": "Block",
+ "behaviors": [
+  {
+   "name": "GroundStorable",
+   "properties": {
+    "layout": "SingleCenter"
+   }
+  },
+  {
+   "name": "Unplaceable"
+  },
+  {
+   "name": "RightClickPickup"
+  }
+ ],
+ "variantgroups": [
+  {
+   "code": "color",
+   "states": [
+    "blue",
+    "red",
+    "fire"
+   ]
+  },
+  {
+   "code": "materialtype",
+   "states": [
+    "raw"
+   ]
+  }
+ ],
+ "textures": {
+  "clay": {
+   "base": "game:block/clay/{color}clay"
+  }
+ },
+ "attributes": {
+  "handbook": {
+   "extraSections": [
+    {
+     "title": "signalslink:block-handbooktitle-signalslink",
+     "text": "signalslink:block-handbooktext-ringmold"
+    }
+   ],
+   "groupBy": [
+    "ringmold-*-raw"
+   ]
+  }
+ },
+ "attributesByType": {
+  "ringmold-red-raw": {
+   "beehivekiln": {
+    "0": {
+     "type": "block",
+     "code": "ringmold-tan-fired"
+    },
+    "1": {
+     "type": "block",
+     "code": "ringmold-orange-fired"
+    },
+    "2": {
+     "type": "block",
+     "code": "ringmold-red-fired"
+    },
+    "3": {
+     "type": "block",
+     "code": "ringmold-brown-fired"
+    }
+   }
+  },
+  "ringmold-blue-raw": {
+   "beehivekiln": {
+    "0": {
+     "type": "block",
+     "code": "ringmold-cream-fired"
+    },
+    "1": {
+     "type": "block",
+     "code": "ringmold-gray-fired"
+    },
+    "2": {
+     "type": "block",
+     "code": "ringmold-black-fired"
+    },
+    "3": {
+     "type": "block",
+     "code": "ringmold-black-fired"
+    }
+   }
+  },
+  "ringmold-fire-raw": {
+   "beehivekiln": {
+    "0": {
+     "type": "block",
+     "code": "ringmold-fire-fired"
+    },
+    "1": {
+     "type": "block",
+     "code": "ringmold-fire-fired"
+    },
+    "2": {
+     "type": "block",
+     "code": "ringmold-fire-fired"
+    },
+    "3": {
+     "type": "block",
+     "code": "ringmold-fire-fired"
+    }
+   }
+  }
+ },
+ "combustiblePropsByType": {
+  "ringmold-fire-raw": {
+   "meltingPoint": 650,
+   "meltingDuration": 45,
+   "smeltedRatio": 1,
+   "smeltingType": "fire",
+   "smeltedStack": {
+    "type": "block",
+    "code": "ringmold-fire-fired"
+   },
+   "requiresContainer": false
+  },
+  "ringmold-blue-raw": {
+   "meltingPoint": 650,
+   "meltingDuration": 45,
+   "smeltedRatio": 1,
+   "smeltingType": "fire",
+   "smeltedStack": {
+    "type": "block",
+    "code": "ringmold-blue-fired"
+   },
+   "requiresContainer": false
+  },
+  "ringmold-red-raw": {
+   "meltingPoint": 650,
+   "meltingDuration": 45,
+   "smeltedRatio": 1,
+   "smeltingType": "fire",
+   "smeltedStack": {
+    "type": "block",
+    "code": "ringmold-earthyorange-fired"
+   },
+   "requiresContainer": false
+  }
+ }
+}

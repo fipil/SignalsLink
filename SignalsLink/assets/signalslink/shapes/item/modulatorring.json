@@ -1,0 +1,313 @@
+{
+ "editor": {
+  "allAngles": false,
+  "entityTextureMode": false
+ },
+ "textureWidth": 16,
+ "textureHeight": 16,
+ "textures": {
+  "ring": "item/modulatorring"
+ },
+ "elements": [
+  {
+   "name": "ring_north",
+   "from": [
+    1.6,
+    0,
+    1.6
+   ],
+   "to": [
+    14.4,
+    8,
+    3.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#ring",
+     "uv": [
+      0,
+      0,
+      12.8,
+      8
+     ],
+     "autoUv": false
+    },
+    "east": {
+     "texture": "#ring",
+     "uv": [
+      0,
+      0,
+      2.0,
+      8
+     ],
+     "autoUv": false
+    },
+    "south": {
+     "texture": "#ring",
+     "uv": [
+      0,
+      0,
+      12.8,
+      8
+     ],
+     "autoUv": false
+    },
+    "west": {
+     "texture": "#ring",
+     "uv": [
+      0,
+      0,
+      2.0,
+      8
+     ],
+     "autoUv": false
+    },
+    "up": {
+     "texture": "#ring",
+     "uv": [
+      0,
+      0,
+      12.8,
+      2.0
+     ],
+     "autoUv": false
+    },
+    "down": {
+     "texture": "#ring",
+     "uv": [
+      0,
+      0,
+      12.8,
+      2.0
+     ],
+     "autoUv": false
+    }
+   }
+  },
+  {
+   "name": "ring_south",
+   "from": [
+    1.6,
+    0,
+    12.4
+   ],
+   "to": [
+    14.4,
+    8,
+    14.4
+   ],
+   "faces": {
+    "north": {
+     "texture": "#ring",
+     "uv": [
+      0,
+      0,
+      12.8,
+      8
+     ],
+     "autoUv": false
+    },
+    "east": {
+     "texture": "#ring",
+     "uv": [
+      0,
+      0,
+      2.0,
+      8
+     ],
+     "autoUv": false
+    },
+    "south": {
+     "texture": "#ring",
+     "uv": [
+      0,
+      0,
+      12.8,
+      8
+     ],
+     "autoUv": false
+    },
+    "west": {
+     "texture": "#ring",
+     "uv": [
+      0,
+      0,
+      2.0,
+      8
+     ],
+     "autoUv": false
+    },
+    "up": {
+     "texture": "#ring",
+     "uv": [
+      0,
+      0,
+      12.8,
+      2.0
+     ],
+     "autoUv": false
+    },
+    "down": {
+     "texture": "#ring",
+     "uv": [
+      0,
+      0,
+      12.8,
+      2.0
+     ],
+     "autoUv": false
+    }
+   }
+  },
+  {
+   "name": "ring_west",
+   "from": [
+    1.6,
+    0,
+    3.6
+   ],
+   "to": [
+    3.6,
+    8,
+    12.4
+   ],
+   "faces": {
+    "north": {
+     "texture": "#ring",
+     "uv": [
+      0,
+      0,
+      2.0,
+      8
+     ],
+     "autoUv": false
+    },
+    "east": {
+     "texture": "#ring",
+     "uv": [
+      0,
+      0,
+      8.8,
+      8
+     ],
+     "autoUv": false
+    },
+    "south": {
+     "texture": "#ring",
+     "uv": [
+      0,
+      0,
+      2.0,
+      8
+     ],
+     "autoUv": false
+    },
+    "west": {
+     "texture": "#ring",
+     "uv": [
+      0,
+      0,
+      8.8,
+      8
+     ],
+     "autoUv": false
+    },
+    "up": {
+     "texture": "#ring",
+     "uv": [
+      0,
+      0,
+      2.0,
+      8.8
+     ],
+     "autoUv": false
+    },
+    "down": {
+     "texture": "#ring",
+     "uv": [
+      0,
+      0,
+      2.0,
+      8.8
+     ],
+     "autoUv": false
+    }
+   }
+  },
+  {
+   "name": "ring_east",
+   "from": [
+    12.4,
+    0,
+    3.6
+   ],
+   "to": [
+    14.4,
+    8,
+    12.4
+   ],
+   "faces": {
+    "north": {
+     "texture": "#ring",
+     "uv": [
+      0,
+      0,
+      2.0,
+      8
+     ],
+     "autoUv": false
+    },
+    "east": {
+     "texture": "#ring",
+     "uv": [
+      0,
+      0,
+      8.8,
+      8
+     ],
+     "autoUv": false
+    },
+    "south": {
+     "texture": "#ring",
+     "uv": [
+      0,
+      0,
+      2.0,
+      8
+     ],
+     "autoUv": false
+    },
+    "west": {
+     "texture": "#ring",
+     "uv": [
+      0,
+      0,
+      8.8,
+      8
+     ],
+     "autoUv": false
+    },
+    "up": {
+     "texture": "#ring",
+     "uv": [
+      0,
+      0,
+      2.0,
+      8.8
+     ],
+     "autoUv": false
+    },
+    "down": {
+     "texture": "#ring",
+     "uv": [
+      0,
+      0,
+      2.0,
+      8.8
+     ],
+     "autoUv": false
+    }
+   }
+  }
+ ]
+}

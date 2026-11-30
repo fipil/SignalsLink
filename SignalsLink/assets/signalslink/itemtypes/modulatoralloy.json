@@ -1,0 +1,16 @@
+{
+	"code": "modulatoralloy",
+	"maxstacksize": 64,
+	"variantgroups": [
+		{ "code": "metal", "states": ["modulator"] }
+	],
+	"texture": { "base": "item/modulatoralloy" },
+	"combustibleProps": {
+		"meltingPoint": 961,
+		"meltingDuration": 30
+	},
+	"attributes": {
+		"handbook": { "exclude": true }
+	},
+	"guiTransform": { "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": 1.6 }
+}

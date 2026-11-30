@@ -15,7 +15,7 @@ using SignalsLink.src.signals.link;
 [assembly: ModInfo("Signals Link", "signalslink",
     Description = "Extends Signals mod with sensors and control elements for interacting with other mods and vanilla blocks.",
     Website = "",
-    Version = "1.1.2",
+    Version = "1.1.3",
     Authors = new[] { "fipil" }
 )]
 
@@ -72,6 +72,13 @@ namespace SignalsLink.src
             api.RegisterBlockClass("Clock", typeof(SignalsLink.src.signals.clock.BlockClock));
             api.RegisterBlockEntityClass("BlockEntityClock", typeof(SignalsLink.src.signals.clock.BEClock));
             api.RegisterBlockEntityClass("YardSign", typeof(SignalsLink.src.signals.yard.BEYardSign));
+
+            // Transceiver - wireless signal on a cast channel
+            api.RegisterBlockClass("Transceiver", typeof(SignalsLink.src.signals.transceiver.BlockTransceiver));
+            api.RegisterBlockEntityClass("BlockEntityTransceiver", typeof(SignalsLink.src.signals.transceiver.BETransceiver));
+            api.RegisterBlockClass("RingMold", typeof(SignalsLink.src.signals.transceiver.BlockRingMold));
+            api.RegisterBlockEntityClass("RingMold", typeof(SignalsLink.src.signals.transceiver.BERingMold));
+            api.RegisterItemClass("ItemModulatorRing", typeof(SignalsLink.src.signals.transceiver.ItemModulatorRing));
 
             api.RegisterBlockEntityClass("BlockEntitySleeveDamper", typeof(SignalsLink.src.signals.sleeve.BlockEntitySleeveDamper));
             api.RegisterBlockEntityClass("BlockEntityHoseValve", typeof(BlockEntityHoseValve));
