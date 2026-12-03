@@ -94,6 +94,9 @@
  "textures": {
   "clay": {
    "base": "game:block/clay/hardened/{color}"
+  },
+  "bed": {
+   "base": "block/transceiver-ringglass"
   }
  },
  "attributes": {

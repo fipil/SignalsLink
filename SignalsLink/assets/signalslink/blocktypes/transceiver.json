@@ -173,6 +173,11 @@
   }
  },
  "blockmaterial": "Metal",
+ "textures": {
+  "glass": {
+   "base": "block/transceiver-ringglass"
+  }
+ },
  "lightAbsorption": 0,
  "drawtype": "json",
  "replaceable": 500,

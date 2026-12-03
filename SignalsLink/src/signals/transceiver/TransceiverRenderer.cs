@@ -13,6 +13,10 @@ namespace SignalsLink.src.signals.transceiver;
 public sealed class TransceiverRenderer : ModSystem, IRenderer
 {
     private static readonly Vec4f Dark = new(.09f, .09f, .11f, 1f);
+    // settled in game 2026-12-03: lit, no colour added to the glow, the glass slightly darkened so its pattern shows
+    private const int GlowStrength = 205;
+    private const float GlowAlpha = 0f;
+    private const float TintScale = .6f;
 
     public double RenderOrder => .5;
     public int RenderRange => 48;
@@ -58,9 +62,9 @@ public sealed class TransceiverRenderer : ModSystem, IRenderer
             {
                 var (r, g, b) = channel.Light;
                 // lit from within, but not so hard that the glass pattern washes out to one flat colour
-                prog.RgbaTint = new Vec4f(r, g, b, 1f);
-                prog.RgbaGlowIn = new Vec4f(r, g, b, .3f);
-                prog.ExtraGlow = 150;
+                prog.RgbaTint = new Vec4f(r * TintScale, g * TintScale, b * TintScale, 1f);
+                prog.RgbaGlowIn = new Vec4f(r, g, b, GlowAlpha);
+                prog.ExtraGlow = GlowStrength;
             }
             else
             {
