@@ -37,11 +37,17 @@ public sealed class ChannelClaims
 
     public Verdict TryClaim(Channel channel, string playerUid, string playerName, int limit, double nowHours)
     {
+        var verdict = Preview(channel, playerUid, limit);
+        if (verdict == Verdict.Granted) claims[channel] = new Claim(playerUid, playerName, nowHours);
+        return verdict;
+    }
+
+    /// <summary>What a claim would come to, without making it: how the bed knows when to turn grey.</summary>
+    public Verdict Preview(Channel channel, string playerUid, int limit)
+    {
         if (claims.TryGetValue(channel, out var existing))
             return existing.PlayerUid == playerUid ? Verdict.Owned : Verdict.Taken;
-        if (CountOf(playerUid) >= limit) return Verdict.OverLimit;
-        claims[channel] = new Claim(playerUid, playerName, nowHours);
-        return Verdict.Granted;
+        return CountOf(playerUid) >= limit ? Verdict.OverLimit : Verdict.Granted;
     }
 
     /// <summary>Admin: the channel is this player's regardless of the limit.</summary>

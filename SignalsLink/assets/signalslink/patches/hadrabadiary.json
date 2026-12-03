@@ -1,0 +1,51 @@
+[
+ {
+  "side": "server",
+  "file": "game:config/tradelists/trader-treasurehunter.json",
+  "op": "add",
+  "path": "/selling/list/-",
+  "value": {
+   "code": "signalslink:hadrabadiary",
+   "type": "item",
+   "stacksize": 1,
+   "stock": {
+    "avg": 0.3,
+    "var": 0.4
+   },
+   "price": {
+    "avg": 100,
+    "var": 0
+   }
+  }
+ },
+ {
+  "side": "server",
+  "file": "game:blocktypes/clay/lootvessel.json",
+  "op": "add",
+  "path": "/attributes/lootListByType/*-tool/-",
+  "value": {
+   "type": "item",
+   "chance": 0.04,
+   "minQuantity": 1,
+   "maxQuantity": 1,
+   "codes": [
+    "signalslink:hadrabadiary"
+   ]
+  }
+ },
+ {
+  "side": "server",
+  "file": "game:blocktypes/clay/lootvessel.json",
+  "op": "add",
+  "path": "/attributes/lootListByType/*-forage/-",
+  "value": {
+   "type": "item",
+   "chance": 0.02,
+   "minQuantity": 1,
+   "maxQuantity": 1,
+   "codes": [
+    "signalslink:hadrabadiary"
+   ]
+  }
+ }
+]

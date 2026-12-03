@@ -2,72 +2,14 @@
  "code": "modulatorring",
  "class": "ItemModulatorRing",
  "maxstacksize": 64,
- "creativeinventoryStacks": [
-  {
-   "tabs": [
-    "general",
-    "signalslink"
-   ],
-   "stacks": [
-    {
-     "type": "item",
-     "code": "modulatorring",
-     "attributes": {
-      "channel": "6-0-0"
-     }
-    },
-    {
-     "type": "item",
-     "code": "modulatorring",
-     "attributes": {
-      "channel": "0-6-0"
-     }
-    },
-    {
-     "type": "item",
-     "code": "modulatorring",
-     "attributes": {
-      "channel": "0-0-6"
-     }
-    },
-    {
-     "type": "item",
-     "code": "modulatorring",
-     "attributes": {
-      "channel": "6-6-0"
-     }
-    },
-    {
-     "type": "item",
-     "code": "modulatorring",
-     "attributes": {
-      "channel": "0-6-6"
-     }
-    },
-    {
-     "type": "item",
-     "code": "modulatorring",
-     "attributes": {
-      "channel": "6-0-6"
-     }
-    },
-    {
-     "type": "item",
-     "code": "modulatorring",
-     "attributes": {
-      "channel": "6-3-0"
-     }
-    },
-    {
-     "type": "item",
-     "code": "modulatorring",
-     "attributes": {
-      "channel": "5-5-5"
-     }
-    }
-   ]
-  }
- ],
+ "creativeinventory": {
+  "general": [
+   "*"
+  ],
+  "signalslink": [
+   "*"
+  ]
+ },
  "shape": {
   "base": "item/modulatorring"
  },
@@ -83,8 +25,8 @@
  },
  "guiTransform": {
   "translation": {
-   "x": -2.5,
-   "y": -2.5,
+   "x": 2.5,
+   "y": 1.5,
    "z": 0
   },
   "rotation": {

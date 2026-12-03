@@ -57,9 +57,10 @@ public sealed class TransceiverRenderer : ModSystem, IRenderer
             if (be.Charged && be.Channel is Channel channel)
             {
                 var (r, g, b) = channel.Light;
+                // lit from within, but not so hard that the glass pattern washes out to one flat colour
                 prog.RgbaTint = new Vec4f(r, g, b, 1f);
-                prog.RgbaGlowIn = new Vec4f(r, g, b, .7f);
-                prog.ExtraGlow = 255;
+                prog.RgbaGlowIn = new Vec4f(r, g, b, .3f);
+                prog.ExtraGlow = 150;
             }
             else
             {

@@ -1,0 +1,145 @@
+{
+ "code": "hadrabadiary",
+ "class": "ItemHadrabaDiary",
+ "maxstacksize": 1,
+ "behaviors": [
+  {
+   "name": "GroundStorable",
+   "properties": {
+    "layout": "Quadrants",
+    "collisionBox": {
+     "x1": 0,
+     "y1": 0,
+     "z1": 0,
+     "x2": 1,
+     "y2": 0.125,
+     "z2": 1
+    }
+   }
+  }
+ ],
+ "attributes": {
+  "displaycaseable": true,
+  "shelvable": true,
+  "bookshelveable": true,
+  "readable": true,
+  "textCodes": [
+   "signalslink:hadrabadiary-page1",
+   "signalslink:hadrabadiary-page2",
+   "signalslink:hadrabadiary-page3",
+   "signalslink:hadrabadiary-page4",
+   "signalslink:hadrabadiary-page5",
+   "signalslink:hadrabadiary-page6"
+  ],
+  "groundStorageTransform": {
+   "translation": {
+    "x": 0.12,
+    "y": 0,
+    "z": -0.04
+   },
+   "rotation": {
+    "x": 0,
+    "y": 35,
+    "z": 90
+   },
+   "origin": {
+    "x": 0.5,
+    "y": 0.05,
+    "z": 0.5
+   }
+  },
+  "displayable": {
+   "shelf": {
+    "category": "book",
+    "size": {
+     "width": 2,
+     "height": 5,
+     "length": 6
+    },
+    "randYRotAngle": 0
+   }
+  },
+  "handbook": {
+   "extraSections": [
+    {
+     "title": "signalslink:block-handbooktitle-signalslink",
+     "text": "signalslink:item-handbooktext-hadrabadiary"
+    }
+   ]
+  }
+ },
+ "shape": {
+  "base": "game:block/clutter/bookshelves/small-normal"
+ },
+ "textures": {
+  "cover": {
+   "base": "item/hadrabadiary"
+  }
+ },
+ "creativeinventory": {
+  "general": [
+   "*"
+  ],
+  "signalslink": [
+   "*"
+  ]
+ },
+ "guiTransform": {
+  "translation": {
+   "x": 0,
+   "y": 0,
+   "z": 0
+  },
+  "rotation": {
+   "x": -180,
+   "y": 123,
+   "z": 33
+  },
+  "origin": {
+   "x": 0.48,
+   "y": 0.21,
+   "z": 0.5
+  },
+  "scaleXyz": {
+   "x": -3.23,
+   "y": 3.23,
+   "z": 3.23
+  }
+ },
+ "tpHandTransform": {
+  "translation": {
+   "x": -0.79,
+   "y": -0.36,
+   "z": -0.73
+  },
+  "rotation": {
+   "x": 0,
+   "y": -84,
+   "z": 7
+  },
+  "origin": {
+   "x": 0.5,
+   "y": 0.1,
+   "z": 0.5
+  },
+  "scale": 0.67
+ },
+ "groundTransform": {
+  "translation": {
+   "x": 0,
+   "y": 0,
+   "z": 0
+  },
+  "rotation": {
+   "x": 0,
+   "y": 0,
+   "z": 90
+  },
+  "origin": {
+   "x": 0.41,
+   "y": 0,
+   "z": 0.5
+  },
+  "scale": 3.4
+ }
+}

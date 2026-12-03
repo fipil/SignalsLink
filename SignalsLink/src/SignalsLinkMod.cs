@@ -79,6 +79,7 @@ namespace SignalsLink.src
             api.RegisterBlockClass("RingMold", typeof(SignalsLink.src.signals.transceiver.BlockRingMold));
             api.RegisterBlockEntityClass("RingMold", typeof(SignalsLink.src.signals.transceiver.BERingMold));
             api.RegisterItemClass("ItemModulatorRing", typeof(SignalsLink.src.signals.transceiver.ItemModulatorRing));
+            api.RegisterItemClass("ItemHadrabaDiary", typeof(SignalsLink.src.signals.transceiver.ItemHadrabaDiary));
 
             api.RegisterBlockEntityClass("BlockEntitySleeveDamper", typeof(SignalsLink.src.signals.sleeve.BlockEntitySleeveDamper));
             api.RegisterBlockEntityClass("BlockEntityHoseValve", typeof(BlockEntityHoseValve));

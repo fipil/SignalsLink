@@ -7,20 +7,19 @@ namespace SignalsLink.Tests;
 public class ChannelTests
 {
     [Fact]
-    public void There_are_332_channels()
+    public void There_are_999_channels()
     {
         Assert.Equal(Channel.Count, Channel.All().Count());
     }
 
     [Theory]
-    [InlineData(0, 0, 0, false)]    // fifteen borax: black, no channel
-    [InlineData(6, 6, 6, false)]    // eighteen pigments do not fit fifteen slots
-    [InlineData(6, 6, 4, false)]
-    [InlineData(6, 6, 3, true)]
-    [InlineData(7, 0, 0, false)]
+    [InlineData(0, 0, 0, false)]    // an empty bed is no channel
+    [InlineData(9, 9, 9, true)]
+    [InlineData(10, 0, 0, false)]
     [InlineData(1, 0, 0, true)]
     [InlineData(0, 0, 5, true)]
-    public void Validity_follows_the_recipe_limits(int r, int g, int b, bool valid)
+    [InlineData(-1, 0, 5, false)]
+    public void Validity_is_zero_to_nine_each_and_not_all_zero(int r, int g, int b, bool valid)
     {
         Assert.Equal(valid, new Channel(r, g, b).IsValid);
     }
@@ -28,7 +27,7 @@ public class ChannelTests
     [Fact]
     public void Identity_is_the_exact_triple_not_the_colour()
     {
-        Assert.NotEqual(new Channel(1, 0, 0), new Channel(6, 0, 0));
+        Assert.NotEqual(new Channel(1, 0, 0), new Channel(9, 0, 0));
         Assert.Equal(new Channel(2, 1, 0).Light, new Channel(6, 3, 0).Light);
         Assert.Equal(0xFF0000, new Channel(1, 0, 0).LightRgb);
         Assert.Equal(0xFF8000, new Channel(2, 1, 0).LightRgb);
@@ -38,16 +37,15 @@ public class ChannelTests
     [Fact]
     public void Code_and_label_round_trip()
     {
-        var c = new Channel(6, 0, 3);
-        Assert.Equal("6-0-3", c.Code);
-        Assert.Equal("6·0·3", c.Label);
-        Assert.Equal(6, c.Borax);
-        Assert.True(Channel.TryParse("6-0-3", out var parsed));
+        var c = new Channel(9, 0, 3);
+        Assert.Equal("9-0-3", c.Code);
+        Assert.Equal("9·0·3", c.Label);
+        Assert.True(Channel.TryParse("9-0-3", out var parsed));
         Assert.Equal(c, parsed);
         Assert.True(Channel.TryParse(c.Label, out parsed));
         Assert.Equal(c, parsed);
         Assert.False(Channel.TryParse("0-0-0", out _));
-        Assert.False(Channel.TryParse("6-6", out _));
+        Assert.False(Channel.TryParse("9-9", out _));
         Assert.False(Channel.TryParse(null, out _));
     }
 }

@@ -58,4 +58,16 @@ public class ChannelClaimsTests
         Assert.Empty(ChannelClaims.FromBytes(null).All);
         Assert.Null(ChannelClaims.FromBytes(new byte[] { 99, 0, 0, 0 }));
     }
+    [Fact]
+    public void Preview_tells_the_verdict_without_claiming()
+    {
+        var claims = new ChannelClaims();
+        Assert.Equal(ChannelClaims.Verdict.Granted, claims.Preview(Red, "a", 1));
+        Assert.Equal(0, claims.Count);
+        claims.TryClaim(Red, "a", "Alice", 1, 0);
+        Assert.Equal(ChannelClaims.Verdict.Owned, claims.Preview(Red, "a", 1));
+        Assert.Equal(ChannelClaims.Verdict.Taken, claims.Preview(Red, "b", 1));
+        Assert.Equal(ChannelClaims.Verdict.OverLimit, claims.Preview(Blue, "a", 1));
+        Assert.Equal(ChannelClaims.Verdict.Granted, claims.Preview(Blue, "a", 2));
+    }
 }

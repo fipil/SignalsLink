@@ -1,0 +1,11 @@
+{
+	"ingredients": [
+		{ "type": "item", "code": "game:ingot-silver", "minratio": 0.07, "maxratio": 0.13 },
+		{ "type": "item", "code": "game:ingot-gold", "minratio": 0.07, "maxratio": 0.13 },
+		{ "type": "item", "code": "game:ingot-nickel", "minratio": 0.77, "maxratio": 0.83 }
+	],
+	"output": {
+		"type": "item",
+		"code": "signalslink:modulatoralloy-modulator"
+	}
+}

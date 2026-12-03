@@ -84,7 +84,7 @@ public class BETransceiver : BlockEntity, IBESignalReceptor
     public void Adopt(ITreeAttribute attributes)
     {
         if (attributes == null) return;
-        if (transceiver.Channel.TryParse(attributes.GetString(ModulatorCasting.ChannelAttr), out var channel)) Channel = channel;
+        if (transceiver.Channel.TryParse(attributes.GetString(Modulator.ChannelAttr), out var channel)) Channel = channel;
         Charge.Restore(attributes.GetInt(BlockTransceiver.UnitsAttr), attributes.GetInt(BlockTransceiver.LastSentAttr));
         Apply();
     }
@@ -92,7 +92,7 @@ public class BETransceiver : BlockEntity, IBESignalReceptor
     /// <summary>Writes what a dropped or picked block must keep.</summary>
     public void Carry(ITreeAttribute attributes)
     {
-        if (Channel is Channel c) attributes.SetString(ModulatorCasting.ChannelAttr, c.Code);
+        if (Channel is Channel c) attributes.SetString(Modulator.ChannelAttr, c.Code);
         if (Charge.Units > 0)
         {
             attributes.SetInt(BlockTransceiver.UnitsAttr, Charge.Units);
@@ -177,7 +177,7 @@ public class BETransceiver : BlockEntity, IBESignalReceptor
     public override void FromTreeAttributes(ITreeAttribute tree, IWorldAccessor worldForResolve)
     {
         base.FromTreeAttributes(tree, worldForResolve);
-        Channel = transceiver.Channel.TryParse(tree.GetString(ModulatorCasting.ChannelAttr), out var channel) ? channel : null;
+        Channel = transceiver.Channel.TryParse(tree.GetString(Modulator.ChannelAttr), out var channel) ? channel : null;
         Charge.Restore(tree.GetInt("units"), tree.GetInt("lastSent"));
         Input = tree.GetInt("input");
         Output = tree.GetInt("output");
@@ -187,7 +187,7 @@ public class BETransceiver : BlockEntity, IBESignalReceptor
     public override void ToTreeAttributes(ITreeAttribute tree)
     {
         base.ToTreeAttributes(tree);
-        if (Channel is Channel c) tree.SetString(ModulatorCasting.ChannelAttr, c.Code);
+        if (Channel is Channel c) tree.SetString(Modulator.ChannelAttr, c.Code);
         tree.SetInt("units", Charge.Units);
         tree.SetInt("lastSent", Charge.LastSent);
         tree.SetInt("input", Input);

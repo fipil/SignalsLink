@@ -66,8 +66,8 @@ public class BlockTransceiver : BlockConnection
         foreach (var slot in allInputslots)
         {
             if (slot?.Itemstack?.Collectible?.Code?.Path != RingCode) continue;
-            if (ModulatorCasting.ChannelOf(slot.Itemstack) is Channel channel)
-                outputSlot.Itemstack?.Attributes.SetString(ModulatorCasting.ChannelAttr, channel.Code);
+            if (Modulator.ChannelOf(slot.Itemstack) is Channel channel)
+                outputSlot.Itemstack?.Attributes.SetString(Modulator.ChannelAttr, channel.Code);
             return;
         }
     }
@@ -77,7 +77,7 @@ public class BlockTransceiver : BlockConnection
         base.GetHeldItemInfo(inSlot, dsc, world, withDebugInfo);
         var stack = inSlot.Itemstack;
         if (stack == null) return;
-        var channel = ModulatorCasting.ChannelOf(stack);
+        var channel = Modulator.ChannelOf(stack);
         dsc.AppendLine(channel is Channel c
             ? Lang.Get("signalslink:modulator-channel", c.Label, "#" + c.LightRgb.ToString("X6"))
             : Lang.Get("signalslink:transceiver-nomodulator"));

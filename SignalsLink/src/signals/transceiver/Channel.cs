@@ -4,16 +4,15 @@ using System.Collections.Generic;
 namespace SignalsLink.src.signals.transceiver;
 
 /// <summary>
-/// A transceiver channel: how many pieces of crushed cinnabar (R), olivine (G) and lapis (B) went into the
-/// modulator ring, each 0..6, not all zero, at most 15 together. The exact triple is the identity; the light
-/// colour is the triple scaled so that its largest component is full, so no ring glows dark.
+/// A transceiver channel: how many pieces of crushed cinnabar (R), olivine (G) and lapis lazuli (B) were thrown
+/// into the ring mold's bed, each 0..9, not all zero. The exact triple is the identity; the light colour is the
+/// triple scaled so that its largest component is full, so no ring glows dark.
 /// </summary>
 public readonly struct Channel : IEquatable<Channel>
 {
-    public const int MaxPerColour = 6;
-    public const int Pigments = 15;
-    /// <summary>Valid triples: 7^3 minus the all-zero one minus the ten whose sum exceeds 15.</summary>
-    public const int Count = 332;
+    public const int MaxPerColour = 9;
+    /// <summary>Valid triples: 10^3 minus the all-zero one.</summary>
+    public const int Count = 999;
 
     public readonly int R, G, B;
 
@@ -25,10 +24,7 @@ public readonly struct Channel : IEquatable<Channel>
     public bool IsValid =>
         R >= 0 && G >= 0 && B >= 0
         && R <= MaxPerColour && G <= MaxPerColour && B <= MaxPerColour
-        && R + G + B > 0 && R + G + B <= Pigments;
-
-    /// <summary>Borax pieces that fill the recipe up to 15 pigment slots.</summary>
-    public int Borax => Pigments - R - G - B;
+        && R + G + B > 0;
 
     /// <summary>Saved and command form, "r-g-b".</summary>
     public string Code => $"{R}-{G}-{B}";
@@ -81,7 +77,7 @@ public readonly struct Channel : IEquatable<Channel>
 
     public bool Equals(Channel other) => R == other.R && G == other.G && B == other.B;
     public override bool Equals(object obj) => obj is Channel c && Equals(c);
-    public override int GetHashCode() => (R * 7 + G) * 7 + B;
+    public override int GetHashCode() => (R * 10 + G) * 10 + B;
     public override string ToString() => Code;
     public static bool operator ==(Channel a, Channel b) => a.Equals(b);
     public static bool operator !=(Channel a, Channel b) => !a.Equals(b);

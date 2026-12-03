@@ -33,6 +33,7 @@ public class Transceivers : ModSystem
         if (stability == null) { api.Logger.Warning("[signalslink] no temporal stability system: transceivers will not disturb stability"); return; }
         stability.OnGetTemporalStability -= LowerNearTransmitters;
         stability.OnGetTemporalStability += LowerNearTransmitters;
+        api.Logger.Notification("[signalslink] transceivers hooked into temporal stability ({0})", api.Side);
     }
 
     public void Add(BETransceiver be)

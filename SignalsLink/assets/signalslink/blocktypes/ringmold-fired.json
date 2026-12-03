@@ -26,7 +26,7 @@
   "y1": 0,
   "z1": 0.0625,
   "x2": 0.9375,
-  "y2": 0.125,
+  "y2": 0.1875,
   "z2": 0.9375
  },
  "selectionbox": {
@@ -34,8 +34,21 @@
   "y1": 0,
   "z1": 0.0625,
   "x2": 0.9375,
-  "y2": 0.125,
+  "y2": 0.1875,
   "z2": 0.9375
+ },
+ "guiTransform": {
+  "translation": {
+   "x": 0,
+   "y": 3,
+   "z": 0
+  },
+  "origin": {
+   "x": 0.5,
+   "y": 0.0625,
+   "z": 0.5
+  },
+  "scale": 1.33
  },
  "sideopaque": {
   "all": false
@@ -85,7 +98,7 @@
  },
  "attributes": {
   "requiredUnits": 100,
-  "fillHeight": 1,
+  "fillHeight": 2,
   "moldrackable": true,
   "onmoldrackTransform": {
    "rotation": {

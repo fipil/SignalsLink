@@ -44,14 +44,22 @@ public class ModulatorChannels : ModSystem
 
     public ChannelClaims.Claim Owner(Channel channel) => claims.Of(channel);
 
-    /// <summary>The pour that decides a mold's fate. No player (nobody is holding the crucible) means refused.</summary>
-    public ChannelClaims.Verdict Claim(Channel channel, IPlayer player)
+    /// <summary>The first pour decides a mold's fate, for the player who laid the last pigment. Nobody known means refused.</summary>
+    public ChannelClaims.Verdict Claim(Channel channel, string playerUid, string playerName)
     {
-        if (player == null) return ChannelClaims.Verdict.Taken;
-        var verdict = claims.TryClaim(channel, player.PlayerUID, player.PlayerName, Limit, sapi.World.Calendar.TotalHours);
+        if (string.IsNullOrEmpty(playerUid)) return ChannelClaims.Verdict.Taken;
+        var verdict = claims.TryClaim(channel, playerUid, playerName, Limit, sapi.World.Calendar.TotalHours);
         if (verdict == ChannelClaims.Verdict.Granted)
-            sapi.Logger.Audit("{0} claimed transceiver channel {1}", player.PlayerName, channel.Code);
+            sapi.Logger.Audit("{0} claimed transceiver channel {1}", playerName, channel.Code);
         return verdict;
+    }
+
+    /// <summary>Whether the bed should turn grey for this player: the channel is somebody else's, or one too many.</summary>
+    public bool WouldRefuse(Channel channel, string playerUid)
+    {
+        if (string.IsNullOrEmpty(playerUid)) return true;
+        var verdict = claims.Preview(channel, playerUid, Limit);
+        return verdict is ChannelClaims.Verdict.Taken or ChannelClaims.Verdict.OverLimit;
     }
 
     private void Restore()
@@ -139,10 +147,10 @@ public class ModulatorChannels : ModSystem
     private TextCommandResult Give(IServerPlayer player, string code, int count)
     {
         if (!Channel.TryParse(code, out var channel)) return TextCommandResult.Error("Not a channel: " + code + " (expected r-g-b, each 0-6)");
-        var ring = sapi.World.GetItem(new AssetLocation(BERingMold.RingCode));
+        var ring = sapi.World.GetItem(new AssetLocation(Modulator.RingCode));
         if (ring == null) return TextCommandResult.Error("Ring item missing.");
         var stack = new ItemStack(ring, System.Math.Clamp(count, 1, 64));
-        stack.Attributes.SetString(ModulatorCasting.ChannelAttr, channel.Code);
+        stack.Attributes.SetString(Modulator.ChannelAttr, channel.Code);
         if (!player.InventoryManager.TryGiveItemstack(stack)) sapi.World.SpawnItemEntity(stack, player.Entity.Pos.XYZ);
         return TextCommandResult.Success(stack.StackSize + "x modulator ring " + channel.Code);
     }

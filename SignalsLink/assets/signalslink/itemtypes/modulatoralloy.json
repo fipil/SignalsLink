@@ -1,16 +1,96 @@
 {
-	"code": "modulatoralloy",
-	"maxstacksize": 64,
-	"variantgroups": [
-		{ "code": "metal", "states": ["modulator"] }
-	],
-	"texture": { "base": "item/modulatoralloy" },
-	"combustibleProps": {
-		"meltingPoint": 961,
-		"meltingDuration": 30
-	},
-	"attributes": {
-		"handbook": { "exclude": true }
-	},
-	"guiTransform": { "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": 1.6 }
+ "code": "modulatoralloy",
+ "maxstacksize": 64,
+ "variantgroups": [
+  {
+   "code": "metal",
+   "states": [
+    "modulator"
+   ]
+  }
+ ],
+ "shape": {
+  "base": "game:item/ingot"
+ },
+ "textures": {
+  "metal": {
+   "base": "game:block/metal/ingot/modulator"
+  }
+ },
+ "creativeinventory": {
+  "general": [
+   "*"
+  ],
+  "signalslink": [
+   "*"
+  ]
+ },
+ "combustibleProps": {
+  "meltingPoint": 1180,
+  "meltingDuration": 30
+ },
+ "attributes": {
+  "handbook": {
+   "extraSections": [
+    {
+     "title": "signalslink:block-handbooktitle-signalslink",
+     "text": "signalslink:item-handbooktext-modulatoralloy"
+    }
+   ]
+  }
+ },
+ "guiTransform": {
+  "translation": {
+   "x": 2,
+   "y": 0,
+   "z": 0
+  },
+  "rotation": {
+   "x": 149,
+   "y": -36,
+   "z": 0
+  },
+  "origin": {
+   "x": 0.5,
+   "y": 0.1,
+   "z": 0.5
+  },
+  "scale": 3.5
+ },
+ "tpHandTransform": {
+  "translation": {
+   "x": -0.77,
+   "y": -0.15,
+   "z": -0.64
+  },
+  "rotation": {
+   "x": 0,
+   "y": -71,
+   "z": 18
+  },
+  "origin": {
+   "x": 0.5,
+   "y": 0.1,
+   "z": 0.5
+  },
+  "scale": 0.75
+ },
+ "groundTransform": {
+  "translation": {
+   "x": 0,
+   "y": 0,
+   "z": 0
+  },
+  "rotation": {
+   "x": 0,
+   "y": 0,
+   "z": 0
+  },
+  "origin": {
+   "x": 0.5,
+   "y": 0,
+   "z": 0.5
+  },
+  "scale": 4.8
+ }
 }

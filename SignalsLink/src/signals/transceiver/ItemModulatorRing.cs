@@ -15,7 +15,7 @@ public class ItemModulatorRing : Item
 
     public static void AppendChannel(ItemStack stack, StringBuilder dsc)
     {
-        var channel = ModulatorCasting.ChannelOf(stack);
+        var channel = Modulator.ChannelOf(stack);
         dsc.AppendLine(channel is Channel c
             ? Lang.Get("signalslink:modulator-channel", c.Label, "#" + c.LightRgb.ToString("X6"))
             : Lang.Get("signalslink:modulator-nochannel"));
