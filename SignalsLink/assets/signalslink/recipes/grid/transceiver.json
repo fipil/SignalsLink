@@ -3,7 +3,7 @@
 	"ingredients": {
 		"W": { "type": "item", "code": "game:wrench-*", "isTool": true, "toolDurabilityCost": 2 },
 		"L": { "type": "item", "code": "game:solderingiron", "isTool": true, "toolDurabilityCost": 3 },
-		"R": { "type": "item", "code": "signalslink:modulatorring" },
+		"R": { "type": "item", "code": "signalslink:modulatorring-modulator" },
 		"E": { "type": "item", "code": "signals:el_wire" },
 		"I": { "type": "item", "code": "game:metalbit-iron", "quantity": 4 },
 		"P": { "type": "item", "code": "game:plank-*" }

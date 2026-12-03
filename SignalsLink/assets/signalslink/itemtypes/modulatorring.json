@@ -2,6 +2,14 @@
  "code": "modulatorring",
  "class": "ItemModulatorRing",
  "maxstacksize": 64,
+ "variantgroups": [
+  {
+   "code": "metal",
+   "states": [
+    "modulator"
+   ]
+  }
+ ],
  "creativeinventory": {
   "general": [
    "*"

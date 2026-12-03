@@ -118,7 +118,7 @@
   ],
   "drop": {
    "type": "item",
-   "code": "modulatorring",
+   "code": "modulatorring-{metal}",
    "quantity": 4
   },
   "shatteredShape": {

@@ -17,7 +17,7 @@ public class BlockTransceiver : BlockConnection
 {
     public const string UnitsAttr = "units";
     public const string LastSentAttr = "lastSent";
-    private const string RingCode = "modulatorring";
+    private const string RingCode = "modulatorring-modulator";
 
     private Block BaseVariant(IWorldAccessor world)
     {

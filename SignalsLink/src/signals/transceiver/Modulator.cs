@@ -6,7 +6,7 @@ namespace SignalsLink.src.signals.transceiver;
 public static class Modulator
 {
     public const string AlloyCode = "signalslink:modulatoralloy-modulator";
-    public const string RingCode = "signalslink:modulatorring";
+    public const string RingCode = "signalslink:modulatorring-modulator";
     public const string DustCode = "signalslink:modulatordust";
     public const string ChannelAttr = "channel";
 

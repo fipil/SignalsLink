@@ -110,19 +110,19 @@
    "beehivekiln": {
     "0": {
      "type": "block",
-     "code": "ringmold-tan-fired"
+     "code": "signalslink:ringmold-tan-fired"
     },
     "1": {
      "type": "block",
-     "code": "ringmold-orange-fired"
+     "code": "signalslink:ringmold-orange-fired"
     },
     "2": {
      "type": "block",
-     "code": "ringmold-red-fired"
+     "code": "signalslink:ringmold-red-fired"
     },
     "3": {
      "type": "block",
-     "code": "ringmold-brown-fired"
+     "code": "signalslink:ringmold-brown-fired"
     }
    }
   },
@@ -130,19 +130,19 @@
    "beehivekiln": {
     "0": {
      "type": "block",
-     "code": "ringmold-cream-fired"
+     "code": "signalslink:ringmold-cream-fired"
     },
     "1": {
      "type": "block",
-     "code": "ringmold-gray-fired"
+     "code": "signalslink:ringmold-gray-fired"
     },
     "2": {
      "type": "block",
-     "code": "ringmold-black-fired"
+     "code": "signalslink:ringmold-black-fired"
     },
     "3": {
      "type": "block",
-     "code": "ringmold-black-fired"
+     "code": "signalslink:ringmold-black-fired"
     }
    }
   },
@@ -150,19 +150,19 @@
    "beehivekiln": {
     "0": {
      "type": "block",
-     "code": "ringmold-fire-fired"
+     "code": "signalslink:ringmold-fire-fired"
     },
     "1": {
      "type": "block",
-     "code": "ringmold-fire-fired"
+     "code": "signalslink:ringmold-fire-fired"
     },
     "2": {
      "type": "block",
-     "code": "ringmold-fire-fired"
+     "code": "signalslink:ringmold-fire-fired"
     },
     "3": {
      "type": "block",
-     "code": "ringmold-fire-fired"
+     "code": "signalslink:ringmold-fire-fired"
     }
    }
   }
