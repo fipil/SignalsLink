@@ -4,6 +4,7 @@ using SignalsLink.src.signals.cargo;
 using SignalsLink.src.signals.paperConditions;
 using SignalsLink.src.signals.vehicle;
 using SignalsLink.YTT.src.probe;
+using SignalsLink.YTT.src.trainname;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Datastructures;
@@ -38,8 +39,14 @@ namespace SignalsLink.YTT.src.train
         /// <summary>Only the refrigerant slots of refrigerated wagons - where the ice goes.</summary>
         public bool IceOnly { get; }
 
+        /// <summary>
+        /// Only a train whose locomotive answers to this name - <c>#Expres</c>, or <c>#Fipil-*</c>
+        /// for every name with that beginning. Null for any train. See <see cref="TrainName"/>.
+        /// </summary>
+        public string Name { get; }
+
         public TrainSelector(BlockFacing direction, int? wagonIndex, bool engineOnly, int? distance = null,
-            string kind = null, bool iceOnly = false)
+            string kind = null, bool iceOnly = false, string name = null)
         {
             Direction = direction;
             WagonIndex = wagonIndex;
@@ -47,6 +54,7 @@ namespace SignalsLink.YTT.src.train
             Distance = distance;
             Kind = kind;
             IceOnly = iceOnly;
+            Name = name;
         }
     }
 
@@ -124,8 +132,9 @@ namespace SignalsLink.YTT.src.train
     }
 
     /// <summary>
-    /// Finds the train standing at the dock. Vehicles are recognised by the domain of their
-    /// entity code and the name of a behavior, never by a type.
+    /// Finds the train standing at the dock: the nearest vehicle in reach names it, and the whole
+    /// convoy is taken. Vehicles are recognised by the domain of their entity code and the name
+    /// of a behavior, never by a type.
     /// </summary>
     public class TrainCargoHolderFinder : ICargoHolderFinder
     {
@@ -134,7 +143,10 @@ namespace SignalsLink.YTT.src.train
         /// <summary>The mod whose vehicles these are.</summary>
         public const string Domain = "yangtransport";
 
-        /// <summary>How far from the device to look. A boxcar alone is seven blocks long.</summary>
+        /// <summary>
+        /// How far from the device to look for the nearest vehicle. Measured to a vehicle's
+        /// position, which sits about a block behind its front, not to its body.
+        /// </summary>
         public const int SearchRadius = 12;
 
         private readonly YttSurface surface;
@@ -178,9 +190,25 @@ namespace SignalsLink.YTT.src.train
             string kind = null;
             string kindToken = null;
             bool ice = false;
+            string name = null;
 
             foreach (string token in tokens ?? Array.Empty<string>())
             {
+                // A name is marked, so a misspelt word is still reported rather than hunted for.
+                if (token.Length > 0 && token[0] == TrainName.HeaderMark)
+                {
+                    string pattern = token.Substring(1);
+
+                    if (!TrainName.IsValidPattern(pattern))
+                    {
+                        errors?.Add(token, "holderspec");
+                        return false;
+                    }
+
+                    name = pattern;
+                    continue;
+                }
+
                 BlockFacing facing = HeaderDirection.TryParse(token, out int? steps);
 
                 if (facing != null)
@@ -245,7 +273,7 @@ namespace SignalsLink.YTT.src.train
             // Only a refrigerated wagon has ice slots, so `ice` alone names the kind as well.
             if (ice) kind = TrainVehicleKind.Fridge;
 
-            selector = new TrainSelector(direction, wagon, engine, distance, kind, ice);
+            selector = new TrainSelector(direction, wagon, engine, distance, kind, ice, name);
             return true;
         }
 
@@ -284,20 +312,52 @@ namespace SignalsLink.YTT.src.train
 
             vehicles.Sort((a, b) => Distance(a, centre).CompareTo(Distance(b, centre)));
 
-            // Which convoys drive themselves: the conductor sits on one vehicle, the action code
-            // is written on all of them, and it is only worth believing where there is a conductor.
-            HashSet<long> automated = new HashSet<long>();
-            foreach (Entity entity in vehicles)
+            // The nearest vehicle names the train, and the train is taken whole, out-of-reach
+            // vehicles included: a convoy is longer than the search, and a dock that only saw the
+            // wagons in reach left the last one loaded. The next convoy is tried only when this
+            // one has nothing the header asks for.
+            HashSet<long> tried = new HashSet<long>();
+
+            foreach (Entity nearest in vehicles)
             {
-                if (TrainSignals.HasConductorLocust(entity)) automated.Add(ConvoyOf(entity));
+                if (!tried.Add(ConvoyOf(nearest))) continue;
+
+                List<Entity> convoy = ConvoyMembers(world, nearest);
+                convoy.Sort((a, b) => Distance(a, centre).CompareTo(Distance(b, centre)));
+
+                // Somebody else's train is not this dock's business when the paper names one.
+                if (wanted.Name != null && !TrainName.ConvoyHas(convoy, wanted.Name)) continue;
+
+                List<ICargoHold> holds = Collect(convoy, wanted, now, out bool ready);
+                if (holds.Count == 0) continue;
+
+                TrainHolder train = new TrainHolder(holds, ready);
+                train.Refresh();
+
+                holder = train;
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>The holds the header asks for, over one convoy; <paramref name="ready"/> says whether every vehicle in use stands.</summary>
+        private List<ICargoHold> Collect(IReadOnlyList<Entity> convoy, TrainSelector wanted, long now, out bool ready)
+        {
+            // Whether this convoy drives itself: the conductor sits on one vehicle, the action code
+            // is written on all of them, and it is only worth believing where there is a conductor.
+            bool automated = false;
+            foreach (Entity entity in convoy)
+            {
+                if (TrainSignals.HasConductorLocust(entity)) automated = true;
             }
 
             List<ICargoHold> holds = new List<ICargoHold>();
-            bool ready = true;
+            ready = true;
 
-            foreach (Entity entity in vehicles)
+            foreach (Entity entity in convoy)
             {
-                if (!Matches(world, entity, wanted)) continue;
+                if (!Matches(entity, wanted, convoy)) continue;
 
                 int before = holds.Count;
 
@@ -341,16 +401,32 @@ namespace SignalsLink.YTT.src.train
                 if (holds.Count == before) continue;
 
                 // Every vehicle in use has to be standing; half a train stopped is not stopped.
-                if (!IsStanding(entity, now, automated.Contains(ConvoyOf(entity)))) ready = false;
+                if (!IsStanding(entity, now, automated)) ready = false;
             }
 
-            if (holds.Count == 0) return false;
+            return holds;
+        }
 
-            TrainHolder train = new TrainHolder(holds, ready);
-            train.Refresh();
+        /// <summary>
+        /// Every loaded vehicle of this one's convoy, itself included - from the whole world, not
+        /// from what the device can see. A vehicle on its own is a convoy of one.
+        /// </summary>
+        private static List<Entity> ConvoyMembers(IWorldAccessor world, Entity vehicle)
+        {
+            List<Entity> members = new List<Entity> { vehicle };
+            long head = TrainKeepTogether.HeadOf(vehicle);
 
-            holder = train;
-            return true;
+            if (head == 0 || world is not Vintagestory.API.Server.IServerWorldAccessor server) return members;
+
+            foreach (Entity other in server.LoadedEntities.Values)
+            {
+                if (other == vehicle || !IsVehicle(other)) continue;
+                if (TrainKeepTogether.HeadOf(other) != head) continue;
+
+                members.Add(other);
+            }
+
+            return members;
         }
 
         /// <summary>
@@ -425,7 +501,7 @@ namespace SignalsLink.YTT.src.train
                 || HungContainers.IsCarrier(entity);
         }
 
-        private static bool Matches(IWorldAccessor world, Entity entity, TrainSelector wanted)
+        private static bool Matches(Entity entity, TrainSelector wanted, IReadOnlyList<Entity> convoy)
         {
             if (!TrainVehicleKind.Matches(wanted.Kind, entity.Code)) return false;
             if (wanted.WagonIndex == null) return true;
@@ -433,31 +509,21 @@ namespace SignalsLink.YTT.src.train
             // Without a kind the number is the place in the train.
             if (wanted.Kind == null) return PlaceOf(entity) == wanted.WagonIndex.Value;
 
-            return TrainVehicleKind.RankAmong(PlaceOf(entity), SameKindInConvoy(world, entity, wanted.Kind))
+            return TrainVehicleKind.RankAmong(PlaceOf(entity), SameKindIn(convoy, wanted.Kind))
                 == wanted.WagonIndex.Value;
         }
 
-        /// <summary>
-        /// The place of every loaded vehicle of this kind in the same convoy. From the whole
-        /// world, not from what the device can see: the first refrigerated wagon may stand out of
-        /// reach, and the one in reach is still the second.
-        /// </summary>
-        private static List<double> SameKindInConvoy(IWorldAccessor world, Entity entity, string kind)
+        /// <summary>The place of every vehicle of this kind in the convoy.</summary>
+        private static List<double> SameKindIn(IReadOnlyList<Entity> convoy, string kind)
         {
-            List<double> distances = new List<double>();
-            long convoy = ConvoyOf(entity);
+            List<double> places = new List<double>();
 
-            if (world is not Vintagestory.API.Server.IServerWorldAccessor server) return distances;
-
-            foreach (Entity other in server.LoadedEntities.Values)
+            foreach (Entity other in convoy)
             {
-                if (other?.Code?.Domain != Domain || !TrainVehicleKind.Matches(kind, other.Code)) continue;
-                if (ConvoyOf(other) != convoy) continue;
-
-                distances.Add(PlaceOf(other));
+                if (TrainVehicleKind.Matches(kind, other.Code)) places.Add(PlaceOf(other));
             }
 
-            return distances;
+            return places;
         }
 
         /// <summary>

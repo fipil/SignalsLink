@@ -1,6 +1,8 @@
 using signals.src.signalNetwork;
-using Vintagestory.API.MathTools;
+using SignalsLink.src.signals.behaviours;
 using Vintagestory.API.Common;
+using Vintagestory.API.Datastructures;
+using Vintagestory.API.MathTools;
 
 namespace SignalsLink.src.signals.chunkanchor
 {
@@ -25,6 +27,9 @@ namespace SignalsLink.src.signals.chunkanchor
         /// <summary>Selection boxes below this belong to the pins; -1 while there are none.</summary>
         public int PinBoxes => Attributes?["signalPins"].AsInt(0) ?? 0;
 
+        /// <summary>Item attribute the charge travels in; the charge behaviour reads it for the tooltip.</summary>
+        public const string StoredChargeAttr = "storedCharge";
+
         /// <summary>
         /// Always handed over as the idle variant facing north.
         ///
@@ -41,11 +46,35 @@ namespace SignalsLink.src.signals.chunkanchor
             return new ItemStack(idle ?? this);
         }
 
-        public override ItemStack OnPickBlock(IWorldAccessor world, BlockPos pos) => Idle(world);
+        /// <summary>The idle item carrying the charge left in the block, as the entity sensor does.</summary>
+        private ItemStack Carried(IWorldAccessor world, BlockPos pos)
+        {
+            ItemStack stack = Idle(world);
+            if (world.BlockAccessor.GetBlockEntity(pos) is ITemporalChargeHolder holder && holder.GetCurrentCharge() > 0)
+            {
+                stack.Attributes ??= new TreeAttribute();
+                stack.Attributes.SetFloat(StoredChargeAttr, holder.GetCurrentCharge());
+            }
+            return stack;
+        }
+
+        public override ItemStack OnPickBlock(IWorldAccessor world, BlockPos pos) => Carried(world, pos);
 
         public override ItemStack[] GetDrops(IWorldAccessor world, BlockPos pos, IPlayer byPlayer, float dropQuantityMultiplier = 1)
         {
-            return new[] { Idle(world) };
+            return new[] { Carried(world, pos) };
+        }
+
+        public override void OnBlockPlaced(IWorldAccessor world, BlockPos blockPos, ItemStack byItemStack)
+        {
+            base.OnBlockPlaced(world, blockPos, byItemStack);
+
+            float stored = byItemStack?.Attributes?.GetFloat(StoredChargeAttr, 0f) ?? 0f;
+            if (world.Side == EnumAppSide.Server && stored > 0
+                && world.BlockAccessor.GetBlockEntity(blockPos) is ITemporalChargeHolder holder)
+            {
+                holder.SetCurrentCharge(stored);
+            }
         }
 
         /// <summary>

@@ -6,6 +6,7 @@ using SignalsLink.YTT.src.signalman;
 using SignalsLink.YTT.src.stoker;
 using SignalsLink.YTT.src.taxi;
 using SignalsLink.YTT.src.train;
+using SignalsLink.YTT.src.trainname;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
@@ -15,7 +16,7 @@ using Vintagestory.API.Config;
 [assembly: ModInfo("Signals Link YTT", "signalslinkytt",
     Description = "Lets the Signals Link freight dock load and unload the trains of Yang's Transport Tycoon.",
     Website = "",
-    Version = "1.1.1",
+    Version = "1.1.2",
     Authors = new[] { "fipil" }
 )]
 
@@ -50,11 +51,18 @@ namespace SignalsLink.YTT.src
         public YttStations Stations { get; private set; }
 
         public const string TaxiChannel = "signalslinkytt-taxi";
+        public const string TrainNameChannel = "signalslinkytt-trainname";
 
         private TrainApproachWatch approach;
         private TaxiDispatcher taxi;
         private IClientNetworkChannel taxiClient;
         private GuiDialogTrainTicket ticketDialog;
+
+        private Vintagestory.API.Server.ICoreServerAPI sapi;
+        private readonly TrainNameRegistry names = new TrainNameRegistry();
+        private TrainNaming naming;
+        private IClientNetworkChannel nameClient;
+        private GuiDialogTrainName nameDialog;
 
         /// <summary>
         /// The header vocabulary, on both sides. The client checks a paper's headers for the block
@@ -94,6 +102,29 @@ namespace SignalsLink.YTT.src
                 .RegisterMessageType<TaxiReleasePacket>()
                 .SetMessageHandler<TaxiStationsPacket>(packet => OnTaxiStations(api, packet))
                 .SetMessageHandler<TaxiSummonOfferPacket>(packet => OnSummonOffer(api, packet));
+
+            nameClient = api.Network.RegisterChannel(TrainNameChannel)
+                .RegisterMessageType<TrainNameOpenPacket>()
+                .RegisterMessageType<TrainNameSetPacket>()
+                .SetMessageHandler<TrainNameOpenPacket>(packet => OnTrainName(api, packet));
+
+            // The item's tooltip is drawn here, so the patch that writes the name into it is needed
+            // on this side as well.
+            if (api.ModLoader.IsModEnabled(YttModId)) TrainNameCarryOver.Apply(api);
+        }
+
+        private void OnTrainName(ICoreClientAPI api, TrainNameOpenPacket packet)
+        {
+            if (packet == null) return;
+
+            if (!string.IsNullOrEmpty(packet.Error))
+            {
+                api.TriggerIngameError(this, "trainname-" + packet.Error, Lang.Get("signalslinkytt:trainname-error-" + packet.Error));
+                return;
+            }
+
+            nameDialog ??= new GuiDialogTrainName(api, set => nameClient?.SendPacket(set));
+            nameDialog.Show(packet);
         }
 
         private GuiDialogSummonTrain summonDialog;
@@ -151,6 +182,20 @@ namespace SignalsLink.YTT.src
             // Needs no reflection, so it is not behind the probe: an anchor must never split a
             // train, whatever this version of YTT lets the bridge do with its cargo.
             api.ModLoader.GetModSystem<KeepTogetherRegistry>()?.Register(new TrainKeepTogether());
+
+            // Naming a locomotive needs no reflection either: plain attributes, a wrench and a
+            // dialog. Only carrying the name across pickup touches the other mod, and that patch
+            // stands down on its own.
+            sapi = api;
+            names.Start(api);
+            Vintagestory.API.Server.IServerNetworkChannel nameServer = api.Network.RegisterChannel(TrainNameChannel)
+                .RegisterMessageType<TrainNameOpenPacket>()
+                .RegisterMessageType<TrainNameSetPacket>();
+            naming = new TrainNaming(api, names, nameServer);
+            nameServer.SetMessageHandler<TrainNameSetPacket>(naming.OnSet);
+            naming.Start();
+            TrainNameCarryOver.Apply(api);
+            TrainNameCarryOver.Watch(api);
 
             // The last moment at which the answer can still be "do nothing" rather than
             // "lose somebody's cargo".
@@ -214,8 +259,12 @@ namespace SignalsLink.YTT.src
         {
             approach?.Stop();
             taxi?.Stop();
+            naming?.Stop();
+            names.Stop();
+            if (sapi != null) TrainNameCarryOver.Unwatch(sapi);
             ticketDialog?.TryClose();
             summonDialog?.TryClose();
+            nameDialog?.TryClose();
             base.Dispose();
         }
 

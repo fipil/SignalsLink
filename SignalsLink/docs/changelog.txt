@@ -1,3 +1,6 @@
+1.1.4
+Tweak: Chunk anchor: a picked up anchor keeps its charge and brings it back when placed again.
+
 1.1.3 - published 2026-12-03 18:27
 Tweak: New block Transceiver: wireless signal between all transceivers with the same Modulator Ring. See the handbook.
 Tweak: New items Modulator Ring, Ring Mold and Hadraba's Diary; new setting ModulatorChannelsPerPlayer and admin command /slchannels.
