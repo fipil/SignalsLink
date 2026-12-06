@@ -1,0 +1,539 @@
+{
+ "code": "refractorydamper",
+ "class": "RefractoryDamper",
+ "entityclass": "BlockEntitySleeveDamper",
+ "behaviors": [
+  {
+   "name": "BlockBehaviorCoverWithDirection",
+   "properties": {
+    "handleDrop": false
+   }
+  },
+  {
+   "name": "BlockBehaviorPaperConditions"
+  },
+  {
+   "name": "BlockBehaviorPlaceOnBusyBlock"
+  }
+ ],
+ "entityBehaviors": [
+  {
+   "name": "BEBehaviorSignalConnector",
+   "properties": {
+    "signalNodes": [
+     {
+      "index": 0,
+      "isSource": false
+     },
+     {
+      "index": 1,
+      "isSource": true,
+      "output": 0
+     }
+    ]
+   }
+  }
+ ],
+ "variantgroups": [
+  {
+   "code": "brick",
+   "states": [
+    "fire",
+    "unevenrunning",
+    "unevensoldier",
+    "unevenheader",
+    "tier1",
+    "tier2",
+    "tier3"
+   ]
+  },
+  {
+   "code": "orientation",
+   "states": [
+    "north",
+    "east",
+    "south",
+    "west",
+    "up",
+    "down"
+   ]
+  },
+  {
+   "code": "side",
+   "states": [
+    "north",
+    "east",
+    "south",
+    "west",
+    "up",
+    "down"
+   ]
+  }
+ ],
+ "attributes": {
+  "item-checkrateMs": 200,
+  "sleeve-items-per-tick": 1,
+  "cokeOvenViable": true,
+  "fixedMount": true,
+  "cargoVariant": "orientation",
+  "handbook": {
+   "extraSections": [
+    {
+     "title": "signalslink:block-handbooktitle-signalslink",
+     "text": "signalslink:block-handbooktext-refractorydamper"
+    }
+   ]
+  },
+  "signalNodes": [
+   {
+    "index": 0,
+    "name": "con-input",
+    "x1": 0.3125,
+    "y1": 0.15625,
+    "z1": 0.78125,
+    "x2": 0.4375,
+    "y2": 0.28125,
+    "z2": 1.0,
+    "rotateXbytype": {
+     "*-*-north": 90,
+     "*-*-south": 270,
+     "@*-up-(east|west)": 90,
+     "@*-down-(east|west)": 270,
+     "@*-south-(east|west)": 180
+    },
+    "rotateYbytype": {
+     "@*-east-(up|down|north|south)": 270,
+     "@*-south-(up|down)": 180,
+     "@*-west-(up|down|north|south)": 90,
+     "@*-(down-north|up-south)": 180
+    },
+    "rotateZbyType": {
+     "*-*-up": 180,
+     "*-*-east": 90,
+     "*-*-west": 270
+    }
+   },
+   {
+    "index": 1,
+    "name": "con-output",
+    "x1": 0.5625,
+    "y1": 0.15625,
+    "z1": 0.78125,
+    "x2": 0.6875,
+    "y2": 0.28125,
+    "z2": 1.0,
+    "rotateXbytype": {
+     "*-*-north": 90,
+     "*-*-south": 270,
+     "@*-up-(east|west)": 90,
+     "@*-down-(east|west)": 270,
+     "@*-south-(east|west)": 180
+    },
+    "rotateYbytype": {
+     "@*-east-(up|down|north|south)": 270,
+     "@*-south-(up|down)": 180,
+     "@*-west-(up|down|north|south)": 90,
+     "@*-(down-north|up-south)": 180
+    },
+    "rotateZbyType": {
+     "*-*-up": 180,
+     "*-*-east": 90,
+     "*-*-west": 270
+    }
+   }
+  ],
+  "linkNodes": [
+   {
+    "index": 2,
+    "name": "con-sleeve",
+    "x1": 0.3125,
+    "y1": 0.5,
+    "z1": 0.75,
+    "x2": 0.6875,
+    "y2": 0.875,
+    "z2": 1.0,
+    "rotateXbytype": {
+     "*-*-north": 90,
+     "*-*-south": 270,
+     "@*-up-(east|west)": 90,
+     "@*-down-(east|west)": 270,
+     "@*-south-(east|west)": 180
+    },
+    "rotateYbytype": {
+     "@*-east-(up|down|north|south)": 270,
+     "@*-south-(up|down)": 180,
+     "@*-west-(up|down|north|south)": 90,
+     "@*-(down-north|up-south)": 180
+    },
+    "rotateZbyType": {
+     "*-*-up": 180,
+     "*-*-east": 90,
+     "*-*-west": 270
+    }
+   }
+  ]
+ },
+ "shape": {
+  "base": "block/sleeve/refractorydamper",
+  "rotateXbytype": {
+   "*-*-north": 90,
+   "*-*-south": 270,
+   "@*-up-(east|west)": 90,
+   "@*-down-(east|west)": 270,
+   "@*-south-(east|west)": 180
+  },
+  "rotateYbytype": {
+   "@*-east-(up|down|north|south)": 270,
+   "@*-south-(up|down)": 180,
+   "@*-west-(up|down|north|south)": 90,
+   "@*-(down-north|up-south)": 180
+  },
+  "rotateZbyType": {
+   "*-*-up": 180,
+   "*-*-east": 90,
+   "*-*-west": 270
+  }
+ },
+ "shapeInventory": {
+  "base": "block/sleeve/refractorydamper",
+  "rotateY": 180
+ },
+ "texturesByType": {
+  "*-fire-*-*": {
+   "brick": {
+    "base": "game:block/clay/brick/four/running/fire1",
+    "alternates": [
+     {
+      "base": "game:block/clay/brick/four/running/fire2"
+     },
+     {
+      "base": "game:block/clay/brick/four/running/fire3"
+     },
+     {
+      "base": "game:block/clay/brick/four/running/fire4"
+     },
+     {
+      "base": "game:block/clay/brick/four/running/fire5"
+     }
+    ]
+   }
+  },
+  "*-unevenrunning-*-*": {
+   "brick": {
+    "base": "game:block/clay/brick/uneven/four/running/fire1",
+    "alternates": [
+     {
+      "base": "game:block/clay/brick/uneven/four/running/fire2"
+     },
+     {
+      "base": "game:block/clay/brick/uneven/four/running/fire3"
+     },
+     {
+      "base": "game:block/clay/brick/uneven/four/running/fire4"
+     },
+     {
+      "base": "game:block/clay/brick/uneven/four/running/fire5"
+     }
+    ]
+   }
+  },
+  "*-unevensoldier-*-*": {
+   "brick": {
+    "base": "game:block/clay/brick/uneven/four/soldier/fire1",
+    "alternates": [
+     {
+      "base": "game:block/clay/brick/uneven/four/soldier/fire2"
+     },
+     {
+      "base": "game:block/clay/brick/uneven/four/soldier/fire3"
+     }
+    ]
+   }
+  },
+  "*-unevenheader-*-*": {
+   "brick": {
+    "base": "game:block/clay/brick/uneven/four/header/fire1",
+    "alternates": [
+     {
+      "base": "game:block/clay/brick/uneven/four/header/fire2"
+     }
+    ]
+   }
+  },
+  "@*-tier[123]-.*": {
+   "brick": {
+    "base": "game:block/clay/refractory/{brick}/front1",
+    "alternates": [
+     {
+      "base": "game:block/clay/refractory/{brick}/front2"
+     },
+     {
+      "base": "game:block/clay/refractory/{brick}/front3"
+     }
+    ]
+   }
+  }
+ },
+ "guiTransform": {
+  "origin": {
+   "x": 0.5,
+   "y": 0.5,
+   "z": 0.5
+  },
+  "rotation": {
+   "x": -22.6,
+   "y": 135.0,
+   "z": 0.0
+  },
+  "scale": 1.03
+ },
+ "blockmaterial": "Ceramic",
+ "lightAbsorption": 99,
+ "drawtype": "json",
+ "replaceable": 160,
+ "resistance": 3,
+ "sidesolid": {
+  "all": true
+ },
+ "sideopaque": {
+  "all": false
+ },
+ "sounds": {
+  "walk": "game:walk/stone",
+  "place": "game:block/ceramicplace",
+  "break": "game:block/ceramicplace",
+  "hit": "game:block/ceramicplace"
+ },
+ "creativeinventory": {
+  "general": [
+   "*-north-down"
+  ],
+  "signalslink": [
+   "*-north-down"
+  ]
+ },
+ "drops": [
+  {
+   "type": "block",
+   "code": "refractorydamper-{brick}-north-down"
+  }
+ ],
+ "selectionBoxes": [
+  {
+   "x1": 0.0,
+   "y1": 0.0,
+   "z1": 0.0,
+   "x2": 1.0,
+   "y2": 1.0,
+   "z2": 0.75,
+   "rotateXbytype": {
+    "*-*-north": 90,
+    "*-*-south": 270,
+    "@*-up-(east|west)": 90,
+    "@*-down-(east|west)": 270,
+    "@*-south-(east|west)": 180
+   },
+   "rotateYbytype": {
+    "@*-east-(up|down|north|south)": 270,
+    "@*-south-(up|down)": 180,
+    "@*-west-(up|down|north|south)": 90,
+    "@*-(down-north|up-south)": 180
+   },
+   "rotateZbyType": {
+    "*-*-up": 180,
+    "*-*-east": 90,
+    "*-*-west": 270
+   }
+  },
+  {
+   "x1": 0.0,
+   "y1": 0.0,
+   "z1": 0.75,
+   "x2": 0.125,
+   "y2": 1.0,
+   "z2": 1.0,
+   "rotateXbytype": {
+    "*-*-north": 90,
+    "*-*-south": 270,
+    "@*-up-(east|west)": 90,
+    "@*-down-(east|west)": 270,
+    "@*-south-(east|west)": 180
+   },
+   "rotateYbytype": {
+    "@*-east-(up|down|north|south)": 270,
+    "@*-south-(up|down)": 180,
+    "@*-west-(up|down|north|south)": 90,
+    "@*-(down-north|up-south)": 180
+   },
+   "rotateZbyType": {
+    "*-*-up": 180,
+    "*-*-east": 90,
+    "*-*-west": 270
+   }
+  },
+  {
+   "x1": 0.875,
+   "y1": 0.0,
+   "z1": 0.75,
+   "x2": 1.0,
+   "y2": 1.0,
+   "z2": 1.0,
+   "rotateXbytype": {
+    "*-*-north": 90,
+    "*-*-south": 270,
+    "@*-up-(east|west)": 90,
+    "@*-down-(east|west)": 270,
+    "@*-south-(east|west)": 180
+   },
+   "rotateYbytype": {
+    "@*-east-(up|down|north|south)": 270,
+    "@*-south-(up|down)": 180,
+    "@*-west-(up|down|north|south)": 90,
+    "@*-(down-north|up-south)": 180
+   },
+   "rotateZbyType": {
+    "*-*-up": 180,
+    "*-*-east": 90,
+    "*-*-west": 270
+   }
+  },
+  {
+   "x1": 0.125,
+   "y1": 0.0,
+   "z1": 0.75,
+   "x2": 0.875,
+   "y2": 0.0625,
+   "z2": 1.0,
+   "rotateXbytype": {
+    "*-*-north": 90,
+    "*-*-south": 270,
+    "@*-up-(east|west)": 90,
+    "@*-down-(east|west)": 270,
+    "@*-south-(east|west)": 180
+   },
+   "rotateYbytype": {
+    "@*-east-(up|down|north|south)": 270,
+    "@*-south-(up|down)": 180,
+    "@*-west-(up|down|north|south)": 90,
+    "@*-(down-north|up-south)": 180
+   },
+   "rotateZbyType": {
+    "*-*-up": 180,
+    "*-*-east": 90,
+    "*-*-west": 270
+   }
+  },
+  {
+   "x1": 0.125,
+   "y1": 0.375,
+   "z1": 0.75,
+   "x2": 0.875,
+   "y2": 0.5,
+   "z2": 1.0,
+   "rotateXbytype": {
+    "*-*-north": 90,
+    "*-*-south": 270,
+    "@*-up-(east|west)": 90,
+    "@*-down-(east|west)": 270,
+    "@*-south-(east|west)": 180
+   },
+   "rotateYbytype": {
+    "@*-east-(up|down|north|south)": 270,
+    "@*-south-(up|down)": 180,
+    "@*-west-(up|down|north|south)": 90,
+    "@*-(down-north|up-south)": 180
+   },
+   "rotateZbyType": {
+    "*-*-up": 180,
+    "*-*-east": 90,
+    "*-*-west": 270
+   }
+  },
+  {
+   "x1": 0.125,
+   "y1": 0.875,
+   "z1": 0.75,
+   "x2": 0.875,
+   "y2": 1.0,
+   "z2": 1.0,
+   "rotateXbytype": {
+    "*-*-north": 90,
+    "*-*-south": 270,
+    "@*-up-(east|west)": 90,
+    "@*-down-(east|west)": 270,
+    "@*-south-(east|west)": 180
+   },
+   "rotateYbytype": {
+    "@*-east-(up|down|north|south)": 270,
+    "@*-south-(up|down)": 180,
+    "@*-west-(up|down|north|south)": 90,
+    "@*-(down-north|up-south)": 180
+   },
+   "rotateZbyType": {
+    "*-*-up": 180,
+    "*-*-east": 90,
+    "*-*-west": 270
+   }
+  },
+  {
+   "x1": 0.125,
+   "y1": 0.5,
+   "z1": 0.75,
+   "x2": 0.3125,
+   "y2": 0.875,
+   "z2": 1.0,
+   "rotateXbytype": {
+    "*-*-north": 90,
+    "*-*-south": 270,
+    "@*-up-(east|west)": 90,
+    "@*-down-(east|west)": 270,
+    "@*-south-(east|west)": 180
+   },
+   "rotateYbytype": {
+    "@*-east-(up|down|north|south)": 270,
+    "@*-south-(up|down)": 180,
+    "@*-west-(up|down|north|south)": 90,
+    "@*-(down-north|up-south)": 180
+   },
+   "rotateZbyType": {
+    "*-*-up": 180,
+    "*-*-east": 90,
+    "*-*-west": 270
+   }
+  },
+  {
+   "x1": 0.6875,
+   "y1": 0.5,
+   "z1": 0.75,
+   "x2": 0.875,
+   "y2": 0.875,
+   "z2": 1.0,
+   "rotateXbytype": {
+    "*-*-north": 90,
+    "*-*-south": 270,
+    "@*-up-(east|west)": 90,
+    "@*-down-(east|west)": 270,
+    "@*-south-(east|west)": 180
+   },
+   "rotateYbytype": {
+    "@*-east-(up|down|north|south)": 270,
+    "@*-south-(up|down)": 180,
+    "@*-west-(up|down|north|south)": 90,
+    "@*-(down-north|up-south)": 180
+   },
+   "rotateZbyType": {
+    "*-*-up": 180,
+    "*-*-east": 90,
+    "*-*-west": 270
+   }
+  }
+ ],
+ "collisionBox": {
+  "x1": 0.0,
+  "y1": 0.0,
+  "z1": 0.0,
+  "x2": 1.0,
+  "y2": 1.0,
+  "z2": 1.0
+ }
+}

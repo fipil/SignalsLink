@@ -85,6 +85,7 @@ namespace SignalsLink.src.signals.paperConditions
                 string recipeCode = null;
                 int recipeCount = 1;
                 AmountMode recipeMode = AmountMode.Exactly;
+                bool serve = false;
                 InventoryConditionScope currentScope = InventoryConditionScope.Source;
                 int explicitSourceLine = 0;
                 string explicitSourceText = null;
@@ -222,6 +223,17 @@ namespace SignalsLink.src.signals.paperConditions
                         sink?.Add(line, "recipe");
                         continue;
                     }
+                    if (line.Equals("serve", StringComparison.OrdinalIgnoreCase))
+                    {
+                        serve = true;
+                        continue;
+                    }
+                    if (line.StartsWith("serve", StringComparison.OrdinalIgnoreCase)
+                        && (line.Length == 5 || line[5] == ' '))
+                    {
+                        sink?.Add(line, "serve");
+                        continue;
+                    }
                     if (TryParseAction(line, out IConditionAction action))
                     {
                         actions.Add(action);
@@ -255,15 +267,24 @@ namespace SignalsLink.src.signals.paperConditions
                     recipeCode = null;
                 }
 
+                // `serve` carries servings, not stacks: amount and source still make sense, the rest
+                // would say where a stack goes. A recipe is a different job altogether.
+                if (serve && (keep.HasValue || targetSlot.HasValue || targetLast || targetGround || targetFirepit
+                    || recipeCode != null || actions.Count > 0 || hasExplicitOutput))
+                {
+                    errors?.Add(new PaperConditionError(p[0].Number, "", "servealone"));
+                    serve = false;
+                }
+
                 // A paragraph of nothing but `output N` is a block too: no conditions means it always
                 // holds, so it is the fallback value at the bottom of a paper, or a blanket over the
                 // output blocks below it. Directives alone still make no block.
-                if (conditions.Count > 0 || actions.Count > 0 || hasExplicitOutput || recipeCode != null)
+                if (conditions.Count > 0 || actions.Count > 0 || hasExplicitOutput || recipeCode != null || serve)
                 {
                     // OutputValue keeps the effective default 15 when `output` is not
                     // specified — for the BlockSensor (no behavior change). HasExplicitOutput
                     // records whether `output` was actually specified; ManagedHose reads it (see spec §6).
-                    ConditionBlock block = new ConditionBlock(conditions, outputValue ?? 15, hasExplicitOutput, new PaperConditionDirectives(sourceSlot, targetSlot, targetGround, amount, requireTargetEmpty, targetGroundHeight, targetFirepit, sourceLast, targetLast, amountMode, keep, recipeCode, recipeCount, recipeMode), actions, p[0].Number);
+                    ConditionBlock block = new ConditionBlock(conditions, outputValue ?? 15, hasExplicitOutput, new PaperConditionDirectives(sourceSlot, targetSlot, targetGround, amount, requireTargetEmpty, targetGroundHeight, targetFirepit, sourceLast, targetLast, amountMode, keep, recipeCode, recipeCount, recipeMode, serve), actions, p[0].Number);
                     blocks.Add(block);
 
                     if (current != null)

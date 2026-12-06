@@ -183,8 +183,8 @@ namespace SignalsLink.YTT.src
             // train, whatever this version of YTT lets the bridge do with its cargo.
             api.ModLoader.GetModSystem<KeepTogetherRegistry>()?.Register(new TrainKeepTogether());
 
-            // Naming a locomotive needs no reflection either: plain attributes, a wrench and a
-            // dialog. Only carrying the name across pickup touches the other mod, and that patch
+            // Naming a locomotive needs no reflection either: plain attributes, a silver plaque
+            // and a dialog. Only carrying the name across pickup touches the other mod, and that patch
             // stands down on its own.
             sapi = api;
             names.Start(api);

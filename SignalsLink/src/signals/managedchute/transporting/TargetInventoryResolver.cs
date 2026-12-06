@@ -42,6 +42,12 @@ namespace SignalsLink.src.signals.managedchute.transporting
                 return ResolveGroundColumn(api, pos);
             }
 
+            // A pile of the old kind (coal, coke, ore) is no container, but it has one slot to read.
+            if (api.World.BlockAccessor.GetBlockEntity(pos) is BlockEntityItemPile heap && heap.inventory != null)
+            {
+                return heap.inventory;
+            }
+
             if (AutomationAccess.EntityAt(api.World.BlockAccessor, pos) is IBlockEntityContainer container && container.Inventory != null)
             {
                 return container.Inventory;

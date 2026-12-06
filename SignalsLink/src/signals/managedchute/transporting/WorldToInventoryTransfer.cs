@@ -115,6 +115,9 @@ namespace SignalsLink.src.signals.managedchute.transporting
             TransferOperationResult fromPile = TryTakeFromGroundStorageColumn(block);
             if (fromPile.Success) return fromPile;
 
+            TransferOperationResult fromHeap = TryTakeFromItemPile(block);
+            if (fromHeap.Success) return fromHeap;
+
             TransferOperationResult fromLayers = TryTakeFromLayeredBlock(block);
             if (fromLayers.Success) return fromLayers;
 
@@ -259,6 +262,51 @@ namespace SignalsLink.src.signals.managedchute.transporting
 
             if (movedTotal <= 0) return TransferOperationResult.None;
             return new TransferOperationResult(movedTotal, movedTotal, false);
+        }
+
+        /// <summary>
+        /// Takes from a pile of the old kind - coal, coke, ore - standing on the source position.
+        /// One slot, no column, no container: the ground-storage route cannot see it. A coal pile
+        /// that is burning is left alone, as the game leaves it alone; what a coke oven makes is
+        /// taken once the fire is out. The block goes when the pile runs empty.
+        /// </summary>
+        private TransferOperationResult TryTakeFromItemPile(ConditionBlock block)
+        {
+            if (api.World.BlockAccessor.GetBlockEntity(sourcePos) is not BlockEntityItemPile pile) return TransferOperationResult.None;
+            if (pile is BlockEntityCoalPile coal && coal.IsBurning) return TransferOperationResult.None;
+
+            ItemSlot slot = pile.inventory?[0];
+            if (slot == null || slot.Empty) return TransferOperationResult.None;
+
+            ItemStack stack = slot.Itemstack;
+            if (!TryGetMatchedDirectives(stack, out PaperConditionDirectives directives, pile.inventory, block)) return TransferOperationResult.None;
+            if (!directives.Evaluate(BuildDirectiveContext())) return TransferOperationResult.None;
+
+            int available = slot.StackSize;
+            int floor = CappedByKeep(Math.Max(1, (int)(directives.Amount ?? defaultQuantity)), directives, block);
+            int targetSignal = EffectiveTargetSlot(directives);
+            if (directives.IsAtomicAmount && !directives.HasKeep && (available < floor || RoomFor(stack, targetSignal) < floor)) return TransferOperationResult.None;
+            int batch = CappedByKeep(directives.Reach(available, floor, stack), directives, block);
+            if (batch <= 0) return TransferOperationResult.None;
+
+            int moved = TryPutIntoInventory(stack, targetSignal, Math.Min(batch, available));
+            if (moved <= 0) return TransferOperationResult.None;
+
+            stack.StackSize -= moved;
+            if (stack.StackSize <= 0) slot.Itemstack = null;
+
+            if (slot.Empty)
+            {
+                api.World.BlockAccessor.SetBlock(0, sourcePos);
+                api.World.BlockAccessor.MarkBlockDirty(sourcePos);
+            }
+            else if (pile.Api != null)
+            {
+                slot.MarkDirty();
+                pile.MarkDirty(true); // redraw, or the pile keeps its old height
+            }
+
+            return new TransferOperationResult(moved, moved, false);
         }
 
         #region Layered blocks (charcoal)

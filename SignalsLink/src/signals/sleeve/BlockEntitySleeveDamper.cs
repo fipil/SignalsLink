@@ -153,6 +153,9 @@ namespace SignalsLink.src.signals.sleeve
             if (Api is not ICoreServerAPI) return;
 
             Block cur = Api.World.BlockAccessor.GetBlock(Pos);
+
+            // A damper built into a brick has one shape whatever it stands against.
+            if (cur?.Attributes?["fixedMount"].AsBool(false) == true) return;
             string orientation = cur.Variant["orientation"];
             string side = cur.Variant["side"];
             if (orientation == null || side == null) return;
@@ -203,7 +206,11 @@ namespace SignalsLink.src.signals.sleeve
         public static BlockPos GetCargoPos(IWorldAccessor world, BlockPos damperPos)
         {
             Block b = world.BlockAccessor.GetBlock(damperPos);
-            string sideCode = b?.Variant?["side"];
+
+            // The brick-built damper has its mouth on the `orientation` face instead (see
+            // BlockRefractoryDamper); the block type says so.
+            string variant = b?.Attributes?["cargoVariant"].AsString("side") ?? "side";
+            string sideCode = b?.Variant?[variant];
             BlockFacing side = sideCode != null ? BlockFacing.FromCode(sideCode) : null;
             return side == null ? null : damperPos.AddCopy(side);
         }

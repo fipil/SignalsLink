@@ -39,6 +39,7 @@ namespace SignalsLink.src.signals.paperConditions
         {
             if (block == null || !block.HasActions || block.IsOutputBlock) return false;
             bool did = false;
+            if (ctx != null) ctx["conditionBlock"] = block;
 
             for (int i = 0; i < block.Actions.Count; i++)
             {

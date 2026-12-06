@@ -1,5 +1,9 @@
 1.1.4
 Tweak: Chunk anchor: a picked up anchor keeps its charge and brings it back when placed again.
+Tweak: New block Refractory Damper: a damper built into a refractory brick, a wall block of a coke oven. See the handbook.
+Tweak: Chute and damper pick up coal, coke and ore piles.
+Tweak: New paper directive `serve`: a chute or damper pours servings from a pot into bowls and crocks. See the handbook.
+Tweak: `do seal` on an inventory seals the crock the block names, with fat or wax. See the handbook.
 
 1.1.3 - published 2026-12-03 18:27
 Tweak: New block Transceiver: wireless signal between all transceivers with the same Modulator Ring. See the handbook.

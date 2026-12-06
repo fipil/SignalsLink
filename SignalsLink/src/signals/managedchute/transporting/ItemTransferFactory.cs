@@ -171,6 +171,13 @@ namespace SignalsLink.src.signals.managedchute.transporting
                 return new InventoryToWorldTransfer(api, inInv, inputSlotSignal, outputPos, outputSlotSignal, conditionsEvaluator);
             }
 
+            // A pile of the old kind (coal, coke, ore) on the INPUT side is no container, so only
+            // the world transfer can read it.
+            if (beOut?.Inventory != null && blockAccess.GetBlockEntity(inputPos) is BlockEntityItemPile)
+            {
+                return new WorldToInventoryTransfer(api, inputPos, beOut.Inventory, outputSlotSignal, conditionsEvaluator, outputPos);
+            }
+
             // Ground-storage pile on the INPUT side: take from the TOP of the column, not from the
             // single pile the chute happens to point at, and refresh/remove the pile afterwards.
             if (beOut?.Inventory != null && blockAccess.GetBlockEntity(inputPos) is BlockEntityGroundStorage)

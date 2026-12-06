@@ -7,9 +7,10 @@ using Vintagestory.API.Server;
 namespace SignalsLink.YTT.src.trainname
 {
     /// <summary>
-    /// Naming a locomotive with a wrench. The click is caught in the server's interaction event,
-    /// which runs before the entity's own handler and can stop it, so the other mod never sees
-    /// the wrench. The first player to name a locomotive owns it.
+    /// Naming a locomotive: a silver plaque in hand, sneaking. The click is caught in the server's
+    /// interaction event, which runs before the entity's own handler and can stop it, so the other
+    /// mod never sees it. Not the wrench: YTT's own wrench click on a locomotive starts taking it
+    /// apart, and nobody should lose a locomotive to a typo. The first player to name one owns it.
     /// </summary>
     public sealed class TrainNaming
     {
@@ -34,18 +35,19 @@ namespace SignalsLink.YTT.src.trainname
         private void OnInteract(Entity entity, IPlayer byPlayer, ItemSlot slot, Vec3d hitPosition, int mode, ref EnumHandling handling)
         {
             // Mouse button 0 is the attack; anything else is the right hand.
-            if (mode == 0 || !TrainName.IsLocomotive(entity) || !IsWrench(slot)) return;
+            if (mode == 0 || !TrainName.IsLocomotive(entity) || !IsNamePlate(slot) || byPlayer?.Entity?.Controls?.Sneak != true) return;
 
             handling = EnumHandling.PreventDefault;
 
             if (byPlayer is IServerPlayer player) channel.SendPacket(Describe(entity, player), player);
         }
 
-        public static bool IsWrench(ItemSlot slot)
+        /// <summary>The vanilla silver plaque (`game:plaque-fancy-silver-wall-*`), any facing.</summary>
+        public static bool IsNamePlate(ItemSlot slot)
         {
-            string path = slot?.Itemstack?.Collectible?.Code?.Path;
+            AssetLocation code = slot?.Itemstack?.Collectible?.Code;
 
-            return path != null && path.StartsWith("wrench", StringComparison.Ordinal);
+            return code != null && code.Domain == "game" && code.Path.StartsWith("plaque-fancy-silver-", StringComparison.Ordinal);
         }
 
         private TrainNameOpenPacket Describe(Entity locomotive, IServerPlayer player, string error = "")

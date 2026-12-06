@@ -350,6 +350,11 @@ public class HangingLinksRenderer : IRenderer
         {
             if (owner is BlockLinkEndpointBase endpoint)
             {
+                if (endpoint.LinkExitFace is BlockFacing exit)
+                {
+                    return new Vec3f(exit.Normali.X, exit.Normali.Y, exit.Normali.Z);
+                }
+
                 string sideCode = endpoint.Variant?["side"];
                 BlockFacing hostFace = sideCode != null ? BlockFacing.FromCode(sideCode) : null;
                 if (hostFace == BlockFacing.DOWN && endpoint.FloorMountExitsSideways)

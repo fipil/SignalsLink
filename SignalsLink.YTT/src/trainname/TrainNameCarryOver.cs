@@ -18,10 +18,12 @@ namespace SignalsLink.YTT.src.trainname
     /// player a fresh item and spawns a fresh entity, so without this a collision - picked up,
     /// put back on the rails - would cost the name.
     ///
-    /// Three Harmony patches, each found by name and left out with a log line when the member has
+    /// Four Harmony patches, each found by name and left out with a log line when the member has
     /// moved: on pickup the name is copied onto the item, on placing it is copied onto the entity
-    /// that spawned during the call, and the item says whose it is. Patched once per process;
-    /// the server-only ones check the side at run time.
+    /// that spawned during the call, the item says whose it is, and the naming click (a silver
+    /// plaque, sneaking) is kept from the locomotive's own handler, which would otherwise open
+    /// its dialog on the client over ours. Patched once per process; the server-only ones check
+    /// the side at run time.
     /// </summary>
     public static class TrainNameCarryOver
     {
@@ -71,6 +73,8 @@ namespace SignalsLink.YTT.src.trainname
                     new[] { typeof(ItemSlot), typeof(EntityAgent), typeof(BlockSelection), typeof(EntitySelection), typeof(bool), typeof(EnumHandHandling).MakeByRefType() }, null);
                 MethodInfo info = item.GetMethod("GetHeldItemInfo", Anywhere, null,
                     new[] { typeof(ItemSlot), typeof(StringBuilder), typeof(IWorldAccessor), typeof(bool) }, null);
+                MethodInfo interact = locomotive?.GetMethod("OnInteract", Anywhere, null,
+                    new[] { typeof(EntityAgent), typeof(ItemSlot), typeof(Vec3d), typeof(EnumInteractMode) }, null);
 
                 harmony = new Harmony(HarmonyId);
                 Type self = typeof(TrainNameCarryOver);
@@ -94,6 +98,15 @@ namespace SignalsLink.YTT.src.trainname
                 if (info != null)
                 {
                     harmony.Patch(info, postfix: new HarmonyMethod(self.GetMethod(nameof(InfoPostfix), Anywhere)));
+                }
+
+                if (interact != null)
+                {
+                    harmony.Patch(interact, prefix: new HarmonyMethod(self.GetMethod(nameof(InteractPrefix), Anywhere)));
+                }
+                else
+                {
+                    api.Logger.Warning("[SignalsLink.YTT] EntityStandardGaugeLocomotive.OnInteract was not found; the naming click will also open the locomotive's own dialog.");
                 }
             }
             catch (Exception e)
@@ -227,6 +240,18 @@ namespace SignalsLink.YTT.src.trainname
             {
                 Complain(byEntity?.World, "placing", e);
             }
+        }
+
+        // ------------------------------------------------------------------ the naming click
+
+        /// <summary>
+        /// The naming click is ours on both sides: false skips the locomotive's handler, so the
+        /// client opens no dialog of its own and the server runs nothing the event did not already
+        /// stop.
+        /// </summary>
+        private static bool InteractPrefix(EntityAgent byEntity, ItemSlot itemSlot, EnumInteractMode mode)
+        {
+            return !(mode == EnumInteractMode.Interact && byEntity?.Controls?.Sneak == true && TrainNaming.IsNamePlate(itemSlot));
         }
 
         // ------------------------------------------------------------------ the item

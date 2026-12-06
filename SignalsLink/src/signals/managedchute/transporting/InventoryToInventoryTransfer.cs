@@ -52,6 +52,27 @@ namespace SignalsLink.src.signals.managedchute.transporting
             return new TransferOperationResult(moved, moved, false);
         }
 
+        public IMealServing Serving
+        {
+            get => serving ??= new WorldMealServing(api?.World);
+            set => serving = value;
+        }
+        private IMealServing serving;
+
+        protected override TransferOperationResult Serve(ConditionBlock block)
+        {
+            if (TargetIsCrate) return TransferOperationResult.None;
+            ServeFill.Plan plan = ServeFill.Prepare(Serving, SourceSlotsFor(block), targetInv, block.Directives);
+            if (plan == null) return TransferOperationResult.None;
+
+            float served = ServeFill.Execute(plan, Serving, targetInv);
+            if (served <= 0) return TransferOperationResult.None;
+
+            DisplayRefresh.After(api, sourceInv);
+            DisplayRefresh.After(api, targetInv);
+            return new TransferOperationResult((decimal)served, plan.Steps.Count, false);
+        }
+
         protected override IInventory TargetInventory => targetInv;
 
         protected override bool AllowsLiquidContainers => true;

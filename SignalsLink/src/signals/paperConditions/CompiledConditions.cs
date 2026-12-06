@@ -196,6 +196,28 @@ namespace SignalsLink.src.signals.paperConditions
             return said;
         }
 
+        /// <summary>
+        /// Whether this stack is one the block's `in target` lines name: every target-scoped line
+        /// that speaks of a stack must hold for it, and there must be at least one such line. A
+        /// block that names nothing in the target names no stack.
+        /// </summary>
+        public bool NamesInTarget(ItemStack stack, IDictionary<string, object> ctx)
+        {
+            if (stack?.Collectible == null) return false;
+            bool said = false;
+
+            foreach (ScopedCondition condition in conditions)
+            {
+                if (condition.Scope != InventoryConditionScope.Target || condition.IsGate) continue;
+                if (condition.Condition is IInventoryCondition) continue;
+                if (!condition.Condition.Evaluate(stack, ctx)) return false;
+
+                said = true;
+            }
+
+            return said;
+        }
+
         // --- IDriverBlock: the little the unified driver needs to know about a block.
         public bool IsOutputBlock => HasExplicitOutput;
 

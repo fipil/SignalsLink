@@ -57,6 +57,7 @@ namespace SignalsLink.src
 
             // ManagedSleeve - rukav (predmety a bloky)
             api.RegisterBlockClass("SleeveDamper", typeof(SignalsLink.src.signals.sleeve.BlockSleeveDamper));
+            api.RegisterBlockClass("RefractoryDamper", typeof(SignalsLink.src.signals.sleeve.BlockRefractoryDamper));
             api.RegisterBlockClass("SleeveCoupling", typeof(SignalsLink.src.signals.sleeve.BlockSleeveCoupling));
             api.RegisterBlockClass("SleeveWallCoupling", typeof(SignalsLink.src.signals.sleeve.BlockSleeveWallCoupling));
             api.RegisterBlockEntityClass("SleeveWallCoupling", typeof(SignalsLink.src.signals.sleeve.BESleeveWallCoupling));

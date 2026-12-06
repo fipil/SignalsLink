@@ -1,6 +1,7 @@
 using SignalsLink.src.signals.cargo;
 using SignalsLink.YTT.src.train;
 using SignalsLink.YTT.src.trainname;
+using Vintagestory.API.Common;
 
 namespace SignalsLink.Tests
 {
@@ -90,6 +91,35 @@ namespace SignalsLink.Tests
             TrainCargoHolderFinder finder = new TrainCargoHolderFinder();
 
             Assert.False(finder.TryParseHeader(new[] { token }, null, out _));
+        }
+
+        private static ItemSlot Holding(string code)
+        {
+            return new DummySlot(new ItemStack(new Block { Code = new AssetLocation(code) }, 1));
+        }
+
+        [Theory]
+        [InlineData("game:plaque-fancy-silver-wall-north")]
+        [InlineData("game:plaque-fancy-silver-wall-west")]
+        public void A_silver_plaque_is_the_name_plate(string code)
+        {
+            Assert.True(TrainNaming.IsNamePlate(Holding(code)));
+        }
+
+        [Theory]
+        [InlineData("game:plaque-fancy-copper-wall-north")]
+        [InlineData("game:wrench-iron")]
+        [InlineData("othermod:plaque-fancy-silver-wall-north")]
+        public void Other_plaques_and_the_wrench_are_not(string code)
+        {
+            Assert.False(TrainNaming.IsNamePlate(Holding(code)));
+        }
+
+        [Fact]
+        public void An_empty_hand_is_not()
+        {
+            Assert.False(TrainNaming.IsNamePlate(new DummySlot()));
+            Assert.False(TrainNaming.IsNamePlate(null));
         }
     }
 }

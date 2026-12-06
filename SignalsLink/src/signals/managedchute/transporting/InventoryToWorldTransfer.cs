@@ -123,6 +123,16 @@ namespace SignalsLink.src.signals.managedchute.transporting
             // expose its work item - a throw-away inventory, read-only as far as conditions go.
             // Not traced here: a dock builds this once per yard tile per rule, and the output
             // line already describes the target inventory.
+            // A pile of the old kind (coal, coke, ore) is topped up in place, so its one slot is
+            // the target: `game:ore-bituminouscoal 16` in an output block is how a paper says the
+            // coke oven is loaded. Asked first, because the column below is never null: with no
+            // ground storage there it is one empty slot.
+            if (api.World.BlockAccessor.GetBlockEntity(targetPos) is BlockEntityItemPile heap && heap.inventory != null)
+            {
+                ctx["targetInventory"] = heap.inventory;
+                return;
+            }
+
             IInventory column = BuildGroundColumnInventory();
             if (column != null) ctx["targetInventory"] = column;
         }
@@ -475,6 +485,17 @@ namespace SignalsLink.src.signals.managedchute.transporting
                     continue; // full, or holding something else - try the next one up
                 }
 
+                // A pile of the old kind (coal, coke, ore): one block that is topped up in place
+                // and never grown into a column, so the answer is this cell's alone.
+                if (ba.GetBlockEntity(pos) is BlockEntityItemPile heap)
+                {
+                    ItemSlot heapSlot = heap.inventory?[0];
+                    bool sameHeap = heapSlot == null || heapSlot.Empty
+                        || heapSlot.Itemstack.Equals(api.World, slot.Itemstack, GlobalConstants.IgnoredStackAttributes);
+
+                    return sameHeap && heap.OwnStackSize < heap.MaxStackSize;
+                }
+
                 // Not a pile: an open cell with something to stand on can become one.
                 Block block = ba.GetBlock(pos);
                 if (block != null && block.Replaceable >= 6000 && GroundSupport.HasFooting(api.World, pos)) return true;
@@ -657,8 +678,11 @@ namespace SignalsLink.src.signals.managedchute.transporting
                 total += taken.StackSize;
                 source.MarkDirty();
             }
-            target.MarkDirty();
-            pile.MarkDirty(true);
+            if (pile.Api != null)
+            {
+                target.MarkDirty();
+                pile.MarkDirty(true); // redraw, or the pile keeps its old height
+            }
             ba.MarkBlockDirty(pos);
             return total;
         }

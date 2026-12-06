@@ -121,12 +121,16 @@ namespace SignalsLink.src.signals.paperConditions
         public AmountMode RecipeMode { get; }
         public bool HasRecipe => RecipeCode != null;
 
+        /// <summary>`serve`: pour servings out of a pot in the source into bowls and crocks in the target.</summary>
+        public bool Serve { get; }
+
         public bool HasTargetOverride => TargetSlot.HasValue || TargetLast || TargetGround || TargetFirepit;
         public bool HasAmountOverride => Amount.HasValue;
 
         public PaperConditionDirectives(int? sourceSlot, int? targetSlot, bool targetGround, decimal? amount, bool requireTargetEmpty, int targetGroundHeight = 1, bool targetFirepit = false, bool sourceLast = false, bool targetLast = false, AmountMode amountMode = AmountMode.Exactly, decimal? keep = null,
-            string recipeCode = null, int recipeCount = 1, AmountMode recipeMode = AmountMode.Exactly)
+            string recipeCode = null, int recipeCount = 1, AmountMode recipeMode = AmountMode.Exactly, bool serve = false)
         {
+            Serve = serve;
             AmountMode = amountMode;
             RecipeCode = recipeCode == null ? null : new Vintagestory.API.Common.AssetLocation(recipeCode);
             RecipeCount = recipeCount < 1 ? 1 : recipeCount;

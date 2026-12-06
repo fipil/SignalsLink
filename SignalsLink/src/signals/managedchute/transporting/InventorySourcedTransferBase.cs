@@ -67,6 +67,13 @@ namespace SignalsLink.src.signals.managedchute.transporting
                         moved = FillRecipe(block);
                         return moved.Success;
                     }
+                    if (block.Directives.Serve)
+                    {
+                        // The pot is picked by the block's conditions like any source; the servings go
+                        // into whatever vessel in the target will take them.
+                        moved = Serve(block);
+                        return moved.Success;
+                    }
                     if (block.CanSelectSource)
                     {
                         foreach (TransferSelection selection in SelectionsForBlock(block, ctx))
@@ -181,8 +188,8 @@ namespace SignalsLink.src.signals.managedchute.transporting
                 {
                     directiveCtx ??= BuildDirectiveContext();
 
-                    // A recipe block is carried out by the transfer pass, never by a slot selection.
-                    if (block.Directives.HasRecipe) return false;
+                    // A recipe or serve block is carried out by the transfer pass, never by a slot selection.
+                    if (block.Directives.HasRecipe || block.Directives.Serve) return false;
 
                     // A block that says WHAT to carry gets to carry it. Its own actions are not
                     // run here but after the move (see RunActionsAfterTransfer), so that
@@ -383,6 +390,25 @@ namespace SignalsLink.src.signals.managedchute.transporting
 
         /// <summary>`recipe ...` on this transfer: only an inventory with a nine-slot grid can take it.</summary>
         protected virtual TransferOperationResult FillRecipe(ConditionBlock block) => TransferOperationResult.None;
+
+        protected virtual TransferOperationResult Serve(ConditionBlock block) => TransferOperationResult.None;
+
+        /// <summary>
+        /// The source slots a block names, in the order the Source pin or `source N` gives them. A
+        /// block with no source condition names them all, as long as what else it says holds.
+        /// </summary>
+        protected IEnumerable<ItemSlot> SourceSlotsFor(ConditionBlock block)
+        {
+            foreach (int index in CandidateSlots(block.Directives))
+            {
+                ItemSlot slot = GetUsableSlot(index);
+                if (slot == null) continue;
+
+                IDictionary<string, object> ctx = BuildConditionContext(slot.Itemstack);
+                bool named = block.CanSelectSource ? block.TryMatch(slot.Itemstack, ctx) : block.ConditionsHold(null, ctx) && block.Directives.Evaluate(ctx);
+                if (named) yield return slot;
+            }
+        }
 
         protected bool TryGetMatchedDirectives(ItemStack stack, out PaperConditionDirectives directives)
         {

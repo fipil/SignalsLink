@@ -1,0 +1,123 @@
+[
+	{
+		"ingredientPattern": "BBB,BDM,BBB",
+		"ingredients": {
+			"B": {
+				"type": "item",
+				"code": "game:refractorybrick-fired-*",
+				"name": "brick"
+			},
+			"D": {
+				"type": "block",
+				"code": "signalslink:sleevedamper-north-down"
+			},
+			"M": {
+				"type": "item",
+				"code": "game:mortar"
+			}
+		},
+		"width": 3,
+		"height": 3,
+		"output": {
+			"type": "block",
+			"code": "signalslink:refractorydamper-{brick}-north-down",
+			"quantity": 1
+		}
+	},
+	{
+		"ingredientPattern": "BBB,BDM,BBB",
+		"ingredients": {
+			"B": {
+				"type": "item",
+				"code": "game:burnedbrick-fire"
+			},
+			"D": {
+				"type": "block",
+				"code": "signalslink:sleevedamper-north-down"
+			},
+			"M": {
+				"type": "item",
+				"code": "game:mortar"
+			}
+		},
+		"width": 3,
+		"height": 3,
+		"output": {
+			"type": "block",
+			"code": "signalslink:refractorydamper-fire-north-down",
+			"quantity": 1
+		}
+	},
+	{
+		"ingredientPattern": "_M_,BDB",
+		"ingredients": {
+			"B": {
+				"type": "block",
+				"code": "game:claybricks-uneven-four-running-fire"
+			},
+			"D": {
+				"type": "block",
+				"code": "signalslink:sleevedamper-north-down"
+			},
+			"M": {
+				"type": "item",
+				"code": "game:mortar"
+			}
+		},
+		"width": 3,
+		"height": 2,
+		"output": {
+			"type": "block",
+			"code": "signalslink:refractorydamper-unevenrunning-north-down",
+			"quantity": 1
+		}
+	},
+	{
+		"ingredientPattern": "_M_,BDB",
+		"ingredients": {
+			"B": {
+				"type": "block",
+				"code": "game:claybricks-uneven-four-soldier-fire"
+			},
+			"D": {
+				"type": "block",
+				"code": "signalslink:sleevedamper-north-down"
+			},
+			"M": {
+				"type": "item",
+				"code": "game:mortar"
+			}
+		},
+		"width": 3,
+		"height": 2,
+		"output": {
+			"type": "block",
+			"code": "signalslink:refractorydamper-unevensoldier-north-down",
+			"quantity": 1
+		}
+	},
+	{
+		"ingredientPattern": "_M_,BDB",
+		"ingredients": {
+			"B": {
+				"type": "block",
+				"code": "game:claybricks-uneven-four-header-fire"
+			},
+			"D": {
+				"type": "block",
+				"code": "signalslink:sleevedamper-north-down"
+			},
+			"M": {
+				"type": "item",
+				"code": "game:mortar"
+			}
+		},
+		"width": 3,
+		"height": 2,
+		"output": {
+			"type": "block",
+			"code": "signalslink:refractorydamper-unevenheader-north-down",
+			"quantity": 1
+		}
+	}
+]

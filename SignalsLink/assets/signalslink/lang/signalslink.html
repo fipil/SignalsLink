@@ -177,7 +177,7 @@
     Stejně tak pořadí bloků poráží pořadí slotů: blok výš na papíře prohledá všechny sloty, které smí, a teprve pak pustí ke slovu blok pod sebou. O prioritě rozhoduje papír, ne rozložení truhly.<br>
     Průchod běží při <strong>každém pracovním tiku</strong> zařízení, i když zrovna nemá vstupní signál, nemá co přenášet nebo čeká, až na něj přijde řada. Díky tomu se každé zařízení s output blokem chová i jako senzor.<br><br>
     <font size="20" color="6082B6">Zařízení a akce</font><br>
-    • <strong>Řízená trubka</strong> přenáší předměty mezi bloky na svých dvou koncích. Umí <strong>source</strong>, <strong>target</strong>, <strong>target ground</strong>, <strong>target firepit</strong>, <strong>amount</strong>, <strong>keep</strong>, <strong>ifEmpty</strong>, <strong>do seal</strong>, <strong>do press</strong>, <strong>do release</strong> i <strong>output</strong>.<br>
+    • <strong>Řízená trubka</strong> přenáší předměty mezi bloky na svých dvou koncích. Umí <strong>source</strong>, <strong>target</strong>, <strong>target ground</strong>, <strong>target firepit</strong>, <strong>amount</strong>, <strong>keep</strong>, <strong>ifEmpty</strong>, <strong>serve</strong>, <strong>do seal</strong>, <strong>do press</strong>, <strong>do release</strong> i <strong>output</strong>.<br>
     • <strong>Řízená klapka</strong> přenáší předměty rukávem a umí totéž co trubka. Nemá ale piny Zdroj a Cíl, takže výběr slotů i režim na zem se nastavuje výhradně direktivami.<br>
     • <strong>Řízený ventil</strong> přenáší kapaliny ze vzdáleného konce hadice do svého hostitele. Umí <strong>source</strong>, <strong>target</strong>, <strong>amount</strong>, <strong>keep</strong> (v litrech), <strong>ifEmpty</strong>, <strong>do seal</strong> i <strong>output</strong>. Lávu nepřenáší a horkou vodu v cíli ochladí.<br>
     • <strong>Překladiště</strong> překládá zboží mezi svou bednou a tím, co stojí vedle něj: skladovou plochou, lodí nebo losem. Papír dělí na sekce s hlavičkou. Bez <strong>amount</strong> přenese jedním zásahem všechno, co pravidlu odpovídá. Umí <strong>amount</strong>, <strong>keep</strong>, <strong>height</strong> i <strong>output</strong>.<br>
@@ -210,9 +210,10 @@
     Obojí jde napsat naráz: <strong>keep 17</strong> a <strong>amount 5</strong> znamená „po pěti, dokud jich tam není sedmnáct".<br>
     <strong>recipe KÓD N</strong> vyskládá do cíle recept pracovního stolu. Najde recept, jehož výrobkem je KÓD, například <strong>recipe game:paper-parchment</strong>, vezme jeho suroviny ze zdroje a položí je do prvních devíti slotů cíle přesně tak, jak leží v mřížce 3×3. Cíl proto musí mít aspoň devět slotů; hodí se pro craftovací stroj Signals Machines. N je počet násobků receptu v jednom rozložení, tedy N‑krát víc surovin v každém poli: <strong>N</strong> přesně, <strong>N-</strong> nejvýš N podle zásoby ve zdroji, <strong>N+</strong> co nejvíc podle zásoby a stacků, nejméně však N. Blok pracuje rozdílově: co už v políčku správně leží, třeba nástroj po minulé výrobě nebo načatý stack, nechá a doplní jen to, co chybí. Leží‑li v mřížce něco, co do receptu nepatří, nedělá nic a propadne dalšímu bloku. Buď přesune celé rozložení najednou, nebo nic. U beztvarého receptu (třeba pergamen z dužiny a síta) zůstane, co už v mřížce leží, kde to leží, a zbytek jde do prvních volných polí. Do bloku s <strong>recipe</strong> nepatří <strong>amount</strong>, <strong>keep</strong>, <strong>source</strong>, <strong>target</strong>, <strong>output</strong> ani <strong>do</strong>; podmínky ano, čtou se bez konkrétní položky v ruce, třeba <strong>in target !game:paper-parchment</strong>. Má‑li výrobek více receptů, použije se první, pro který má zdroj suroviny; suroviny s hvězdičkou, třeba libovolná prkna, se vyberou podle toho, co zdroj má, a stejně pojmenované vždy stejného druhu.<br><br>
     <font size="20" color="6082B6">Výstup a zapečetění</font><br>
+    <strong>serve</strong> nalévá porce jídla z hrnce ve zdroji do misek (<strong>bowl</strong>) a zapečetitelných mís (<strong>crock</strong>) v cíli, jako když hráč nalévá z hrnce v ruce. Hrnec vybírají podmínky bloku jako u každého přenosu, třeba <strong>game:claypot-*-cooked</strong> a <strong>recipeCode=soup</strong>; blok bez podmínek bere první hrnec s jídlem. <strong>amount N</strong> jsou porce za jeden průchod, bez něj jedna; <strong>N-</strong> a <strong>N+</strong> platí jako jinde. Nejdřív dolije mísu, ve které už je totéž jídlo, pak plní prázdné nádoby v pořadí slotů; miska bere jednu porci, mísa čtyři, zapečetěnou mísu přeskočí. Z hromádky misek bere po jedné a plnou odloží do volného slotu cíle; bez volného slotu z hromádky nenalévá. Prázdný hrnec zůstane ve zdroji. Do bloku se <strong>serve</strong> patří jen podmínky, <strong>amount</strong> a <strong>source</strong>.<br><br>
     <strong>output X</strong> nastaví Výstup na hodnotu 0 až 15. Output bloky se ptají vždy na <strong>cíl</strong>, tedy na ten konec, na kterém zařízení samo sedí; prefix <strong>in target</strong> v nich psát nemusíte a <strong>in source</strong> v nich nedává smysl.<br>
     Nulování je automatické: když v daném průchodu neplatí žádný output blok, Výstup je 0. Resetovací <strong>output 0</strong> nad plnicími bloky tedy není potřeba.<br>
-    <strong>do seal</strong> zapečetí cílový sud, pokud jej lze zapečetit. Obvykle patří za plnicí bloky. Zapečetěný sud nelze zapečetit znovu.<br>
+    <strong>do seal</strong> zapečetí cílový sud, pokud jej lze zapečetit. Obvykle patří za plnicí bloky. Zapečetěný sud nelze zapečetit znovu. Míří‑li zařízení do inventáře, <strong>do seal</strong> zapečetí jednu mísu (<strong>crock</strong>) s jídlem, kterou blok jmenuje řádky <strong>in target</strong>, třeba <strong>game:crock-*</strong> a <strong>quantityServings&gt;=4</strong>, a spotřebuje na to kus tuku nebo včelího vosku ležící v témže inventáři. Bez takových řádků nezapečetí nic; bez tuku čeká.<br>
     <strong>do press</strong> zatáhne šroub lisu na ovoce, na který zařízení míří, a spustí lisování; <strong>do release</strong> šroub povolí. Zatažený lis znovu nezatáhnete a povolený nepovolíte, takový blok propadne dál. Obě akce fungují z obou konců, tedy i na zařízení, které z lisu vybírá.<br><br>
     <font size="20" color="6082B6">Chyby v papíru</font><br>
     Papír s chybou se <strong>přijme</strong>, takže jedna překlepnutá řádka nezastaví celý stroj. Vadné řádky se chovají jako neplatné a chyby se hlásí dvakrát: <strong>hned při přiložení pergamenu</strong> na blok a potom <strong>trvale v informačním okně</strong> bloku, červeně nad textem podmínek.<br>
@@ -229,6 +230,14 @@
     <strong>game:water-* 50+</strong><br>
     <strong>do seal</strong><br>
     Nejprve naplní prázdný slot 2 vodou. Jakmile už slot není prázdný, první blok propadne a druhý zapečetí sud.<br><br>
+    <strong>game:claypot-*-cooked</strong><br>
+    <strong>serve</strong><br>
+    <strong>amount 4</strong><br><br>
+    <strong>in target</strong><br>
+    <strong>game:crock-*</strong><br>
+    <strong>quantityServings&gt;=4</strong><br>
+    <strong>do seal</strong><br>
+    Nalije čtyři porce z hrnce ve spíži do mís a misek v truhle a plnou mísu zapečetí tukem, který v truhle leží.<br><br>
     <strong>game:pressedmash-*</strong><br>
     <strong>juiceableLitresLeft&lt;0.01</strong><br>
     <strong>do release</strong><br>
@@ -349,6 +358,20 @@
 <translation key="signalslink:block-sleevewallcoupling-unevenheader-orange-*">Stěnová spojka rukávu (nerovné cihly vazákové – oranžové)</translation>
 <translation key="signalslink:block-sleevewallcoupling-unevenheader-red-*">Stěnová spojka rukávu (nerovné cihly vazákové – červené)</translation>
 <translation key="signalslink:block-sleevewallcoupling-unevenheader-tan-*">Stěnová spojka rukávu (nerovné cihly vazákové – pískové)</translation>
+<translation key="signalslink:block-handbooktext-refractorydamper">
+    Žáruvzdorná klapka je <a href="handbook://block-signalslink:sleevedamper-north-down">Řízená klapka</a> zabudovaná do bloku šamotových nebo žáruvzdorných cihel, podle toho, z čeho ji postavíte. Hra ji počítá za stěnu koksovací pece, takže může nahradit kteroukoli cihlu pláště, nejčastěji tu přímo nad hromadou uhlí.<br>
+    Ústí na čelní straně náklad pokládá a sbírá. Na protější straně je nástavec na <a href="handbook://item-signalslink:sleeve">rukáv</a> a vedle něj destička s piny <strong>Vstup</strong> a <strong>Výstup</strong>. Při pokládání míří ústí tam, kam na sousedním bloku míříte; náhled ukáže, jak bude blok stát.<br>
+    Jinak platí vše, co u Řízené klapky: aktivní je klapka se signálem na Vstupu a náklad táhne ze vzdáleného konce rukávu k sobě. Hromadu uhlí před ústím založí jen s direktivou <strong>target ground</strong>. Z hořící hromady nic nebere.<br><br>
+    <font size="20" color="6082B6">Koksovací pec</font><br>
+    Postavte pec jako obvykle, jen místo cihly nad hromadou dejte klapku ústím dolů. Se signálem na Vstupu táhne černé uhlí nebo lignit z truhly na druhém konci rukávu a sype ho do pece. Koks po dohoření vybere klapka u truhly na koks, když dostane signál ona. Zapálení zařídí <a href="handbook://block-signalslink:igniter-fwd-north-down">Zapalovač</a> v rohu pece, natočený šikmo na hromadu.<br>
+    Papír klapky nad pecí; Výstup hlásí 1, dokud hromada hoří:<br>
+    <strong>game:ore-bituminouscoal</strong><br>
+    <strong>target ground</strong><br>
+    <br>
+    <strong>isBurning</strong><br>
+    <strong>output 1</strong>
+</translation>
+
 <translation key="signalslink:block-handbooktext-sleevedamper">
     Řízená klapka je koncový bod <a href="handbook://item-signalslink:sleeve">rukávového</a> vedení, obdoba <a href="handbook://block-signalslink:hosevalve-north-down">Řízeného ventilu</a> pro předměty a bloky.<br>
     Náklad vždy <strong>táhne ze vzdáleného konce vedení k sobě</strong>. Aktivní je tedy ta klapka, která dostává signál na Vstupu; ta druhá slouží jen jako protější konec. Když mají signál obě, střídají se.<br>

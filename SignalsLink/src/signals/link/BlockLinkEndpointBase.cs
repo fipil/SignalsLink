@@ -36,6 +36,12 @@ namespace SignalsLink.src.signals.link
         /// </summary>
         public virtual bool FloorMountExitsSideways => false;
 
+        /// <summary>
+        /// The face the line leaves through, when it is not the mount normal. Null, the normal
+        /// case: the renderer works it out from <c>side</c> (and the two properties above).
+        /// </summary>
+        public virtual BlockFacing LinkExitFace => null;
+
         public abstract byte AcceptedLinkKind { get; }
 
         public override void OnLoaded(ICoreAPI api)
