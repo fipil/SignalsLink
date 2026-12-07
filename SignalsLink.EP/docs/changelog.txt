@@ -1,0 +1,5 @@
+1.0.1
+Tweak: Every block has a short description in its tooltip and handbook page.
+
+1.0.0 - published 2026-09-19
+First release.

@@ -14,7 +14,7 @@ using Vintagestory.API.Server;
 [assembly: ModInfo("Signals Machines", "signalsmachines",
     Description = "Machines controlled by signals.",
     Website = "",
-    Version = "1.0.0-rc.2",
+    Version = "1.0.0-rc.3",
     Authors = new[] { "fipil" }
 )]
 

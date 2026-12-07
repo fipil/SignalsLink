@@ -160,115 +160,241 @@
 <translation key="signalslink:usageinfo-paperconditions-text">
     <strong>Podmínky na papíře</strong> jsou společný systém pravidel pro <a href="handbook://block-signalslink:managedchute-north-down">Řízené trubky</a>, <a href="handbook://block-signalslink:sleevedamper-north-down">Řízené klapky</a>, <a href="handbook://block-signalslink:hosevalve-north-down">Řízené ventily</a>, <a href="handbook://block-signalslink:manageddock-oak">Překladiště</a> a senzory. Pravidla napište na <a href="handbook://item-paper-parchment">pergamen</a> a vložte je do podporovaného zařízení.<br>
     Všechna tato zařízení se řídí stejně: mají stejnou syntaxi, stejný průběh vyhodnocení i stejný význam Výstupu. Liší se jen tím, co je pro ně zdroj a cíl a co umí udělat.<br><br>
-    <font size="20" color="6082B6">Základní princip</font><br>
-    Jeden odstavec na pergamenu tvoří jeden blok. Bloky oddělte jedním nebo více prázdnými řádky. Řádky začínající <strong>#</strong> nebo <strong>//</strong> jsou komentáře a ignorují se.<br>
-    Všechny podmínky v jednom bloku musí platit zároveň (AND). Bloky se procházejí shora dolů.<br>
-    <strong>Sekce s hlavičkou.</strong> <a href="handbook://block-signalslink:manageddock-oak">Překladiště</a> má dva konce, a proto dělí papír na <strong>sekce</strong>. Každá sekce začíná hlavičkou, například <strong>load yard</strong> nebo <strong>from yard to boat</strong>, která říká, odkud kam zboží jde. Hlavička stojí na vlastním řádku, od bloků pod sebou ji odděluje prázdný řádek a platí až do další hlavičky. Jak se hlavičky píší a co všechno umí pojmenovat, je popsáno u Překladiště. Ostatní zařízení mají zdroj i cíl dané tím, kde stojí, a hlavičky nepoužívají.<br>
-    <strong>Sekce zapínané Vstupem.</strong> Na konec hlavičky můžete připsat <strong>when</strong> a hodnoty Vstupu, při kterých sekce platí: <strong>when 3</strong>, <strong>when 1 2</strong>, <strong>when 4-6</strong>. Sekce bez vlastního zdroje a cíle začíná jen slovem when: <strong>when 2</strong>. Jakmile je na papíře jedna taková sekce, musí mít when všechny. Vstup pak neznamená dávku ani trvalý přenos: sekce, jejíž hodnota je na Vstupu, přepravuje trvale, ostatní se ignorují, a při Vstupu 0 se neděje nic. Tak dáte na jeden papír několik receptů nebo několik tras a obvod mezi nimi přepíná číslem na Vstupu. Umí to řízená trubka, klapka, ventil i překladiště; senzor Vstup nemá.<br>
-    <strong>Pozor na AND.</strong> Dvě podmínky na stejný kód se nepřebíjejí, musí platit obě. To je užitečné: <strong>game:planks 5+</strong> a <strong>game:planks 20-</strong> v jednom bloku znamená mezi pěti a dvaceti. Znamená to ale také, že jediný nesplnitelný řádek zabije celý blok. Klasickým případem je <strong>game:planks *</strong> s mezerou: vypadá to jako prkna v libovolném množství, ale je to vzor pro kód, který obsahuje mezeru, a takový neexistuje. Na tohle vás papír upozorní, viz Chyby v papíru níže.<br><br>
-    <font size="20" color="6082B6">Jak se papír vyhodnocuje</font><br>
-    Jeden průchod shora dolů, který dělá <strong>dvě věci zároveň</strong>: určuje hodnotu Výstupu a provádí akci, tedy přenos nebo <strong>do seal</strong>.<br>
-    Podle toho se dělí i bloky. Blok s direktivou <strong>output</strong> je <strong>output blok</strong> a nic nepřenáší; každý jiný je <strong>akční blok</strong>. Jeden průchod tedy může zároveň nastavit Výstup i něco přenést. Blok, ve kterém stojí jen <strong>output N</strong> bez podmínky, platí vždy: úplně dole je to záložní hodnota Výstupu, výš přebije všechny output bloky pod sebou.<br>
-    Platí tři pravidla:<br>
-    • Vyhrává <strong>první platný output blok</strong>, další se přeskočí.<br>
-    • Když neplatí žádný output blok, <strong>Výstup je 0</strong>. Výstup je obraz aktuálního stavu. Papír bez jediného output bloku tedy drží Výstup trvale na nule.<br>
-    • Provede se <strong>jedna akce za průchod</strong>, a to první akční blok, jehož akce opravdu odvede práci. Blok, který by nic nepřesunul (prázdný zdroj, plný cíl, neplatné <strong>ifEmpty</strong>), propadne na další blok. Na tom stojí řetěz bloků s <strong>target N ifEmpty</strong>, které plní slot za slotem.<br>
-    <strong>Na pořadí záleží.</strong> Akce mění stav cíle, takže tentýž output blok nad akcí a pod akcí odpoví v témž tiku jinak. Je na vás, kam ho napíšete.<br>
-    Stejně tak pořadí bloků poráží pořadí slotů: blok výš na papíře prohledá všechny sloty, které smí, a teprve pak pustí ke slovu blok pod sebou. O prioritě rozhoduje papír, ne rozložení truhly.<br>
-    Průchod běží při <strong>každém pracovním tiku</strong> zařízení, i když zrovna nemá vstupní signál, nemá co přenášet nebo čeká, až na něj přijde řada. Díky tomu se každé zařízení s output blokem chová i jako senzor.<br><br>
-    <font size="20" color="6082B6">Zařízení a akce</font><br>
-    • <strong>Řízená trubka</strong> přenáší předměty mezi bloky na svých dvou koncích. Umí <strong>source</strong>, <strong>target</strong>, <strong>target ground</strong>, <strong>target firepit</strong>, <strong>amount</strong>, <strong>keep</strong>, <strong>ifEmpty</strong>, <strong>serve</strong>, <strong>do seal</strong>, <strong>do press</strong>, <strong>do release</strong> i <strong>output</strong>.<br>
-    • <strong>Řízená klapka</strong> přenáší předměty rukávem a umí totéž co trubka. Nemá ale piny Zdroj a Cíl, takže výběr slotů i režim na zem se nastavuje výhradně direktivami.<br>
-    • <strong>Řízený ventil</strong> přenáší kapaliny ze vzdáleného konce hadice do svého hostitele. Umí <strong>source</strong>, <strong>target</strong>, <strong>amount</strong>, <strong>keep</strong> (v litrech), <strong>ifEmpty</strong>, <strong>do seal</strong> i <strong>output</strong>. Lávu nepřenáší a horkou vodu v cíli ochladí.<br>
-    • <strong>Překladiště</strong> překládá zboží mezi svou bednou a tím, co stojí vedle něj: skladovou plochou, lodí nebo losem. Papír dělí na sekce s hlavičkou. Bez <strong>amount</strong> přenese jedním zásahem všechno, co pravidlu odpovídá. Umí <strong>amount</strong>, <strong>keep</strong>, <strong>height</strong> i <strong>output</strong>.<br>
-    • <strong>Senzory</strong> nepřenášejí nic, jejich výchozí akcí je výstup signálu. Každý jejich blok je proto output blok, i když <strong>output</strong> neuvedete; navíc rozumí <strong>output .</strong> pro číslo odpovídajícího slotu.<br><br>
-    <font size="20" color="6082B6">Podmínky kódu a atributů</font><br>
-    Přesný kód: <strong>game:resin</strong>. Hvězdička <strong>*</strong> nahrazuje libovolný počet znaků, otazník <strong>?</strong> jeden znak: <strong>game:log-placed-*</strong>, <strong>game:ingot-?</strong>. Regulární výraz začíná <strong>@</strong>, například <strong>@^game:log-placed-(oak|maple)-.*$</strong>. Předpona <strong>!</strong> obrátí <strong>celý řádek</strong>, například <strong>!game:resin</strong> nebo <strong>!game:firewood 96+</strong>.<br>
-    Platný název atributu ověří jeho pravdivost. Porovnání používají <strong>&gt;, &gt;=, &lt;, &lt;=, =, ==</strong>: <strong>temperature&gt;1100</strong>, <strong>stackSize&gt;=16</strong>, <strong>durabilityRatio&gt;=0.75</strong>. K dispozici jsou také <strong>temperature</strong>, <strong>durability</strong>, <strong>durabilityMax</strong>, <strong>freshHoursLeft</strong> a <strong>isSpoiling</strong>.<br>
-    Podmínka <strong>isBurning</strong> se ptá na blok, ne na jeho obsah: platí, když daný konec hoří, tedy třeba zapálené ohniště nebo doutnající hromada polen. Funguje v obou rozsazích.<br>
-    Podmínka <strong>isPressing</strong> se ptá na lis na ovoce na daném konci: platí, když má zatažený šroub. Kde lis není, neplatí nikdy, ani s vykřičníkem.<br>
-    Podmínka <strong>firepitReady</strong> platí, když je ohniště na daném konci připravené: u kotle postavené a nevyhořelé, u obyčejného ohniště s palivem. Vyhořelé ohniště ji nesplní, dokud nedostane poleno. Spolu s <strong>!isBurning</strong> říká „teď jde zapálit“, tedy hrana pro zapalovač.<br>
-    Podmínka <strong>blockTemperature</strong> se ptá na teplotu bloku ve stupních, také na blok samotný: <strong>blockTemperature&gt;300</strong> platí, když je ohniště, pec, výheň, trouba nebo jiné zařízení s teplotou teplejší než 300 stupňů. Blok bez teploty ji nikdy nesplní, ani s vykřičníkem. Hodí se tam, kde <strong>isBurning</strong> na okamžik zhasne mezi dvěma poleny: ohniště je v tu chvíli pořád horké, takže <strong>!isBurning</strong> spolu s <strong>blockTemperature&lt;200</strong> znamená „opravdu vyhaslo“.<br>
-    Vědro a jiné kapalné nádoby poskytují <strong>isLiquidContainer</strong>, <strong>liquidContainerEmpty</strong>, <strong>liquidContainerFilled</strong>, <strong>liquidCode</strong> a <strong>liquidLitres</strong>. Například plné desetilitrové vědro vody vybere <strong>liquidContainerFilled</strong>, <strong>liquidCode=game:waterportion</strong> a <strong>liquidLitres=10</strong>.<br>
-    U kapalin fungují vzory světového bloku i interní části kapaliny, například <strong>game:water-*</strong>, <strong>game:water-still-7</strong>, <strong>*weaktannin*</strong> nebo <strong>game:waterportion</strong>.<br><br>
-    <font size="20" color="6082B6">Inventář a množství</font><br>
-    <strong>inventoryAny podmínka</strong> ověří libovolný slot zvoleného inventáře, například <strong>inventoryAny game:resin</strong>. Kontroluje i kapaliny v kapalných slotech.<br>
-    <strong>inventoryEmpty</strong> platí, když je zvolený inventář zcela prázdný. <strong>inventoryFilled</strong> je opak, tedy že v něm něco je; neznamená, že je plný až po okraj. Obě se hodí zejména s <strong>in target</strong>, kdy ověřují stav cíle, ne přenášenou položku.<br>
-    Podmínka <strong>vzor množství</strong> kontroluje celkové množství v inventáři: <strong>game:resin 10</strong> znamená přesně 10, <strong>game:resin 10+</strong> alespoň 10 a <strong>game:resin 10-</strong> nejvýše 10. U kapalin je množství v litrech a může mít nejvýše dvě desetinná místa, například <strong>game:water-* 50</strong> nebo <strong>*weaktannin* 20+</strong>.<br>
-    Za množství můžete připsat <strong>slot N</strong> a ptát se jen na jeden slot místo na celý inventář: <strong>game:firewood 96+ slot 2</strong>. Sloty se počítají od jedničky, stejně jako u <strong>target N</strong>. Slot mimo rozsah inventáře se čte jako prázdný.<br>
-    Rozdíl je podstatný: dva sloty po padesáti polenech dohromady dají sto, takže <strong>game:firewood 96+</strong> platí, ale <strong>game:firewood 96+ slot 1</strong> ne.<br>
-    Podmínka se slotem je <strong>hlídka, ne výběr</strong>. Ptá se na inventář, ne na nesený předmět, takže sama o sobě blok k přenosu nekvalifikuje. Díky tomu jde jedním blokem přenášet jednu věc a podmiňovat to jinou.<br><br>
-    <font size="20" color="6082B6">Rozsah a přenos</font><br>
-    <strong>in source</strong> přepne podmínky na zdrojový inventář a je výchozí. <strong>in target</strong> je přepne na cílový inventář. Můžete je střídat v jednom bloku; rozsah platí pro řádky, které za ním následují.<br>
-    Blok, který má něco přenést, musí říct <strong>co</strong>, tedy mít aspoň jednu podmínku na kód v rozsahu zdroje. Když vám nezáleží na tom, co poveze, napište <strong>*</strong>. Blok postavený jen z <strong>in target</strong> podmínek by neměl podle čeho vybírat, a papír to nahlásí. U ventilu to neplatí, tam je zdrojem vzdálený konec hadice.<br>
-    <strong>source N</strong> určí zdrojový slot a má přednost před pinem Zdroj. <strong>target N</strong> určí cílový slot, číslovaný od jedné. <strong>target N ifEmpty</strong> vyžaduje prázdný cílový slot; po jeho naplnění blok propadne na další. <strong>target ground</strong> u zařízení mířícího do vzduchu ignoruje pin Cíle a pokusí se položku umístit na pevnou zem; <strong>target ground N</strong> navíc nechá hromádku růst až N bloků nad cílovou pozici. <strong>target firepit</strong> na cílové pozici staví ohniště, postupně podle toho, co další fáze stavby potřebuje.<br>
-    <strong>amount N</strong> nastaví velikost jedné dávky. U předmětů je dávka <strong>atomická</strong>: buď se přenese celá, nebo se nepřenese nic a blok propadne na další. Dávka se posbírá i z několika slotů se stejným obsahem. Ventil přenese až zadané množství kapaliny podle zdroje, cíle a zbývajícího bufferu.<br>
-    Za číslem může být znaménko. <strong>amount N-</strong> je strop: přenese se nejvýš N, a když je zboží míň, přenese se, co je, nikdy se nečeká. <strong>amount N+</strong> je práh: počká, až bude N pohromadě, a pak vezme všechno, co je, nejvýš však jeden stack dané položky, u kapalin 10 litrů. Například <strong>amount 1+</strong> přenáší po celých stackech, jakmile je co přenášet: kameny po 64, ingoty po 16.<br>
-    U hromádek na zemi funguje dávka oběma směry. Při pokládání může přetéct do vyšší hromádky sloupce, při sbírání se naopak bere přes několik pater odshora a v cílovém inventáři se rozloží do tolika slotů, kolik je potřeba.<br>
-    <strong>keep N</strong> říká něco jiného než <strong>amount</strong>: je to <strong>hladina v cíli</strong>, ne velikost dávky. Blok doveze jen to, co do N chybí, a jakmile je tam N, nedělá nic a propadne na další blok. Když z cíle něco ubude, doplní to zpátky. Proto <strong>keep</strong> nikdy nečeká na plnou dávku a nikdy nepřestřelí — v tom se liší od atomického <strong>amount N</strong>.<br>
-    Počítá se všechno, co ten blok veze, takže <strong>game:ingot-*</strong> s <strong>keep 17</strong> znamená sedmnáct ingotů dohromady, jedno jakých. Je to stejné počítání, jakým se ptá podmínka <strong>in target game:ingot-* 17-</strong>, takže si ty dva řádky nikdy neodporují. U ventilu se počítá v litrech.<br>
-    Obojí jde napsat naráz: <strong>keep 17</strong> a <strong>amount 5</strong> znamená „po pěti, dokud jich tam není sedmnáct".<br>
-    <strong>recipe KÓD N</strong> vyskládá do cíle recept pracovního stolu. Najde recept, jehož výrobkem je KÓD, například <strong>recipe game:paper-parchment</strong>, vezme jeho suroviny ze zdroje a položí je do prvních devíti slotů cíle přesně tak, jak leží v mřížce 3×3. Cíl proto musí mít aspoň devět slotů; hodí se pro craftovací stroj Signals Machines. N je počet násobků receptu v jednom rozložení, tedy N‑krát víc surovin v každém poli: <strong>N</strong> přesně, <strong>N-</strong> nejvýš N podle zásoby ve zdroji, <strong>N+</strong> co nejvíc podle zásoby a stacků, nejméně však N. Blok pracuje rozdílově: co už v políčku správně leží, třeba nástroj po minulé výrobě nebo načatý stack, nechá a doplní jen to, co chybí. Leží‑li v mřížce něco, co do receptu nepatří, nedělá nic a propadne dalšímu bloku. Buď přesune celé rozložení najednou, nebo nic. U beztvarého receptu (třeba pergamen z dužiny a síta) zůstane, co už v mřížce leží, kde to leží, a zbytek jde do prvních volných polí. Do bloku s <strong>recipe</strong> nepatří <strong>amount</strong>, <strong>keep</strong>, <strong>source</strong>, <strong>target</strong>, <strong>output</strong> ani <strong>do</strong>; podmínky ano, čtou se bez konkrétní položky v ruce, třeba <strong>in target !game:paper-parchment</strong>. Má‑li výrobek více receptů, použije se první, pro který má zdroj suroviny; suroviny s hvězdičkou, třeba libovolná prkna, se vyberou podle toho, co zdroj má, a stejně pojmenované vždy stejného druhu.<br><br>
-    <font size="20" color="6082B6">Výstup a zapečetění</font><br>
-    <strong>serve</strong> nalévá porce jídla z hrnce ve zdroji do misek (<strong>bowl</strong>) a zapečetitelných mís (<strong>crock</strong>) v cíli, jako když hráč nalévá z hrnce v ruce. Hrnec vybírají podmínky bloku jako u každého přenosu, třeba <strong>game:claypot-*-cooked</strong> a <strong>recipeCode=soup</strong>; blok bez podmínek bere první hrnec s jídlem. <strong>amount N</strong> jsou porce za jeden průchod, bez něj jedna; <strong>N-</strong> a <strong>N+</strong> platí jako jinde. Nejdřív dolije mísu, ve které už je totéž jídlo, pak plní prázdné nádoby v pořadí slotů; miska bere jednu porci, mísa čtyři, zapečetěnou mísu přeskočí. Z hromádky misek bere po jedné a plnou odloží do volného slotu cíle; bez volného slotu z hromádky nenalévá. Prázdný hrnec zůstane ve zdroji. Do bloku se <strong>serve</strong> patří jen podmínky, <strong>amount</strong> a <strong>source</strong>.<br><br>
-    <strong>output X</strong> nastaví Výstup na hodnotu 0 až 15. Output bloky se ptají vždy na <strong>cíl</strong>, tedy na ten konec, na kterém zařízení samo sedí; prefix <strong>in target</strong> v nich psát nemusíte a <strong>in source</strong> v nich nedává smysl.<br>
-    Nulování je automatické: když v daném průchodu neplatí žádný output blok, Výstup je 0. Resetovací <strong>output 0</strong> nad plnicími bloky tedy není potřeba.<br>
-    <strong>do seal</strong> zapečetí cílový sud, pokud jej lze zapečetit. Obvykle patří za plnicí bloky. Zapečetěný sud nelze zapečetit znovu. Míří‑li zařízení do inventáře, <strong>do seal</strong> zapečetí jednu mísu (<strong>crock</strong>) s jídlem, kterou blok jmenuje řádky <strong>in target</strong>, třeba <strong>game:crock-*</strong> a <strong>quantityServings&gt;=4</strong>, a spotřebuje na to kus tuku nebo včelího vosku ležící v témže inventáři. Bez takových řádků nezapečetí nic; bez tuku čeká.<br>
-    <strong>do press</strong> zatáhne šroub lisu na ovoce, na který zařízení míří, a spustí lisování; <strong>do release</strong> šroub povolí. Zatažený lis znovu nezatáhnete a povolený nepovolíte, takový blok propadne dál. Obě akce fungují z obou konců, tedy i na zařízení, které z lisu vybírá.<br><br>
+    <font size="20" color="6082B6">Stránky nápovědy</font><br>
+    1. <a href="handbook://signalslink:usageinfo-paper-usage">Pergamen a zařízení</a> – jak podmínky napsat, vložit do zařízení, zkopírovat a smazat; jak zjistit kód předmětu; chyby v papíru.<br>
+    2. <a href="handbook://signalslink:usageinfo-paper-basics">Základ a vyhodnocení</a> – bloky, komentáře, AND, průchod shora dolů, output bloky a akční bloky.<br>
+    3. <a href="handbook://signalslink:usageinfo-paper-sections">Sekce a when</a> – hlavičky Překladiště a sekce přepínané Vstupem.<br>
+    4. <a href="handbook://signalslink:usageinfo-paper-conditions">Podmínky kódu a atributů</a> – vzory kódu, porovnání atributů, isBurning, firepitReady, kapaliny.<br>
+    5. <a href="handbook://signalslink:usageinfo-paper-inventory">Inventář a množství</a> – inventoryAny, inventoryEmpty, množství a slot N.<br>
+    6. <a href="handbook://signalslink:usageinfo-paper-scope">Rozsah a sloty</a> – in source, in target, source N, target N, target ground, target firepit.<br>
+    7. <a href="handbook://signalslink:usageinfo-paper-transfer">Přenos</a> – amount, keep, recipe a serve.<br>
+    8. <a href="handbook://signalslink:usageinfo-paper-output">Výstup a akce do</a> – output, do seal, do press a do release.<br>
+    9. <a href="handbook://signalslink:usageinfo-paper-devices">Co které zařízení umí</a> – trubka, klapka, ventil, překladiště a senzory.<br>
+    10. <a href="handbook://signalslink:usageinfo-paper-examples">Hotové papíry</a> – celé příklady k opsání.
+</translation>
+<translation key="signalslink:usageinfo-paper-usage-text">
+    <font size="20" color="6082B6">Psaní a vkládání</font><br>
+    Podmínky napíšete na <a href="handbook://item-paper-parchment">pergamen</a>. Pergamen nepodepisujte, podepsaný už nejde upravit.<br>
+    • <strong>Vložit</strong>: klepněte popsaným pergamenem pravým tlačítkem myši na zařízení. Text se uloží do bloku a uvidíte ho v informačním okně, když se na blok podíváte. Když už v zařízení podmínky jsou, ukáže se nejdřív starý a nový text vedle sebe a přepis potvrdíte.<br>
+    • <strong>Zkopírovat</strong>: klepněte na zařízení prázdným pergamenem. Podmínky se na něj opíší.<br>
+    • <strong>Smazat</strong>: přidřepněte (Shift) a klepněte na zařízení prázdným pergamenem. Smazání potvrdíte.<br><br>
+    <font size="20" color="6082B6">Jak zjistit kód a atributy předmětu</font><br>
+    Vezměte předmět do ruky, podržte Ctrl a klepněte jím pravým tlačítkem myši na zařízení, které podmínky podporuje. Do zařízení se zapíše kód předmětu a jeho atributy použitelné v podmínkách. Zkopírujte je na prázdný pergamen a upravte na bloky podmínek.<br><br>
     <font size="20" color="6082B6">Chyby v papíru</font><br>
-    Papír s chybou se <strong>přijme</strong>, takže jedna překlepnutá řádka nezastaví celý stroj. Vadné řádky se chovají jako neplatné a chyby se hlásí dvakrát: <strong>hned při přiložení pergamenu</strong> na blok a potom <strong>trvale v informačním okně</strong> bloku, červeně nad textem podmínek.<br>
-    Hláška vždy uvádí číslo řádku a důvod. Hlásí se neznámý rozsah, špatný <strong>output</strong>, <strong>source</strong>, <strong>target</strong>, <strong>amount</strong> nebo <strong>slot</strong>, neznámá akce, nesrozumitelná podmínka a <strong>in source</strong> v output bloku.<br>
-    Dvě hlášení stojí za zmínku, protože odhalují papír, který vypadá správně a přitom tiše nedělá nic: <strong>vzor kódu s mezerou</strong> a <strong>blok, který neříká, co má přenášet</strong>.<br><br>
-    <font size="20" color="6082B6">Příklady</font><br>
-    <strong>game:log-placed-*</strong><br>
-    <strong>target 3</strong><br>
-    Přenese dřevěné kmeny do slotu 3.<br><br>
-    <strong>game:water-*</strong><br>
-    <strong>target 2 ifEmpty</strong><br>
-    <strong>amount 50</strong><br><br>
-    <strong>in target</strong><br>
-    <strong>game:water-* 50+</strong><br>
-    <strong>do seal</strong><br>
-    Nejprve naplní prázdný slot 2 vodou. Jakmile už slot není prázdný, první blok propadne a druhý zapečetí sud.<br><br>
-    <strong>game:claypot-*-cooked</strong><br>
-    <strong>serve</strong><br>
-    <strong>amount 4</strong><br><br>
-    <strong>in target</strong><br>
-    <strong>game:crock-*</strong><br>
-    <strong>quantityServings&gt;=4</strong><br>
-    <strong>do seal</strong><br>
-    Nalije čtyři porce z hrnce ve spíži do mís a misek v truhle a plnou mísu zapečetí tukem, který v truhle leží.<br><br>
-    <strong>game:pressedmash-*</strong><br>
-    <strong>juiceableLitresLeft&lt;0.01</strong><br>
-    <strong>do release</strong><br>
-    Na horním bloku lisu: jakmile je náplň vylisovaná, povolí šroub a v dalším tiku vybere suchou hmotu.<br><br>
-    <strong>game:water-*</strong><br>
-    <strong>amount 5</strong><br>
-    <strong>in target</strong><br>
-    <strong>inventoryAny game:log-placed-*</strong><br>
-    Nalije po pěti litrech vody do sudu, ale jen když v něm už leží kláda — tedy přesně na tanin.<br><br>
-    <strong>game:ingot-copper</strong><br>
-    <strong>target ground 3</strong><br>
-    <strong>amount 32</strong><br><br>
-    <strong>in target</strong><br>
-    <strong>game:ingot-copper 192</strong><br>
-    <strong>output 15</strong><br>
-    Skládá měděné ingoty do sloupce vysokého tři bloky a na Výstupu hlásí 15, jakmile je sloupec plný; do jedné hromádky se jich vejde 64, do tří tedy 192. Jakmile z hromady někdo začne brát, Výstup sám spadne na nulu.<br><br>
+    Papír s chybou se přijme, vadné řádky se jen chovají jako neplatné. Chyba se hlásí hned při vložení pergamenu a potom trvale červeně v informačním okně bloku, vždy s číslem řádku a důvodem.<br>
+    Hlásí se: neznámý rozsah, špatný <strong>output</strong>, <strong>source</strong>, <strong>target</strong>, <strong>amount</strong> nebo <strong>slot</strong>, neznámá akce, nesrozumitelná podmínka, <strong>in source</strong> v output bloku, vzor kódu s mezerou a blok, který neříká, co má přenášet.<br>
+    Poslední dvě hlášení odhalují papír, který vypadá správně a přitom nic nedělá. <strong>game:planks *</strong> s mezerou nejsou prkna v libovolném množství, ale vzor pro kód s mezerou, a takový kód neexistuje.<br><br>
+    <a href="handbook://signalslink:usageinfo-paperconditions">Podmínky na papíře</a> · Další: <a href="handbook://signalslink:usageinfo-paper-basics">Základ a vyhodnocení</a><br>
+</translation>
+<translation key="signalslink:usageinfo-paper-basics-text">
+    <font size="20" color="6082B6">Bloky</font><br>
+    Jeden odstavec na pergamenu je jeden <strong>blok</strong>. Bloky oddělujte prázdným řádkem. Řádky začínající <strong>#</strong> nebo <strong>//</strong> jsou komentáře.<br>
+    Všechny řádky jednoho bloku musí platit zároveň (AND). Dvě podmínky na stejný kód se nepřebíjejí: <strong>game:planks 5+</strong> a <strong>game:planks 20-</strong> v jednom bloku znamená 5 až 20 prken. Jediný nesplnitelný řádek proto vyřadí celý blok.<br>
+    Bloky se procházejí shora dolů. Blok, který nemůže nic udělat (prázdný zdroj, plný cíl, obsazený slot u <strong>ifEmpty</strong>), se přeskočí a pokračuje se dalším. Tak pracuje řetěz bloků s <strong>target N ifEmpty</strong>, které plní slot za slotem.<br><br>
+    <font size="20" color="6082B6">Dva druhy bloků</font><br>
+    • <strong>Output blok</strong> obsahuje direktivu <strong>output</strong>. Nic nepřenáší, jen nastavuje hodnotu Výstupu.<br>
+    • <strong>Akční blok</strong> je každý jiný: přenáší, nalévá, zapečeťuje.<br>
+    Blok, ve kterém stojí jen <strong>output N</strong> bez podmínky, platí vždy. Úplně dole je to záložní hodnota Výstupu, výš přebije všechny output bloky pod sebou.<br><br>
+    <font size="20" color="6082B6">Jeden průchod</font><br>
+    Zařízení projde papír při každém pracovním tiku, i když nemá signál na Vstupu nebo nemá co přenášet. V jednom průchodu udělá dvě věci:<br>
+    • <strong>Nastaví Výstup</strong> podle prvního platného output bloku. Když neplatí žádný, Výstup je 0. Výstup je tedy obraz aktuálního stavu.<br>
+    • <strong>Provede jednu akci</strong>: první akční blok, který opravdu něco udělá.<br>
+    Každé zařízení s output blokem tak pracuje zároveň jako senzor.<br><br>
+    <font size="20" color="6082B6">Na pořadí záleží</font><br>
+    Akce mění stav cíle, takže stejný output blok nad akcí a pod akcí odpoví v témž tiku jinak. Napište ho tam, kde chcete měřit.<br>
+    Blok výš na papíře prohledá všechny sloty, které smí, a teprve pak přijde na řadu blok pod ním. O prioritě rozhoduje papír, ne rozložení truhly.<br><br>
+    <a href="handbook://signalslink:usageinfo-paperconditions">Podmínky na papíře</a> · Předchozí: <a href="handbook://signalslink:usageinfo-paper-usage">Pergamen a zařízení</a> · Další: <a href="handbook://signalslink:usageinfo-paper-sections">Sekce a when</a><br>
+</translation>
+<translation key="signalslink:usageinfo-paper-sections-text">
+    <font size="20" color="6082B6">Sekce s hlavičkou</font><br>
+    <a href="handbook://block-signalslink:manageddock-oak">Překladiště</a> má dva konce, a proto dělí papír na <strong>sekce</strong>. Každá sekce začíná hlavičkou, která říká, odkud kam zboží jde:<br>
+    <strong>load yard</strong><br>
     <strong>from yard to boat</strong><br>
+    Hlavička stojí na vlastním řádku, od bloků pod sebou ji odděluje prázdný řádek a platí až do další hlavičky. Všechna slova hlaviček jsou popsaná u Překladiště. Ostatní zařízení mají zdroj i cíl dané tím, kde stojí, a hlavičky nepoužívají.<br><br>
+    <font size="20" color="6082B6">Sekce zapínané Vstupem</font><br>
+    <strong>when N</strong> na konci hlavičky říká, při kterých hodnotách Vstupu sekce platí: <strong>when 3</strong>, <strong>when 1 2</strong>, <strong>when 4-6</strong>. U zařízení bez hlaviček (trubka, klapka, ventil) tvoří hlavičku samotné slovo: <strong>when 2</strong>.<br>
+    Jakmile má papír jednu sekci s when, musí ho mít všechny. Vstup pak neznamená dávku ani trvalý přenos: sekce, jejíž hodnota je na Vstupu, přepravuje trvale, ostatní se ignorují, při Vstupu 0 se neděje nic. Senzor Vstup nemá, when u něj nefunguje.<br>
+    Příklad: trubka mezi truhlou se surovinami a craftovacím strojem. Obvod volí recept číslem na Vstupu, 1 rozkládá pergamen, 2 palivové dříví.<br><sl-code>
+    when 1<br>
     <br>
-    <strong>game:ingot-*</strong><br>
-    <strong>amount 16</strong><br>
+    recipe game:paper-parchment<br>
     <br>
-    <strong>unload boat</strong><br>
+    when 2<br>
     <br>
-    <strong>game:firewood</strong><br>
-    Papír pro <a href="handbook://block-signalslink:manageddock-oak">Překladiště</a> se dvěma sekcemi. První nakládá ingoty ze skladové plochy rovnou do lodi, vždy po šestnácti. Druhá vyloží z lodi všechno palivové dříví do bedny překladiště.<br><br>
-    <font size="20" color="6082B6">Nastavení podmínek</font><br>
-    Podmínky napíšete na <a href="handbook://item-paper-parchment">pergamen</a>. Pergamen nepodepisujte, abyste text mohli znovu upravovat.<br>
-    Podmínky do zařízení přenesete tak, že na něj popsaným pergamenem klepnete pravým tlačítkem myši. Uloží se do bloku a uvidíte je v informačním okně, když se na blok podíváte. Když už v zařízení nějaké podmínky jsou, ukáže se nejdřív okno se starým a novým textem vedle sebe a přepis potvrdíte.<br>
-    Podmínky ze zařízení <strong>smažete</strong> prázdným pergamenem: přidřepněte (Shift) a klepněte jím na blok. I smazání nejdřív potvrdíte.<br>
-    Podmínky ze zařízení <strong>zkopírujete</strong> na prázdný pergamen tak, že jím na blok klepnete bez přidřepnutí.<br>
-    <strong>Jak zjistit kód a atributy předmětu:</strong> vezměte předmět do ruky, podržte Ctrl a klepněte jím pravým tlačítkem na zařízení, které podmínky podporuje. Do zařízení se zapíše kód předmětu a jeho atributy použitelné v podmínkách. Zkopírujte je na prázdný pergamen, upravte na bloky podmínek a použijte.
+    recipe game:firewood</sl-code>
+    <br>
+    <a href="handbook://signalslink:usageinfo-paperconditions">Podmínky na papíře</a> · Předchozí: <a href="handbook://signalslink:usageinfo-paper-basics">Základ a vyhodnocení</a> · Další: <a href="handbook://signalslink:usageinfo-paper-conditions">Podmínky kódu a atributů</a><br>
+</translation>
+<translation key="signalslink:usageinfo-paper-conditions-text">
+    <font size="20" color="6082B6">Kód předmětu</font><br>
+    <strong>game:resin</strong> – přesný kód.<br>
+    <strong>game:log-placed-*</strong> – hvězdička nahradí libovolný počet znaků, otazník jeden znak: <strong>game:ingot-?</strong>.<br>
+    <strong>@^game:log-placed-(oak|maple)-.*$</strong> – regulární výraz začíná zavináčem.<br>
+    <strong>!game:resin</strong> – vykřičník obrátí celý řádek, i s množstvím: <strong>!game:firewood 96+</strong>.<br>
+    <strong>*</strong> – cokoli. Hvězdička za mezerou (<strong>game:planks *</strong>) není množství, ale vzor kódu s mezerou, a ten nikdy neplatí.<br><br>
+    <font size="20" color="6082B6">Atributy předmětu</font><br>
+    Samotný název atributu ověří, že platí: <strong>isSpoiling</strong>. Porovnání používají <strong>&gt; &gt;= &lt; &lt;= = ==</strong>: <strong>temperature&gt;1100</strong>, <strong>stackSize&gt;=16</strong>, <strong>durabilityRatio&gt;=0.75</strong>.<br>
+    K dispozici jsou mimo jiné <strong>temperature</strong>, <strong>durability</strong>, <strong>durabilityMax</strong>, <strong>durabilityRatio</strong>, <strong>stackSize</strong>, <strong>freshHoursLeft</strong> a <strong>isSpoiling</strong>. Atributy konkrétního předmětu zjistíte podle stránky <a href="handbook://signalslink:usageinfo-paper-usage">Pergamen a zařízení</a>.<br><br>
+    <font size="20" color="6082B6">Stav bloku na daném konci</font><br>
+    Tyto podmínky se ptají na blok, ne na jeho obsah, a fungují v obou rozsazích.<br>
+    <strong>isBurning</strong> – blok hoří: zapálené ohniště, doutnající hromada polen.<br>
+    <strong>firepitReady</strong> – ohniště je připravené k zapálení: u kotle postavené a nevyhořelé, u obyčejného ohniště s palivem. Vyhořelé ohniště ji nesplní, dokud nedostane poleno. <strong>firepitReady</strong> spolu s <strong>!isBurning</strong> znamená „teď jde zapálit“, tedy signál pro zapalovač.<br>
+    <strong>blockTemperature&gt;300</strong> – teplota bloku ve stupních: ohniště, pec, výheň, trouba. Blok bez teploty podmínku nikdy nesplní, ani s vykřičníkem. Mezi dvěma poleny <strong>isBurning</strong> na okamžik zhasne, ohniště je ale dál horké; <strong>!isBurning</strong> spolu s <strong>blockTemperature&lt;200</strong> znamená „opravdu vyhaslo“.<br>
+    <strong>isPressing</strong> – lis na ovoce má zatažený šroub. Kde lis není, neplatí nikdy, ani s vykřičníkem.<br><br>
+    <font size="20" color="6082B6">Kapaliny a nádoby</font><br>
+    Vědro a jiné nádoby na kapalinu mají atributy <strong>isLiquidContainer</strong>, <strong>liquidContainerEmpty</strong>, <strong>liquidContainerFilled</strong>, <strong>liquidCode</strong> a <strong>liquidLitres</strong>. Plné desetilitrové vědro vody vybere <strong>liquidContainerFilled</strong>, <strong>liquidCode=game:waterportion</strong> nebo <strong>liquidLitres=10</strong>.<br>
+    Kapalinu samotnou vyberete vzorem jejího kódu i jejího světového bloku: <strong>game:water-*</strong>, <strong>game:water-still-7</strong>, <strong>*weaktannin*</strong>, <strong>game:waterportion</strong>.<br><br>
+    <a href="handbook://signalslink:usageinfo-paperconditions">Podmínky na papíře</a> · Předchozí: <a href="handbook://signalslink:usageinfo-paper-sections">Sekce a when</a> · Další: <a href="handbook://signalslink:usageinfo-paper-inventory">Inventář a množství</a><br>
+</translation>
+<translation key="signalslink:usageinfo-paper-inventory-text">
+    <font size="20" color="6082B6">Množství</font><br>
+    Za vzor kódu můžete připsat množství. Počítá se celý zvolený inventář dohromady.<br>
+    <strong>game:resin 10</strong> – přesně 10<br>
+    <strong>game:resin 10+</strong> – alespoň 10<br>
+    <strong>game:resin 10-</strong> – nejvýše 10<br>
+    U kapalin je množství v litrech, nejvýše na dvě desetinná místa: <strong>game:water-* 50</strong>, <strong>*weaktannin* 20+</strong>.<br><br>
+    <font size="20" color="6082B6">Jeden slot</font><br>
+    <strong>game:firewood 96+ slot 2</strong> – ptá se jen na slot 2 místo na celý inventář. Sloty se číslují od jedné, stejně jako u <strong>target N</strong>; slot mimo inventář se čte jako prázdný.<br>
+    Dva sloty po padesáti polenech dají dohromady sto: <strong>game:firewood 96+</strong> platí, <strong>game:firewood 96+ slot 1</strong> ne.<br>
+    Podmínka se slotem je hlídka, ne výběr. Ptá se na inventář, ne na přenášený předmět, a sama blok k přenosu nekvalifikuje. Jedním blokem tak přenesete jednu věc a podmíníte to jinou.<br><br>
+    <font size="20" color="6082B6">Celý inventář</font><br>
+    <strong>inventoryAny game:resin</strong> – v některém slotu zvoleného inventáře je pryskyřice. Kontroluje i kapaliny v kapalných slotech.<br>
+    <strong>inventoryEmpty</strong> – inventář je úplně prázdný.<br>
+    <strong>inventoryFilled</strong> – v inventáři něco je; neznamená plný až po okraj.<br>
+    Všechny tři se hodí hlavně s <strong>in target</strong>, kdy hlídají stav cíle, ne přenášenou položku. Příklad: nalévat vodu do sudu jen tehdy, když v něm už leží kláda.<br><sl-code>
+    game:water-*<br>
+    amount 5<br>
+    in target<br>
+    inventoryAny game:log-placed-*</sl-code>
+    <br>
+    <a href="handbook://signalslink:usageinfo-paperconditions">Podmínky na papíře</a> · Předchozí: <a href="handbook://signalslink:usageinfo-paper-conditions">Podmínky kódu a atributů</a> · Další: <a href="handbook://signalslink:usageinfo-paper-scope">Rozsah a sloty</a><br>
+</translation>
+<translation key="signalslink:usageinfo-paper-scope-text">
+    <font size="20" color="6082B6">Rozsah podmínek</font><br>
+    <strong>in source</strong> – řádky pod ním se ptají na zdrojový inventář. Je výchozí, nemusíte ho psát.<br>
+    <strong>in target</strong> – řádky pod ním se ptají na cílový inventář.<br>
+    Přepínač stojí na vlastním řádku a platí až do dalšího přepínače; v jednom bloku je můžete střídat.<br>
+    Akční blok musí říct, <strong>co</strong> veze: aspoň jedna podmínka na kód v rozsahu zdroje. Když je vám jedno co, napište <strong>*</strong>. Blok složený jen z <strong>in target</strong> řádků papír ohlásí jako chybu. Výjimkou je ventil, který má zdroj daný vzdáleným koncem hadice.<br><br>
+    <font size="20" color="6082B6">Výběr slotů</font><br>
+    <strong>source N</strong> – brát jen ze slotu N zdroje. Má přednost před pinem Zdroj.<br>
+    <strong>target N</strong> – ukládat jen do slotu N cíle. Sloty se číslují od jedné.<br>
+    <strong>target N ifEmpty</strong> – ukládat do slotu N, jen když je prázdný. Po naplnění blok propadne na další; řetěz takových bloků plní slot za slotem.<br><br>
+    <font size="20" color="6082B6">Zem a ohniště</font><br>
+    <strong>target ground</strong> – zařízení míří do vzduchu: položku položí na pevnou zem pod cílovou pozicí, pin Cíl se ignoruje.<br>
+    <strong>target ground N</strong> – hromádka smí vyrůst až N bloků nad cílovou pozici.<br>
+    <strong>target firepit</strong> – na cílové pozici staví ohniště, krok za krokem podle toho, co další fáze stavby potřebuje.<br><br>
+    <a href="handbook://signalslink:usageinfo-paperconditions">Podmínky na papíře</a> · Předchozí: <a href="handbook://signalslink:usageinfo-paper-inventory">Inventář a množství</a> · Další: <a href="handbook://signalslink:usageinfo-paper-transfer">Přenos</a><br>
+</translation>
+<translation key="signalslink:usageinfo-paper-transfer-text">
+    <font size="20" color="6082B6">amount – velikost dávky</font><br>
+    <strong>amount N</strong> – jedna dávka má N kusů, u ventilu N litrů. Dávka předmětů je atomická: buď se přenese celá, nebo nic a blok propadne na další. Posbírá se i z několika slotů se stejným obsahem. Ventil přenese až N litrů podle toho, co zdroj má a cíl pojme.<br>
+    <strong>amount N-</strong> – strop: nejvýš N, a když je zboží míň, přenese se, co je. Nikdy nečeká.<br>
+    <strong>amount N+</strong> – práh: počká, až bude N pohromadě, a pak vezme všechno, nejvýš však jeden stack, u kapalin 10 litrů. <strong>amount 1+</strong> přenáší po celých stackech: kameny po 64, ingoty po 16.<br>
+    U hromádek na zemi platí dávka oběma směry: při pokládání může přetéct do vyšší hromádky sloupce, při sbírání se bere přes několik pater odshora a v cíli se rozloží do tolika slotů, kolik je potřeba.<br><br>
+    <font size="20" color="6082B6">keep – hladina v cíli</font><br>
+    <strong>keep N</strong> – v cíli má být N kusů (u ventilu litrů) toho, co blok veze. Blok doveze jen, co chybí, a když tam N je, propadne na další blok. Když z cíle něco ubude, doplní to. Nečeká na plnou dávku a nepřestřelí.<br>
+    Počítá se všechno, co blok veze, dohromady: <strong>game:ingot-*</strong> s <strong>keep 17</strong> je sedmnáct ingotů jakéhokoli kovu. Je to totéž počítání jako u podmínky <strong>in target game:ingot-* 17-</strong>.<br>
+    <strong>keep 17</strong> a <strong>amount 5</strong> v jednom bloku znamená „po pěti, dokud jich tam není sedmnáct“.<br><br>
+    <font size="20" color="6082B6">recipe – rozložení receptu</font><br>
+    <strong>recipe KÓD</strong> – vyskládá do prvních devíti slotů cíle suroviny receptu pracovního stolu, jehož výrobkem je KÓD, přesně tak, jak leží v mřížce 3×3: <strong>recipe game:paper-parchment</strong>. Cíl musí mít aspoň devět slotů; direktiva je určená pro craftovací stroj Signals Machines.<br>
+    <strong>recipe KÓD N</strong> – N násobků receptu v jednom rozložení, tedy N‑krát víc surovin v každém poli. <strong>N</strong> přesně, <strong>N-</strong> nejvýš N podle zásoby ve zdroji, <strong>N+</strong> co nejvíc podle zásoby a stacků, nejméně však N. Bez čísla jeden násobek.<br>
+    Blok pracuje rozdílově: co už v poli správně leží (nástroj po minulé výrobě, načatý stack), nechá a doplní jen, co chybí. Leží‑li v mřížce něco, co do receptu nepatří, nedělá nic a propadne dál. Přesune celé rozložení najednou, nebo nic. U beztvarého receptu (pergamen z dužiny a síta) zůstane, co už v mřížce leží, kde je, a zbytek jde do prvních volných polí.<br>
+    Má‑li výrobek více receptů, použije se první, pro který má zdroj suroviny. Suroviny s hvězdičkou (libovolná prkna) se vyberou podle toho, co zdroj má; stejně pojmenované vždy stejného druhu.<br>
+    Do bloku s <strong>recipe</strong> nepatří <strong>amount</strong>, <strong>keep</strong>, <strong>source</strong>, <strong>target</strong>, <strong>output</strong> ani <strong>do</strong>. Podmínky ano, čtou se bez konkrétní položky v ruce, třeba <strong>in target !game:paper-parchment</strong>.<br><br>
+    <font size="20" color="6082B6">serve – nalévání jídla</font><br>
+    <strong>serve</strong> – nalije porce z hrnce ve zdroji do misek (bowl) a mís (crock) v cíli, jako když hráč nalévá z hrnce v ruce. Hrnec vybírají podmínky bloku, třeba <strong>game:claypot-*-cooked</strong> a <strong>recipeCode=soup</strong>; bez podmínek bere první hrnec s jídlem.<br>
+    <strong>amount N</strong> jsou porce za jeden průchod, bez něj jedna; <strong>N-</strong> a <strong>N+</strong> platí jako jinde.<br>
+    Nejdřív dolije mísu, ve které už je totéž jídlo, pak plní prázdné nádoby v pořadí slotů: miska bere jednu porci, mísa čtyři, zapečetěná mísa se přeskočí. Z hromádky misek bere po jedné a plnou odloží do volného slotu cíle; bez volného slotu z hromádky nenalévá. Prázdný hrnec zůstane ve zdroji.<br>
+    Do bloku se <strong>serve</strong> patří jen podmínky, <strong>amount</strong> a <strong>source</strong>.<br><br>
+    <a href="handbook://signalslink:usageinfo-paperconditions">Podmínky na papíře</a> · Předchozí: <a href="handbook://signalslink:usageinfo-paper-scope">Rozsah a sloty</a> · Další: <a href="handbook://signalslink:usageinfo-paper-output">Výstup a akce do</a><br>
+</translation>
+<translation key="signalslink:usageinfo-paper-output-text">
+    <font size="20" color="6082B6">output – hodnota Výstupu</font><br>
+    <strong>output X</strong> – nastaví Výstup na 0 až 15. Output bloky se ptají vždy na cíl, tedy na konec, na kterém zařízení sedí; <strong>in target</strong> v nich psát nemusíte a <strong>in source</strong> v nich není dovolen.<br>
+    Platí první platný output blok shora. Když neplatí žádný, Výstup je 0; resetovací <strong>output 0</strong> nad plnicími bloky není potřeba.<br>
+    <strong>output .</strong> – jen u senzorů: Výstup je číslo slotu, který podmínkám odpovídá.<br><br>
+    <font size="20" color="6082B6">do seal – zapečetění</font><br>
+    <strong>do seal</strong> – zapečetí cílový sud, pokud to jde. Obvykle stojí za plnicími bloky. Zapečetěný sud se znovu nezapečetí a blok propadne dál.<br>
+    Míří‑li zařízení do inventáře, <strong>do seal</strong> zapečetí jednu mísu (crock) s jídlem, kterou blok jmenuje řádky <strong>in target</strong>, třeba <strong>game:crock-*</strong> a <strong>quantityServings&gt;=4</strong>. Spotřebuje na to kus tuku nebo včelího vosku z téhož inventáře. Bez takových řádků nezapečetí nic; bez tuku čeká.<br><br>
+    <font size="20" color="6082B6">do press, do release – lis na ovoce</font><br>
+    <strong>do press</strong> – zatáhne šroub lisu, na který zařízení míří, a spustí lisování.<br>
+    <strong>do release</strong> – šroub povolí.<br>
+    Zatažený lis se znovu nezatáhne a povolený nepovolí; takový blok propadne dál. Obě akce fungují z obou konců, i ze zařízení, které z lisu vybírá.<br><br>
+    <a href="handbook://signalslink:usageinfo-paperconditions">Podmínky na papíře</a> · Předchozí: <a href="handbook://signalslink:usageinfo-paper-transfer">Přenos</a> · Další: <a href="handbook://signalslink:usageinfo-paper-devices">Co které zařízení umí</a><br>
+</translation>
+<translation key="signalslink:usageinfo-paper-devices-text">
+    <font size="20" color="6082B6">Co které zařízení umí</font><br>
+    Všechna zařízení čtou papír stejně. Liší se tím, co je pro ně zdroj a cíl a které direktivy u nich mají smysl.<br>
+    • <a href="handbook://block-signalslink:managedchute-north-down"><strong>Řízená trubka</strong></a> – předměty mezi bloky na svých dvou koncích. Umí <strong>source</strong>, <strong>target</strong>, <strong>target ground</strong>, <strong>target firepit</strong>, <strong>amount</strong>, <strong>keep</strong>, <strong>ifEmpty</strong>, <strong>recipe</strong>, <strong>serve</strong>, <strong>do seal</strong>, <strong>do press</strong>, <strong>do release</strong> i <strong>output</strong>.<br>
+    • <a href="handbook://block-signalslink:sleevedamper-north-down"><strong>Řízená klapka</strong></a> – totéž co trubka, náklad jde rukávem. Nemá piny Zdroj a Cíl, výběr slotů i pokládání na zem řídí jen direktivy.<br>
+    • <a href="handbook://block-signalslink:hosevalve-north-down"><strong>Řízený ventil</strong></a> – kapaliny ze vzdáleného konce hadice do svého hostitele. Umí <strong>source</strong>, <strong>target</strong>, <strong>amount</strong>, <strong>keep</strong> (v litrech), <strong>ifEmpty</strong>, <strong>do seal</strong> i <strong>output</strong>. Lávu nepřenáší, horkou vodu v cíli ochladí.<br>
+    • <a href="handbook://block-signalslink:manageddock-oak"><strong>Překladiště</strong></a> – zboží mezi svou bednou a tím, co stojí vedle něj: skladovou plochou, lodí, losem, s doplňkem i vlakem. Papír dělí na sekce s hlavičkou. Bez <strong>amount</strong> přenese jedním zásahem všechno, co pravidlu odpovídá. Umí <strong>amount</strong>, <strong>keep</strong>, <strong>height</strong> i <strong>output</strong>.<br>
+    • <strong>Senzory</strong> – nic nepřenášejí, jejich akcí je výstup signálu. Každý blok je output blok, i když <strong>output</strong> neuvedete; rozumí i <strong>output .</strong> pro číslo odpovídajícího slotu. Vstup nemají, <strong>when</strong> u nich nefunguje.<br><br>
+    <a href="handbook://signalslink:usageinfo-paperconditions">Podmínky na papíře</a> · Předchozí: <a href="handbook://signalslink:usageinfo-paper-output">Výstup a akce do</a> · Další: <a href="handbook://signalslink:usageinfo-paper-examples">Hotové papíry</a><br>
+</translation>
+<translation key="signalslink:usageinfo-paper-examples-text">
+    Každý příklad je celý papír. Opište ho na pergamen a upravte kódy a čísla podle své stavby.<br><br>
+    <font size="20" color="6082B6">Kmeny do třetího slotu</font><br><sl-code>
+    game:log-placed-*<br>
+    target 3</sl-code>
+    Přenáší kmeny ze zdroje do slotu 3 cíle.<br><br>
+    <font size="20" color="6082B6">Naplnit sud vodou a zapečetit</font><br><sl-code>
+    game:water-*<br>
+    target 2 ifEmpty<br>
+    amount 50<br>
+    <br>
+    in target<br>
+    game:water-* 50+<br>
+    do seal</sl-code>
+    První blok nalije 50 litrů vody do prázdného slotu 2. Jakmile slot není prázdný, první blok propadne a druhý sud zapečetí.<br><br>
+    <font size="20" color="6082B6">Voda na tanin</font><br><sl-code>
+    game:water-*<br>
+    amount 5<br>
+    in target<br>
+    inventoryAny game:log-placed-*</sl-code>
+    Nalévá po pěti litrech vody do sudu, ale jen když v něm už leží kláda.<br><br>
+    <font size="20" color="6082B6">Nalít polévku a zapečetit mísu</font><br><sl-code>
+    game:claypot-*-cooked<br>
+    serve<br>
+    amount 4<br>
+    <br>
+    in target<br>
+    game:crock-*<br>
+    quantityServings&gt;=4<br>
+    do seal</sl-code>
+    Nalije čtyři porce z hrnce ve zdroji do mís a misek v cíli a plnou mísu zapečetí tukem, který v cíli leží.<br><br>
+    <font size="20" color="6082B6">Povolit vylisovaný lis</font><br><sl-code>
+    game:pressedmash-*<br>
+    juiceableLitresLeft&lt;0.01<br>
+    do release</sl-code>
+    Zařízení míří na horní blok lisu. Jakmile je náplň vylisovaná, povolí šroub a v dalším tiku vybere suchou hmotu.<br><br>
+    <font size="20" color="6082B6">Sloupec ingotů s hlášením „plno“</font><br><sl-code>
+    game:ingot-copper<br>
+    target ground 3<br>
+    amount 32<br>
+    <br>
+    in target<br>
+    game:ingot-copper 192<br>
+    output 15</sl-code>
+    Skládá měděné ingoty na zem do sloupce vysokého tři bloky. Do jedné hromádky se vejde 64 ingotů, do tří tedy 192; jakmile tam leží, Výstup hlásí 15. Když někdo z hromady začne brát, Výstup sám spadne na nulu.<br><br>
+    <font size="20" color="6082B6">Koksovací pec</font><br><sl-code>
+    game:ore-bituminouscoal<br>
+    target ground<br>
+    <br>
+    isBurning<br>
+    output 1</sl-code>
+    Papír <a href="handbook://block-signalslink:refractorydamper-fire-north-down">žáruvzdorné klapky</a> nad pecí. Se signálem na Vstupu sype uhlí z truhly na druhém konci rukávu na hromadu v peci. Výstup hlásí 1, dokud hromada hoří; z hořící hromady klapka nic nebere.<br><br>
+    <font size="20" color="6082B6">Překladiště se dvěma sekcemi</font><br><sl-code>
+    from yard to boat<br>
+    <br>
+    game:ingot-*<br>
+    amount 16<br>
+    <br>
+    unload boat<br>
+    <br>
+    game:firewood</sl-code>
+    Papír pro <a href="handbook://block-signalslink:manageddock-oak">Překladiště</a>. První sekce nakládá ingoty ze skladové plochy rovnou do lodi, po šestnácti. Druhá vyloží z lodi všechno palivové dříví do bedny překladiště.<br><br>
+    <a href="handbook://signalslink:usageinfo-paperconditions">Podmínky na papíře</a> · Předchozí: <a href="handbook://signalslink:usageinfo-paper-devices">Co které zařízení umí</a><br>
 </translation>
 <translation key="signalslink:item-handbooktext-sleeve">
     Rukáv je ohebné vedení pro předměty. Spojuje rukávové kotvy <a href="handbook://block-signalslink:sleevedamper-north-down">Řízených klapek</a> a <a href="handbook://block-signalslink:sleevecoupling-north-down">spojek rukávu</a>, podobně jako <a href="handbook://item-signalslink:hose">hadice</a> spojuje ventily.<br>
@@ -364,12 +490,40 @@
     Jinak platí vše, co u Řízené klapky: aktivní je klapka se signálem na Vstupu a náklad táhne ze vzdáleného konce rukávu k sobě. Hromadu uhlí před ústím založí jen s direktivou <strong>target ground</strong>. Z hořící hromady nic nebere.<br><br>
     <font size="20" color="6082B6">Koksovací pec</font><br>
     Postavte pec jako obvykle, jen místo cihly nad hromadou dejte klapku ústím dolů. Se signálem na Vstupu táhne černé uhlí nebo lignit z truhly na druhém konci rukávu a sype ho do pece. Koks po dohoření vybere klapka u truhly na koks, když dostane signál ona. Zapálení zařídí <a href="handbook://block-signalslink:igniter-fwd-north-down">Zapalovač</a> v rohu pece, natočený šikmo na hromadu.<br>
-    Papír klapky nad pecí; Výstup hlásí 1, dokud hromada hoří:<br>
-    <strong>game:ore-bituminouscoal</strong><br>
-    <strong>target ground</strong><br>
+    Papír klapky nad pecí; Výstup hlásí 1, dokud hromada hoří:<br><sl-code>
+    game:ore-bituminouscoal<br>
+    target ground<br>
     <br>
-    <strong>isBurning</strong><br>
-    <strong>output 1</strong>
+    isBurning<br>
+    output 1</sl-code>
+    <br>
+</translation>
+<translation key="signalslink:handbooktext-vanilla-firepit">
+    Ohniště je pro zařízení SignalsLink blok s inventářem: slot 1 je palivo, slot 2 surovina, slot 3 hotový výrobek.<br>
+    • <a href="handbook://block-signalslink:managedchute-north-down">Řízená trubka</a> nebo <a href="handbook://block-signalslink:sleevedamper-north-down">Řízená klapka</a> namířená na ohniště přikládá palivo a vkládá suroviny; nové ohniště postaví direktivou <strong>target firepit</strong>.<br>
+    • <a href="handbook://block-signalslink:igniter-fwd-north-down">Zapalovač</a> vedle ohniště ho na signál zapálí.<br>
+    • <a href="handbook://block-signalslink:hosevalve-north-down">Řízený ventil</a> přisátý k ohništi nalévá vodu do hrnce, který na něm stojí.<br>
+    • Direktiva <strong>serve</strong> nalije porce z uvařeného hrnce do misek a mís.<br>
+    • Podmínky <strong>isBurning</strong>, <strong>firepitReady</strong> a <strong>blockTemperature</strong> hlásí stav ohniště signálem.<br>
+    Papír trubky z truhly s dřívím do ohniště, který přikládá a zároveň dává signál zapalovači:<br><sl-code>
+    game:firewood<br>
+    target 1<br>
+    keep 4<br>
+    <br>
+    firepitReady<br>
+    !isBurning<br>
+    output 1</sl-code>
+    První blok udržuje v palivovém slotu čtyři polena. Druhý nastaví Výstup na 1, jakmile je ohniště připravené a nehoří; Výstup trubky veďte na Vstup Zapalovače, který na ten signál vystřelí jiskry. Ostatní direktivy a podmínky najdete v <a href="handbook://signalslink:usageinfo-paperconditions">Podmínkách na papíře</a>.<br>
+</translation>
+<translation key="signalslink:handbooktext-vanilla-cokeoven">
+    Koksovací pec se plní a zapaluje bez hráče. Místo jedné cihly pláště nad hromadou uhlí dejte <a href="handbook://block-signalslink:refractorydamper-fire-north-down">Žáruvzdornou klapku</a> ústím dolů: hra ji počítá za stěnu pece a klapka sype uhlí z truhly na druhém konci rukávu rovnou na hromadu. Zapálení zařídí <a href="handbook://block-signalslink:igniter-fwd-north-down">Zapalovač</a> v rohu pece, natočený šikmo na hromadu. Hotový koks po dohoření vybere druhá klapka u truhly na koks, když dostane signál ona.<br>
+    Papír klapky nad pecí; Výstup hlásí 1, dokud hromada hoří:<br><sl-code>
+    game:ore-bituminouscoal<br>
+    target ground<br>
+    <br>
+    isBurning<br>
+    output 1</sl-code>
+    Se signálem na Vstupu klapka staví hromadu uhlí; z hořící hromady nic nebere. Výstup 1 po dobu hoření řekne obvodu, že pec pracuje. Celý postup je popsaný u Žáruvzdorné klapky, direktivy a podmínky v <a href="handbook://signalslink:usageinfo-paperconditions">Podmínkách na papíře</a>.<br>
 </translation>
 
 <translation key="signalslink:block-handbooktext-sleevedamper">
@@ -493,15 +647,15 @@
     • <strong>load X</strong> — z bedny překladiště do X.<br>
     Hlavička stojí na <strong>vlastním řádku a od pravidel pod sebou ji oddělte prázdným řádkem</strong>. Platí pro všechny bloky pod sebou, až do další hlavičky. Bloky se i mezi sebou oddělují prázdným řádkem, jako na každém papíře.<br>
     Papír bez hlavičky překladiště nepřijme a napíše vám to. Chybou je i nedopsaná hlavička: <strong>from boat</strong> bez <strong>to</strong> se nebere jako <strong>unload boat</strong>.<br><br>
-    Ukázka papíru se dvěma sekcemi:<br>
-    <strong>unload boat</strong><br>
+    Ukázka papíru se dvěma sekcemi:<br><sl-code>
+    unload boat<br>
     <br>
-    <strong>game:firewood</strong><br>
+    game:firewood<br>
     <br>
-    <strong>load yard north</strong><br>
+    load yard north<br>
     <br>
-    <strong>game:firewood</strong><br>
-    <strong>keep 64</strong><br>
+    game:firewood<br>
+    keep 64</sl-code>
     První sekce vyloží z lodi palivové dříví do bedny. Druhá ho z bedny skládá na plochu na severu a udržuje ho tam 64 kusů.<br><br>
     <font size="20" color="6082B6">Protistrany</font><br>
     Za směrem se píše, o kterou protistranu jde:<br>
@@ -539,15 +693,15 @@
     <font size="20" color="6082B6">Na co se ptá output blok</font><br>
     Output blok se vždy ptá na <strong>cíl své sekce</strong>, nikdy na zdroj. V sekci <strong>from yard to boat</strong> se tedy ptá na loď, ne na plochu. Když chcete hlásit stav plochy, musí být plocha cílem: napište output blok do sekce <strong>load yard</strong>. Taková sekce nemusí nic přenášet, stačí v ní samotný output blok.<br>
     Sekce, jejíž protistrana není v dosahu, se přeskočí i se svými output bloky. Dotaz na loď tedy odpovídá, jen když loď u překladiště stojí. Plocha je na místě pořád, takže se na ni můžete ptát kdykoli.<br><br>
-    Ukázka:<br>
-    <strong>from yard to boat</strong><br>
+    Ukázka:<br><sl-code>
+    from yard to boat<br>
     <br>
-    <strong>game:ingot-*</strong><br>
+    game:ingot-*<br>
     <br>
-    <strong>load yard</strong><br>
+    load yard<br>
     <br>
-    <strong>game:ingot-* 0</strong><br>
-    <strong>output 15</strong><br>
+    game:ingot-* 0<br>
+    output 15</sl-code>
     První sekce nakládá ingoty z plochy do lodi. Druhá nic nepřenáší a jen hlídá plochu: jakmile na ní nezbyde žádný ingot, Výstup ukáže 15.<br><br>
     <font size="20" color="6082B6">Umístění</font><br>
     Překladiště se pokládá natočené jako bedna nebo truhla: postaví se konektory k vám, v jednom ze šestnácti natočení. Bez signálu na Vstupu nic nepřekládá.

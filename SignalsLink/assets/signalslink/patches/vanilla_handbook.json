@@ -1,0 +1,16 @@
+[
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections/-",
+        "value": { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-firepit" },
+        "file": "game:blocktypes/wood/firepit.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [
+            { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-cokeoven" }
+        ],
+        "file": "game:blocktypes/metal/cokeovendoor.json"
+    }
+]

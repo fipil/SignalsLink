@@ -2,6 +2,8 @@
   "game:tabname-signalslink": "Signals Link",
   "signalslinkep:block-epswitch-*": "EP vypínač",
   "signalslinkep:block-epmeter-*": "EP měřič",
+  "signalslinkep:blockdesc-epswitch-*": "Spíná elektrický obvod podle signálu. Se signálem na Vstupu vede proud, bez něj ne.",
+  "signalslinkep:blockdesc-epmeter-*": "Hlásí signálem stav elektrické sítě: nabití baterií, bilanci výroby a spotřeby nebo proud v kabelu, podle hodnoty na Vstupu.",
   "signals:con-input": "Vstup",
   "signalslinkep:block-handbooktitle-signalslinkep": "Použití",
   "signalslinkep:usageinfo-signalslinkep-title": "SignalsLink.EP - Spolupráce modů Signals a Electrical Progressive",

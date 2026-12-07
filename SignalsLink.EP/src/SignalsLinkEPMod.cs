@@ -10,7 +10,7 @@ using Vintagestory.Client.NoObf;
 [assembly: ModInfo("Signals Link EP", "signalslinkep",
     Description = "Extends Signals mod with control elements for interacting with the Electrical Progressive mod.",
     Website = "",
-    Version = "1.0.0",
+    Version = "1.0.1",
     Authors = new[] { "fipil" }
 )]
 

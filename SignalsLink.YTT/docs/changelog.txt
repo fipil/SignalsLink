@@ -1,6 +1,7 @@
 1.1.2
 Fixed: The dock works with the whole train of the nearest car, not only the cars within reach.
 Tweak: Locomotives can be named with a silver plaque while sneaking; `unload train #name` addresses one train. See the handbook.
+Tweak: Every block and item has a short description in its tooltip and handbook page.
 
 1.1.1 - published 2026-11-19 19:46
 Fixed: The ticket's chat messages come in the player's language, not the server's.
