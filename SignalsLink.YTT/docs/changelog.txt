@@ -1,4 +1,4 @@
-1.1.2
+1.1.2 - published 2026-12-08 20:13
 Fixed: The dock works with the whole train of the nearest car, not only the cars within reach.
 Tweak: Locomotives can be named with a silver plaque while sneaking; `unload train #name` addresses one train. See the handbook.
 
