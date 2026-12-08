@@ -499,6 +499,8 @@
     <br>
 </translation>
 <translation key="signalslink:handbooktext-vanilla-firepit">
+    Trubka nebo klapka přikládá a vkládá suroviny, Zapalovač zapaluje, ventil nalévá do hrnce a direktiva serve rozlévá hotové jídlo.<br>
+    <sl-fold title="Jak na to">
     Ohniště je pro zařízení SignalsLink blok s inventářem: slot 1 je palivo, slot 2 surovina, slot 3 hotový výrobek.<br>
     • <a href="handbook://block-signalslink:managedchute-north-down">Řízená trubka</a> nebo <a href="handbook://block-signalslink:sleevedamper-north-down">Řízená klapka</a> namířená na ohniště přikládá palivo a vkládá suroviny; nové ohniště postaví direktivou <strong>target firepit</strong>.<br>
     • <a href="handbook://block-signalslink:igniter-fwd-north-down">Zapalovač</a> vedle ohniště ho na signál zapálí.<br>
@@ -513,17 +515,21 @@
     firepitReady<br>
     !isBurning<br>
     output 1</sl-code>
-    První blok udržuje v palivovém slotu čtyři polena. Druhý nastaví Výstup na 1, jakmile je ohniště připravené a nehoří; Výstup trubky veďte na Vstup Zapalovače, který na ten signál vystřelí jiskry. Ostatní direktivy a podmínky najdete v <a href="handbook://signalslink:usageinfo-paperconditions">Podmínkách na papíře</a>.<br>
+    První blok udržuje v palivovém slotu čtyři polena. Druhý nastaví Výstup na 1, jakmile je ohniště připravené a nehoří; Výstup trubky veďte na Vstup Zapalovače, který na ten signál vystřelí jiskry. Ostatní direktivy a podmínky najdete v <a href="handbook://signalslink:usageinfo-paperconditions">Podmínkách na papíře</a>.
+    </sl-fold>
 </translation>
 <translation key="signalslink:handbooktext-vanilla-cokeoven">
-    Koksovací pec se plní a zapaluje bez hráče. Místo jedné cihly pláště nad hromadou uhlí dejte <a href="handbook://block-signalslink:refractorydamper-fire-north-down">Žáruvzdornou klapku</a> ústím dolů: hra ji počítá za stěnu pece a klapka sype uhlí z truhly na druhém konci rukávu rovnou na hromadu. Zapálení zařídí <a href="handbook://block-signalslink:igniter-fwd-north-down">Zapalovač</a> v rohu pece, natočený šikmo na hromadu. Hotový koks po dohoření vybere druhá klapka u truhly na koks, když dostane signál ona.<br>
+    Koksovací pec se plní a zapaluje bez hráče: žáruvzdorná klapka sype uhlí, Zapalovač zapaluje, druhá klapka odváží koks.<br>
+    <sl-fold title="Jak na to">
+    Místo jedné cihly pláště nad hromadou uhlí dejte <a href="handbook://block-signalslink:refractorydamper-fire-north-down">Žáruvzdornou klapku</a> ústím dolů: hra ji počítá za stěnu pece a klapka sype uhlí z truhly na druhém konci rukávu rovnou na hromadu. Zapálení zařídí <a href="handbook://block-signalslink:igniter-fwd-north-down">Zapalovač</a> v rohu pece, natočený šikmo na hromadu. Hotový koks po dohoření vybere druhá klapka u truhly na koks, když dostane signál ona.<br>
     Papír klapky nad pecí; Výstup hlásí 1, dokud hromada hoří:<br><sl-code>
     game:ore-bituminouscoal<br>
     target ground<br>
     <br>
     isBurning<br>
     output 1</sl-code>
-    Se signálem na Vstupu klapka staví hromadu uhlí; z hořící hromady nic nebere. Výstup 1 po dobu hoření řekne obvodu, že pec pracuje. Celý postup je popsaný u Žáruvzdorné klapky, direktivy a podmínky v <a href="handbook://signalslink:usageinfo-paperconditions">Podmínkách na papíře</a>.<br>
+    Se signálem na Vstupu klapka staví hromadu uhlí; z hořící hromady nic nebere. Výstup 1 po dobu hoření řekne obvodu, že pec pracuje. Celý postup je popsaný u Žáruvzdorné klapky, direktivy a podmínky v <a href="handbook://signalslink:usageinfo-paperconditions">Podmínkách na papíře</a>.
+    </sl-fold>
 </translation>
 
 <translation key="signalslink:block-handbooktext-sleevedamper">
@@ -603,37 +609,42 @@
 <translation key="signalslink:block-handbooktext-chunkanchor">
     Kotva drží kousek světa načtený, i když tam nikdo není. Bez ní se odlehlá továrna zastaví ve chvíli, kdy od ní odejdete, a zase se rozeběhne, až se vrátíte.<br>
     Klepnutím otevřete mapu okolí. Kotva je uprostřed, světlejší čtverce drží; klepnutím je zapínáte a vypínáte. Sloupec, na kterém kotva stojí, drží vždy. Mapu přiblížíte kolečkem myši a posunete tažením.<br>
-    V témže okně kotvu <strong>pojmenujete</strong>, takže ji poznáte v logu serveru, a přepínačem <strong>Kotva zapnutá</strong> ji vypnete, aniž byste ji museli vykopat. Kolik sloupců smí jedna kotva držet, určuje správce serveru; obvykle je to 64.<br><br>
-    <font size="20" color="6082B6">Co to stojí</font><br>
+    V témže okně kotvu <strong>pojmenujete</strong>, takže ji poznáte v logu serveru, a přepínačem <strong>Kotva zapnutá</strong> ji vypnete, aniž byste ji museli vykopat. Kolik sloupců smí jedna kotva držet, určuje správce serveru; obvykle je to 64.<br>
+    <sl-fold title="Co to stojí">
     Kotva spotřebovává <strong>temporální kolečka</strong>. Cena roste podle toho, <strong>kolik toho drží v chodu</strong>: kolik je v držených chuncích aktivních bloků a domácích zvířat.<br>
     <strong>Aktivní blok</strong> je blok, který sám pracuje: pec, sud, úl, pole, mlýn, stroje a zařízení. Počítají se i truhly, bedny a další úložné bloky, protože hra v nich hlídá kažení zboží. Dveře, otesané bloky ani hromádky zboží na zemi se nepočítají, ať jich je sebevíc.<br>
     <strong>Zvíře</strong> se počítá jen domácí, tedy narozené v zajetí, a ochočený los. Divoká zvěř a příšery se nepočítají. Jedno zvíře stojí jako dva aktivní bloky.<br>
     Něco stojí i každý držený sloupec sám o sobě, i kdyby v něm nebylo nic — načtený chunk zabírá paměť a ukládá se. Nabírat prázdné chunky do zásoby se tedy nevyplatí.<br>
     Cena roste prudčeji než přímo úměrně, takže <strong>malá odlehlá dílna vyjde levně a domácí základna nesmyslně draho</strong>. Kotva se hodí pro odlehlou dílnu, ne pro celý hrad.<br>
     Cenu vidíte v mapě i v popisu bloku dřív, než kolečko vložíte. Když u kotvy stojíte, nespotřebovává nic — ty chunky by byly načtené tak jako tak.<br>
-    Kolečko dáte kotvě klepnutím s kolečkem v ruce. Jedno navíc se vejde do slotu jako záloha; doplní ho i <a href="handbook://block-signalslink:managedchute-up-north">řízený žlab</a>. Když dojde náboj i záloha, kotva všechno pustí a čeká, až jí kolečko někdo přinese.<br><br>
-    <font size="20" color="6082B6">Pole a zvířata</font><br>
+    Kolečko dáte kotvě klepnutím s kolečkem v ruce. Jedno navíc se vejde do slotu jako záloha; doplní ho i <a href="handbook://block-signalslink:managedchute-up-north">řízený žlab</a>. Když dojde náboj i záloha, kotva všechno pustí a čeká, až jí kolečko někdo přinese.
+    </sl-fold>
+    <sl-fold title="Pole a zvířata">
     <strong>Pole</strong> v držených chuncích rostou a dozrají, i když u nich nikdo není. Stejně tak keře a ovocné stromy. Každé zorané políčko je aktivní blok, takže se velké pole na ceně projeví.<br>
     <strong>Divoké rostliny a tráva</strong> v držených chuncích nerostou, to se děje jen kolem hráčů.<br>
     <strong>Domácí zvířata</strong> jsou společenští tvorové a bez člověka nablízku jen postávají. Dokud není žádný hráč zhruba do 128 bloků, nežerou z koryta a nepáří se. Mláďata ale dorostou a březí samice porodí. Hlady zvířata neuhynou.<br>
-    Chov u kotvy se tedy sám nerozmnoží: o stádo se musíte starat osobně. Kotva se hodí pro stroje a pole, ne pro automatickou farmu na zvířata.<br><br>
-    <font size="20" color="6082B6">Usínání</font><br>
+    Chov u kotvy se tedy sám nerozmnoží: o stádo se musíte starat osobně. Kotva se hodí pro stroje a pole, ne pro automatickou farmu na zvířata.
+    </sl-fold>
+    <sl-fold title="Usínání">
     Kotva nemusí držet pořád. V okně kotvy si nastavíte, <strong>jak často se probouzí</strong> a <strong>jak dlouho zůstane vzhůru</strong> — a mezi tím spí a nic nestojí.<br>
     • <strong>Probouzení</strong>: nikdy neusíná, každou hodinu, každé 4 hodiny, každých 24 hodin, nebo jen na podnět. Jde o herní hodiny.<br>
     • <strong>Jak dlouho vzhůru</strong>: 15, 30, 60 nebo 120 minut herního času.<br>
     Hodí se to pro továrnu, která pracuje jen občas: kotva se probudí, chunky se načtou, přijede vlak a vyloží suroviny, výroba se rozeběhne. Čidlo výroby přitom drží signál na <strong>vstupu</strong> kotvy, a dokud signál trvá, kotva neusne. Jakmile suroviny dojdou a signál zhasne, kotva po vypršení okna zase usne.<br>
     Okno vzhůru proto nemá být krátké — musí se do něj vejít nejen příjezd vlaku, ale i to, než se čidla v továrně proberou a stihnou něco říct.<br>
     Přepínačem lze zařídit, aby se kotva probudila také vždy, když se po prázdném serveru někdo připojí. Dokud na serveru nikdo není, čas totiž neběží a žádný interval neuplyne.<br>
-    Volba <strong>Probudit jen na podnět</strong> znamená, že kotva po oknu usne a hodiny ji už neprobudí — probudí ji jen signál na vstupu, příchod hráče (je-li zapnut) nebo přijíždějící vozidlo (je-li zapnuto). Drát na vstupu přitom probudí spící kotvu jen tehdy, když jeho druhý konec leží v načteném chunku.<br><br>
-    <font size="20" color="6082B6">Vlaky</font><br>
+    Volba <strong>Probudit jen na podnět</strong> znamená, že kotva po oknu usne a hodiny ji už neprobudí — probudí ji jen signál na vstupu, příchod hráče (je-li zapnut) nebo přijíždějící vozidlo (je-li zapnuto). Drát na vstupu přitom probudí spící kotvu jen tehdy, když jeho druhý konec leží v načteném chunku.
+    </sl-fold>
+    <sl-fold title="Vlaky">
     Je-li ve hře mod s vlaky, přibude přepínač <strong>Probudit, když se blíží vlak</strong>: spící kotva se probudí, jakmile k její stanici míří vlak, a neusne, dokud nedojede. Chunky se tak načtou dřív, než vlak přijede, a vlak se ve stanici objeví a může se vyložit.<br>
     Příklad: do odlehlé továrny jezdí vlak se surovinami. Nastavte <strong>Probudit jen na podnět</strong>, <strong>120 minut</strong> vzhůru a zapněte <strong>Probudit, když se blíží vlak</strong>. Kotva spí a nic nestojí, dokud vlak nevyjede k její stanici. Pak se probudí, vlak se vyloží, a dokud čidlo výroby drží signál na vstupu, kotva neusne.<br>
     <strong>Výběr sloupců musí pokrýt celý stojící vlak, ne jen stanici.</strong> Vlak se ve stanici objeví jen tehdy, když jsou načtené chunky pod všemi jeho vozy. Vlak, který se do držených sloupců nevejde, stanicí jen projede a nic nevyloží. Třívozová souprava obvykle potřebuje dva sloupce, a když stanice leží u hranice chunku, i tři. Když se to stane, kotva to napíše do logu serveru.<br>
     Kotva nikdy nerozdělí stojící vlak: drží navíc i sloupce, do kterých jeho vozy zasahují, dokud neodjede — účtují se jako každý jiný držený sloupec — a dokud na jejím území vlak stojí, neusne.<br>
-    O držení vlaku pohromadě se stará mod <strong>SignalsLink.YTT</strong>. Je-li na serveru Yang's Transport Tycoon bez něj, kotvy se <strong>samy vypnou</strong>: kotva by mohla nechat vlak napůl načtený a ten by uvízl. Místo ovládání pak kotva ukazuje, co doinstalovat; její nastavení zůstává uložené a po instalaci se samo obnoví.<br><br>
-    <font size="20" color="6082B6">Vypnutí správcem</font><br>
-    Správce serveru může kotvy zakázat úplně volbou <strong>AnchorsEnabled</strong> v souboru signalslink.json. Kotva pak nic nedrží, nic nestojí a říká, že ji zakázal administrátor. Nastavení všech kotev zůstává uložené, takže po povolení pokračují tam, kde skončily.<br><br>
-    <font size="20" color="6082B6">Konektory</font><br>
+    O držení vlaku pohromadě se stará mod <strong>SignalsLink.YTT</strong>. Je-li na serveru Yang's Transport Tycoon bez něj, kotvy se <strong>samy vypnou</strong>: kotva by mohla nechat vlak napůl načtený a ten by uvízl. Místo ovládání pak kotva ukazuje, co doinstalovat; její nastavení zůstává uložené a po instalaci se samo obnoví.
+    </sl-fold>
+    <sl-fold title="Vypnutí správcem">
+    Správce serveru může kotvy zakázat úplně volbou <strong>AnchorsEnabled</strong> v souboru signalslink.json. Kotva pak nic nedrží, nic nestojí a říká, že ji zakázal administrátor. Nastavení všech kotev zůstává uložené, takže po povolení pokračují tam, kde skončily.
+    </sl-fold>
+    <br><font size="20" color="6082B6">Konektory</font><br>
     <strong>Vstup</strong> — signál na něm brání usnutí.<br>
     <strong>Výstup</strong> — hlásí stav kolečka od 0 do 15. Hodí se na kontrolku, nebo na žlab, který kotvě doplní kolečko, jakmile jí dochází.
 </translation>

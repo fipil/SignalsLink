@@ -8,6 +8,7 @@ Tweak: Every block and item has a short description in its tooltip and handbook 
 Tweak: The handbook page Paper conditions is split into ten pages with an index.
 Tweak: Paper examples in the handbook are shown in a box with a Copy button.
 Tweak: Handbook texts can embed images.
+Tweak: Handbook texts can have collapsible sections; the chunk anchor page uses them.
 Tweak: The handbook pages of the firepit and the coke oven door get a section on automation with SignalsLink.
 
 1.1.3 - published 2026-12-03 18:27
