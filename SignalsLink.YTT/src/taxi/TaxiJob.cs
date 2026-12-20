@@ -48,6 +48,13 @@ namespace SignalsLink.YTT.src.taxi
         public ulong DestinationHash;
         public int DestinationDimension;
 
+        /// <summary>Where the destination station stands; zero when unknown. Arrival counts only near it.</summary>
+        public int DestinationX, DestinationZ;
+
+        /// <summary>The orders are decided but not yet written: the engine is warming up first. Since when, real time.</summary>
+        public bool OrderPending;
+        public long WarmingSinceMs;
+
         /// <summary>The conductor's timetable as it was; null when there was none.</summary>
         public ITreeAttribute SavedTimetable;
         public bool SavedBurning;
@@ -143,6 +150,10 @@ namespace SignalsLink.YTT.src.taxi
                 DestinationName = tree.GetString("destName", ""),
                 DestinationHash = unchecked((ulong)tree.GetLong("destHash")),
                 DestinationDimension = tree.GetInt("destDim"),
+                DestinationX = tree.GetInt("destX"),
+                DestinationZ = tree.GetInt("destZ"),
+                OrderPending = tree.GetBool("orderPending"),
+                WarmingSinceMs = tree.GetLong("warmingSince"),
                 SavedTimetable = tree.GetTreeAttribute("savedTimetable")?.Clone() as ITreeAttribute,
                 SavedBurning = tree.GetBool("savedBurning"),
                 OriginX = tree.GetDouble("originX"),
@@ -177,6 +188,10 @@ namespace SignalsLink.YTT.src.taxi
             tree.SetString("destName", DestinationName ?? "");
             tree.SetLong("destHash", unchecked((long)DestinationHash));
             tree.SetInt("destDim", DestinationDimension);
+            tree.SetInt("destX", DestinationX);
+            tree.SetInt("destZ", DestinationZ);
+            tree.SetBool("orderPending", OrderPending);
+            tree.SetLong("warmingSince", WarmingSinceMs);
             if (SavedTimetable != null) tree["savedTimetable"] = SavedTimetable.Clone();
             else tree.RemoveAttribute("savedTimetable");
             tree.SetBool("savedBurning", SavedBurning);

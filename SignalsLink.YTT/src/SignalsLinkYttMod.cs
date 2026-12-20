@@ -6,10 +6,12 @@ using SignalsLink.YTT.src.signalman;
 using SignalsLink.YTT.src.stoker;
 using SignalsLink.YTT.src.taxi;
 using SignalsLink.YTT.src.train;
+using SignalsLink.YTT.src.trainmap;
 using SignalsLink.YTT.src.trainname;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
+using Vintagestory.GameContent;
 
 // A loose DLL has no modinfo.json beside it, so the game reads this instead. Must say the same
 // as the modinfo.json the zip carries.
@@ -52,6 +54,7 @@ namespace SignalsLink.YTT.src
 
         public const string TaxiChannel = "signalslinkytt-taxi";
         public const string TrainNameChannel = "signalslinkytt-trainname";
+        public const string TrainMapChannel = "signalslinkytt-trainmap";
 
         private TrainApproachWatch approach;
         private TaxiDispatcher taxi;
@@ -63,6 +66,7 @@ namespace SignalsLink.YTT.src
         private TrainNaming naming;
         private IClientNetworkChannel nameClient;
         private GuiDialogTrainName nameDialog;
+        private TrainMapServer trainMap;
 
         /// <summary>
         /// The header vocabulary, on both sides. The client checks a paper's headers for the block
@@ -108,9 +112,18 @@ namespace SignalsLink.YTT.src
                 .RegisterMessageType<TrainNameSetPacket>()
                 .SetMessageHandler<TrainNameOpenPacket>(packet => OnTrainName(api, packet));
 
+            if (!api.ModLoader.IsModEnabled(YttModId)) return;
+
             // The item's tooltip is drawn here, so the patch that writes the name into it is needed
             // on this side as well.
-            if (api.ModLoader.IsModEnabled(YttModId)) TrainNameCarryOver.Apply(api);
+            TrainNameCarryOver.Apply(api);
+
+            // The map's "My trains": the layer asks over this channel while a map shows it.
+            api.Network.RegisterChannel(TrainMapChannel)
+                .RegisterMessageType<TrainMapRequest>()
+                .RegisterMessageType<TrainMapPacket>()
+                .SetMessageHandler<TrainMapPacket>(packet => TrainMapLayer.Current?.OnPacket(packet));
+            api.ModLoader.GetModSystem<WorldMapManager>()?.RegisterMapLayer<TrainMapLayer>(TrainMapLayer.Code, 0.75);
         }
 
         private void OnTrainName(ICoreClientAPI api, TrainNameOpenPacket packet)
@@ -207,6 +220,13 @@ namespace SignalsLink.YTT.src
             Commands = new YttCommands(Surface, api.Logger);
             Stations = new YttStations(Surface, api.Logger);
 
+            // The map's "My trains": loaded locomotives from the world, off-screen ones from the simulation.
+            Vintagestory.API.Server.IServerNetworkChannel mapServer = api.Network.RegisterChannel(TrainMapChannel)
+                .RegisterMessageType<TrainMapRequest>()
+                .RegisterMessageType<TrainMapPacket>();
+            trainMap = new TrainMapServer(api, Surface, mapServer);
+            mapServer.SetMessageHandler<TrainMapRequest>(trainMap.OnRequest);
+
             // The ticket writes the conductor's timetable under whatever key YTT names today.
             if (Surface.Taxi != null) Timetable.Key = Surface.Taxi.TimetableKey;
 
@@ -219,7 +239,7 @@ namespace SignalsLink.YTT.src
                 .RegisterMessageType<TaxiSummonPacket>()
                 .RegisterMessageType<TaxiReleasePacket>();
 
-            taxi = new TaxiDispatcher(api, Fire, Stations, new VirtualTrains(Surface, api.Logger), taxiServer);
+            taxi = new TaxiDispatcher(api, Fire, Stations, new VirtualTrains(Surface, api.Logger), new TrainHandBack(api, Surface, api.Logger), taxiServer);
             taxiServer
                 .SetMessageHandler<TaxiOpenRequest>(taxi.Open)
                 .SetMessageHandler<TaxiOrderPacket>(taxi.Order)
@@ -257,6 +277,7 @@ namespace SignalsLink.YTT.src
 
         public override void Dispose()
         {
+            SlyttCommand.Trace?.Stop();
             approach?.Stop();
             taxi?.Stop();
             naming?.Stop();
