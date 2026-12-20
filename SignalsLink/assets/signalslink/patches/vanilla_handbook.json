@@ -12,5 +12,51 @@
             { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-cokeoven" }
         ],
         "file": "game:blocktypes/metal/cokeovendoor.json"
+    },
+    {
+        "op": "addmerge",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [
+            { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-barrel" }
+        ] } },
+        "file": "game:blocktypes/wood/barrel.json"
+    },
+    {
+        "op": "addmerge",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [
+            { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-fruitpress" }
+        ] } },
+        "file": "game:blocktypes/wood/fruitpress.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [
+            { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-claypot" }
+        ],
+        "file": "game:blocktypes/clay/fired/pot.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [
+            { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-crock" }
+        ],
+        "file": "game:blocktypes/clay/fired/crock.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections/-",
+        "value": { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-chopper" },
+        "file": "immersivewoodworking:blocktypes/chopper/frame.json",
+        "dependsOn": [{ "modid": "immersivewoodworking" }]
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections/-",
+        "value": { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-beehive" },
+        "file": "orekiwoofsbeehives:blocktypes/beehive.json",
+        "dependsOn": [{ "modid": "orekiwoofsbeehives" }]
     }
 ]

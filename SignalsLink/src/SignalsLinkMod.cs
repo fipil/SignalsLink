@@ -103,6 +103,8 @@ namespace SignalsLink.src
             SignalsLink.src.signals.handbook.CodeBlockComponent.Register(api);
             SignalsLink.src.signals.handbook.ImageComponent.Register(api);
             SignalsLink.src.signals.handbook.FoldComponent.Register(api);
+            SignalsLink.src.signals.handbook.SvgIconComponent.Register(api);
+            SignalsLink.src.signals.handbook.HandbookIndexDialog.Register(api);
         }
 
         private void OnClientLogEntry(EnumLogType logType, string message, params object[] args)

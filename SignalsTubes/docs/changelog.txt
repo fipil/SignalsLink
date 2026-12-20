@@ -1,5 +1,6 @@
 1.0.0-rc.4
 Tweak: Every block and item has a short description in its tooltip and handbook page.
+Tweak: The imprinter page is shorter.
 
 1.0.0-rc.3 published 2026-10-17 21:00
 Fixed: The imprinter now marks a pin wired to a triode or tetrode anode as an output even when the circuit has no source inside, e.g. MIN built from two triodes fed only from its input pins.

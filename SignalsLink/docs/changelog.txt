@@ -5,11 +5,15 @@ Tweak: Chute and damper pick up coal, coke and ore piles.
 Tweak: New paper directive `serve`: a chute or damper pours servings from a pot into bowls and crocks. See the handbook.
 Tweak: `do seal` on an inventory seals the crock the block names, with fat or wax. See the handbook.
 Tweak: Every block and item has a short description in its tooltip and handbook page.
-Tweak: The handbook page Paper conditions is split into ten pages with an index.
+Tweak: The handbook page Paper conditions is rewritten as a reference with collapsible sections; block-specific parts moved to the pages of the barrel, fruit press, cooking pot, crock and firepit.
 Tweak: Paper examples in the handbook are shown in a box with a Copy button.
 Tweak: Handbook texts can embed images.
 Tweak: Handbook texts can have collapsible sections; the chunk anchor page uses them.
+Tweak: Collapsible handbook sections: opening one closes its neighbours on the same level.
+Tweak: Handbook texts can show inline icons; a pin icon marks connectors.
+Tweak: New handbook index: full-text search over the SignalsLink help, opened from the handbook or with Shift+H; a result opens and highlights the place.
 Tweak: The handbook pages of the firepit and the coke oven door get a section on automation with SignalsLink.
+Tweak: Chute and damper pages shortened; the chopper (Immersive Woodworking) and beehive (OrekiWoof's) pages get the automation section when those mods are present.
 
 1.1.3 - published 2026-12-03 18:27
 Tweak: New block Transceiver: wireless signal between all transceivers with the same Modulator Ring. See the handbook.

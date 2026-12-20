@@ -17,81 +17,56 @@
 </translation>
 
 <translation key="signalsmachines:block-handbooktext-craftingmachine">
-    Craftovací stroj vyrábí podle receptů pracovního stolu bez hráče. Je dva bloky vysoký: dole podstavec s piny a paticí pro elektronku, nahoře komora s otočnou deskou 3×3, krystalem a dveřmi na dvou protilehlých stranách. Hřídel pohonu vede do zadní stěny podstavce.
-    <br>
-    <br>
-    <strong>Stavba</strong>
-    <br>
-    Recept na pracovním stole: šest <a href="handbook://item-signalsmachines:chamberwall">stěn komory</a> (tři a tři), <a href="handbook://item-signalsmachines:groundcrystal">broušený temporální krystal</a>, <a href="handbook://block-signalstubes:tubesocket-north-down">patice</a>, <a href="handbook://item-signalsmachines:craftingplate">pracovní deska</a>, dva páry <a href="handbook://item-signalsmachines:machinelegs-hardenedbronze">nohou</a> a <a href="handbook://item-signalsmachines:gearbox">převodovka</a>. Odlitky jsou ze <a href="handbook://item-ingot-hardenedbronze">zpevněného bronzu</a>; cesta k jednotlivým dílům je popsaná u nich.
-    <br>
-    <br>
-    <strong>Piny</strong> (čísla jako na patici <a href="handbook://block-signalstubes:tubesocket-north-down">Signals Tubes</a>, přední řada 1–4, zadní 5–8)
-    <br>
-    1 <strong>Stav</strong> (výstup) – hlásí, co stroj dělá; hodnoty níže.
-    <br>
-    2 <strong>Spojka</strong> (vstup) – signál spojí desku s pohonem; deska se roztáčí asi dvě sekundy a po rozpojení dojede do základní polohy.
-    <br>
-    3 <strong>Krystal dolů</strong> (vstup) – signál spustí krystal nad desku. Se silou větší než 0 vydává krystal temporální záření.
-    <br>
-    4 <strong>Síla</strong> (vstup) – kolik energie krystal dává. Při výrobě musí být přesně rovna počtu obsazených polí desky (1–9).
-    <br>
-    5 a 6 <strong>Dveře</strong> (vstup) – každý pin otevírá jednu z bočních stěn komory; která světová strana to je, závisí na otočení stroje a říká ji popisek pinu. Dveře se vysunou a sjedou (asi 2 s), zavírání trvá asi 3 s.
-    <br>
-    7 a 8 – rezerva; využijí je vypínače a zpoždění vyvedené z elektronky.
-    <br>
-    <br>
-    <strong>Elektronka místo drátů</strong>
-    <br>
-    Do patice v podstavci lze zasadit <a href="handbook://item-signalstubes:programtube-fire">programovou elektronku</a> (pravým tlačítkem myši; prázdnou rukou ji zase vyjmete). Pak řídí piny 2–6 ona a dráty na nich se ignorují; elektronka sama vidí pin Stav a rezervní piny. Zástrčku <a href="handbook://block-signalstubes:imprinter-north">vypalovače</a> lze zapojit přímo do patice stroje a vypálit tak síť, která stroj řídí – jména pinů stroje už budou v elektronce předvyplněná.
-    <br>
-    <strong>Signály zvenčí přes rezervní piny.</strong> Elektronka ve stroji vidí jen piny stroje. Má-li řídicí obvod reagovat na něco zvenku – třeba na senzor, který hlídá zásobu surovin, nebo na vypínač – nestačí drát od senzoru do obvodu: při vypalování by takový senzor zůstal za hranicí a obvod by o něj přišel. Veďte drát ze senzoru na rezervní pin stroje (7 nebo 8) a z téhož pinu další drát do řídicího obvodu. Rezervní pin se tak vypálí jako vstup elektronky a po jejím zasazení přivádí signál senzoru dovnitř; senzor zůstane zapojený na pinu. Stejně pošlete signál ven – výstup obvodu na rezervní pin a z něj drát k lampě nebo k dalšímu stroji.
-    <br>
-    <br>
-    <strong>Plnění a odběr</strong>
-    <br>
-    Do komory se dostanete jen dveřmi, které jsou úplně otevřené, a jen když deska stojí (spojka rozpojená, deska dojela). Rukou klepnete pravým tlačítkem myši na pole desky: s předmětem v ruce položíte jeden kus (s krčením celý stoh), prázdnou rukou pole vyberete; hotový výrobek visí uprostřed komory a bere se stejně. <a href="handbook://block-signalslink:managedchute-north-down">Řízené trubky</a> a <a href="handbook://block-signalslink:sleevedamper-north-down">klapky</a> modu SignalsLink mohou položky vkládat i vytahovat – míří na komoru ze strany dveří, cílí na jednotlivá pole i na výrobek, ale přístup mají jen při otevřených dveřích, za stejných podmínek jako ruka. Jakmile pin dveří klesne, přístup končí okamžitě.
-    <br>
-    <br>
-    <strong>Výroba</strong>
-    <br>
-    Stroj stále hledá v rozložení na desce recept pracovního stolu; nalezený recept ukazuje v popisku. Recepty vázané na povolání dělá podle povolání hráče, který stroj postavil. Výroba běží, když jsou zavřené dveře, výrobek odebrán, spojka sepnutá, deska v otáčkách, krystal dole a síla rovna počtu obsazených polí. Trvá 3 sekundy plus sekundu za každé obsazené pole. Jeden běh spotřebuje, co může: recept se opakuje, dokud stačí suroviny a výrobek se vejde do jednoho stohu; nástroje v receptu se opotřebují, vracené předměty (třeba prázdné nádoby) zůstanou na desce. Přerušený běh čeká 5 sekund, pak se postup ztratí.
-    <br>
-    <br>
-    <strong>Stavy na pinu 1</strong>
-    <br>
-    0 <strong>čeká</strong> – na desce není recept, nebo jsou otevřené dveře.
-    <br>
-    1 <strong>recept připraven</strong> – dveře zavřené, recept rozpoznán, výstup prázdný, žádný ovládací vstup aktivní.
-    <br>
-    2 <strong>příprava</strong> – některý vstup je aktivní, ale podmínky výroby ještě nejsou všechny splněné; také pauza rozběhlé výroby.
-    <br>
-    3 <strong>výroba</strong>.
-    <br>
-    4 <strong>hotovo</strong> – výrobek čeká na odběr a na desce není další recept.
-    <br>
-    10 <strong>přetížení</strong> – síla stoupla o 3 a více za jeden krok, nebo byla při krystalu dole větší než počet polí + 1. Krystal vybuchl a vsázka shořela na <a href="handbook://item-signalsmachines:burntdust">spálený prach</a>.
-    <br>
-    11 <strong>krystal dole, deska stojí</strong> – déle než 6 s.
-    <br>
-    12 <strong>dveře otevřeny během výroby</strong> – běh zrušen, vsázka zůstává.
-    <br>
-    13 <strong>chybná síla</strong> – síla větší než počet polí déle než 2 s při krystalu dole.
-    <br>
-    14 <strong>výstup plný</strong> – výrobek čeká a na desce už leží další recept.
-    <br>
-    15 <strong>chybí pohon</strong> – spojka sepnutá a síť pohonu stojí déle než 6 s.
-    <br>
-    Chyby 10–13 a 15 drží, dokud není síla 0, krystal nahoře a spojka rozpojená. Stav 14 zmizí odebráním výrobku. Sílu zvyšujte postupně, nejvýše o 2 za krok; po zasazení nebo vyjmutí elektronky stroj první změnu promine.
-    <br>
-    <br>
-    <strong>Pohon</strong>
-    <br>
-    Deska se točí jen s mechanickou sítí, která běží alespoň na 30 % své rychlosti; jeden velký větrný mlýn stačí. Stojící síť se sepnutou spojkou je po 6 s chyba 15.
-    <br>
-    <br>
-    <strong>Nestabilita</strong>
-    <br>
-    Spuštěný krystal pracuje s časovou nestabilitou. Při výrobě ji lehce zvyšuje v okruhu dvou bloků. Otevřete-li dveře, dokud krystal září, uniká z komory temporální smog: teče ze dveří po zemi jako těžký plyn, zabírá až osm bloků, silně zvyšuje nestabilitu každému, kdo v něm stojí, a po zavření dveří asi minutu doznívá. Přetížení uvolní smog nejsilnější. Dveře proto otevírejte jen se zhasnutým krystalem.
+    Craftovací stroj vyrábí podle receptů pracovního stolu bez hráče. Dole je podstavec s piny a paticí pro elektronku, nahoře komora s deskou 3×3, krystalem a dveřmi na dvou protilehlých stranách; hřídel pohonu vede do zadní stěny podstavce. Řídí ho signály na pinech nebo programová elektronka; řídicí obvod je na vás.<br>
+    <sl-fold title="Stavba">
+    Recept na pracovním stole: šest <a href="handbook://item-signalsmachines:chamberwall">stěn komory</a>, <a href="handbook://item-signalsmachines:groundcrystal">broušený temporální krystal</a>, <a href="handbook://block-signalstubes:tubesocket-north-down">patice</a>, <a href="handbook://item-signalsmachines:craftingplate">pracovní deska</a>, dva páry <a href="handbook://item-signalsmachines:machinelegs-hardenedbronze">nohou</a> a <a href="handbook://item-signalsmachines:gearbox">převodovka</a>. Odlitky jsou ze <a href="handbook://item-ingot-hardenedbronze">zpevněného bronzu</a>; cesta k dílům je popsaná u nich.
+    </sl-fold>
+    <font size="20" color="6082B6">Piny</font><br>
+    Čísla jako na patici <a href="handbook://block-signalstubes:tubesocket-north-down">Signals Tubes</a>: přední řada 1–4, zadní 5–8.<br>
+    1 <strong>Stav</strong> (výstup) – co stroj dělá, hodnoty níže.<br>
+    2 <strong>Spojka</strong> (vstup) – spojí desku s pohonem; roztočení trvá asi 2 s, po rozpojení deska dojede do základní polohy.<br>
+    3 <strong>Krystal dolů</strong> (vstup) – spustí krystal nad desku.<br>
+    4 <strong>Síla</strong> (vstup) – energie krystalu; při výrobě přesně počet obsazených polí desky (1–9).<br>
+    5 a 6 <strong>Dveře</strong> (vstup) – každý otevírá jednu boční stěnu; která světová strana, říká popisek pinu. Otevření trvá asi 2 s, zavření 3 s.<br>
+    7 a 8 – rezerva pro vypínače a zpoždění vyvedené z elektronky.<br>
+    <sl-fold title="Elektronka místo drátů">
+    Do patice v podstavci zasaďte <a href="handbook://item-signalstubes:programtube-fire">programovou elektronku</a> pravým tlačítkem myši, prázdnou rukou ji vyjmete. Pak řídí piny 2–6 ona a dráty na nich se ignorují; elektronka vidí pin Stav a rezervní piny. Zástrčku <a href="handbook://block-signalstubes:imprinter-north">vypalovače</a> lze zapojit přímo do patice stroje a vypálit tak řídicí síť s předvyplněnými jmény pinů.<br>
+    <strong>Signály zvenčí</strong>: elektronka vidí jen piny stroje, takže senzor nebo vypínač mimo stroj veďte na rezervní pin 7 nebo 8 a z téhož pinu drátem do řídicího obvodu. Rezervní pin se vypálí jako vstup elektronky a po zasazení přivádí signál dovnitř. Stejně pošlete signál ven: výstup obvodu na rezervní pin a z něj drát k lampě nebo dalšímu stroji.
+    </sl-fold>
+    <sl-fold title="Direktiva recipe na papíře trubky">
+    <strong>recipe KÓD</strong> – <a href="handbook://block-signalslink:managedchute-north-down">řízená trubka</a> nebo klapka mířící do komory vyskládá na devět polí desky suroviny receptu pracovního stolu, jehož výrobkem je KÓD, přesně tak, jak leží v mřížce 3×3: <strong>recipe game:paper-parchment</strong>.<br>
+    <strong>recipe KÓD N</strong> – N násobků receptu v jednom rozložení, tedy N‑krát víc surovin v každém poli. <strong>N</strong> přesně, <strong>N-</strong> nejvýš N podle zásoby ve zdroji, <strong>N+</strong> co nejvíc podle zásoby a stacků, nejméně však N. Bez čísla jeden násobek.<br>
+    Blok pracuje rozdílově: co už v poli správně leží (nástroj po minulé výrobě, načatý stack), nechá a doplní jen, co chybí. Leží‑li na desce něco, co do receptu nepatří, nedělá nic a propadne dál. Přesune celé rozložení najednou, nebo nic. U beztvarého receptu (pergamen z dužiny a síta) zůstane, co už na desce leží, kde je, a zbytek jde do prvních volných polí.<br>
+    Má‑li výrobek více receptů, použije se první, pro který má zdroj suroviny. Suroviny s hvězdičkou (libovolná prkna) se vyberou podle toho, co zdroj má; stejně pojmenované vždy stejného druhu.<br>
+    Do bloku s <strong>recipe</strong> nepatří <strong>amount</strong>, <strong>keep</strong>, <strong>source</strong>, <strong>target</strong>, <strong>output</strong> ani <strong>do</strong>. Podmínky ano, čtou se bez konkrétní položky v ruce, třeba <strong>in target !game:paper-parchment</strong>. Ostatní direktivy a podmínky jsou v <a href="handbook://signalslink:usageinfo-paperconditions">Podmínkách na papíře</a>.
+    </sl-fold>
+    <sl-fold title="Plnění a odběr">
+    Do komory se dostanete jen úplně otevřenými dveřmi a jen když deska stojí (spojka rozpojená, deska dojela). Pravým tlačítkem myši na pole desky položíte s předmětem v ruce jeden kus, s krčením celý stoh; prázdnou rukou pole vyberete. Hotový výrobek visí uprostřed komory a bere se stejně.<br>
+    <a href="handbook://block-signalslink:managedchute-north-down">Řízené trubky</a> a <a href="handbook://block-signalslink:sleevedamper-north-down">klapky</a> vkládají a vybírají ze strany dveří, cílí na jednotlivá pole i na výrobek, ale jen při otevřených dveřích; jakmile pin dveří klesne, přístup končí.
+    </sl-fold>
+    <sl-fold title="Výroba">
+    Stroj hledá v rozložení na desce recept pracovního stolu a nalezený ukazuje v popisku; recepty vázané na povolání dělá podle povolání hráče, který stroj postavil.<br>
+    Výroba běží při zavřených dveřích, odebraném výrobku, sepnuté spojce, roztočené desce, krystalu dole a síle rovné počtu obsazených polí. Trvá 3 s plus sekundu za každé obsazené pole. Jeden běh opakuje recept, dokud stačí suroviny a výrobek se vejde do jednoho stohu; nástroje se opotřebují, vracené předměty (prázdné nádoby) zůstanou na desce. Přerušený běh čeká 5 s, pak se postup ztratí.<br>
+    Sílu zvyšujte nejvýše o 2 za krok; po zasazení nebo vyjmutí elektronky stroj první změnu promine.
+    </sl-fold>
+    <sl-fold title="Stavy na pinu 1">
+    0 <strong>čeká</strong> – na desce není recept, nebo jsou otevřené dveře.<br>
+    1 <strong>recept připraven</strong> – dveře zavřené, recept rozpoznán, výstup prázdný, žádný vstup aktivní.<br>
+    2 <strong>příprava</strong> – některý vstup je aktivní, podmínky výroby ještě nejsou všechny splněné; také pauza rozběhlé výroby.<br>
+    3 <strong>výroba</strong>.<br>
+    4 <strong>hotovo</strong> – výrobek čeká na odběr a na desce není další recept.<br>
+    10 <strong>přetížení</strong> – síla stoupla o 3 a více za krok, nebo byla při krystalu dole větší než počet polí + 1. Krystal vybuchl a vsázka shořela na <a href="handbook://item-signalsmachines:burntdust">spálený prach</a>.<br>
+    11 <strong>krystal dole, deska stojí</strong> – déle než 6 s.<br>
+    12 <strong>dveře otevřeny během výroby</strong> – běh zrušen, vsázka zůstává.<br>
+    13 <strong>chybná síla</strong> – síla větší než počet polí déle než 2 s při krystalu dole.<br>
+    14 <strong>výstup plný</strong> – výrobek čeká a na desce už leží další recept; zmizí odebráním výrobku.<br>
+    15 <strong>chybí pohon</strong> – spojka sepnutá a síť pohonu stojí déle než 6 s.<br>
+    Chyby 10–13 a 15 drží, dokud není síla 0, krystal nahoře a spojka rozpojená.
+    </sl-fold>
+    <sl-fold title="Pohon a nestabilita">
+    Deska se točí jen s mechanickou sítí běžící aspoň na 30 % rychlosti; jeden velký větrný mlýn stačí.<br>
+    Spuštěný krystal při výrobě lehce zvyšuje časovou nestabilitu v okruhu dvou bloků. Otevřete-li dveře, dokud krystal září, uniká z komory temporální smog: teče po zemi jako těžký plyn do osmi bloků, silně zvyšuje nestabilitu každému v něm a po zavření dveří asi minutu doznívá; nejsilnější je po přetížení. Dveře otevírejte jen se zhasnutým krystalem.
+    </sl-fold>
 </translation>
 
 <translation key="signalsmachines:item-handbooktext-burntdust">
