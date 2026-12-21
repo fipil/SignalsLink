@@ -14,6 +14,9 @@ namespace SignalsLink.YTT.src.trainmap
     /// off-screen, as the server reports them. Asked for every other second while a map shows
     /// the layer, once a minute while the answer is "none" (most players have no named train,
     /// and a minimap is open all day); stops asking once the server says the markers are off.
+    /// Beside the full map a panel lists the trains; a click centres the map on one. The panel
+    /// sits under the prospecting filter when that is shown and moves up when it is not; the map
+    /// dialog itself shows and hides it with the layer's tab, like the filter.
     /// </summary>
     public class TrainMapLayer : MarkerMapLayer
     {
@@ -35,6 +38,17 @@ namespace SignalsLink.YTT.src.trainmap
         private long requestedAt;
         private bool disabled;
 
+        private const int PanelWidth = 260;
+        private const int PanelRow = 30;
+        private const int PanelMargin = 6;
+        private const string ProspectingPanel = "worldmap-layer-prospecting";
+        private GuiDialogWorldMap dialog;
+        private ElementBounds mapDialogBounds;
+        private ElementBounds panelBounds;
+        private bool panelClosed;
+        private string panelSignature = "";
+        private string PanelKey => "worldmap-layer-" + Code;
+
         public TrainMapLayer(ICoreAPI api, IWorldMapManager mapSink) : base(api, mapSink)
         {
             capi = api as ICoreClientAPI;
@@ -51,6 +65,7 @@ namespace SignalsLink.YTT.src.trainmap
             if (capi == null) return;
 
             disabled = false;
+            panelClosed = false;
             requestedAt = -RequestGapMs;
 
             if (texture == null)
@@ -78,6 +93,10 @@ namespace SignalsLink.YTT.src.trainmap
             trains = packet.Trains ?? Array.Empty<TrainMapEntry>();
 
             if (trains.Length == 0) requestedAt = capi.World.ElapsedMilliseconds + IdleGapMs - RequestGapMs;
+
+            // The list is rebuilt only when the names change; positions move every answer.
+            string signature = string.Join("\n", Array.ConvertAll(trains, Label));
+            if (signature != panelSignature && dialog != null) BuildPanel();
         }
 
         public override void Render(GuiElementMap map, float dt)
@@ -85,8 +104,116 @@ namespace SignalsLink.YTT.src.trainmap
             if (!Active || capi == null || texture == null || quad == null) return;
 
             Ask();
+            PlacePanel();
 
             foreach (TrainMapEntry train in trains) Draw(map, train);
+        }
+
+        // ------------------------------------------------------------------ the panel
+
+        public override void ComposeDialogExtras(GuiDialogWorldMap guiDialogWorldMap, GuiComposer compo)
+        {
+            dialog = guiDialogWorldMap;
+            mapDialogBounds = compo.Bounds;
+            BuildPanel();
+        }
+
+        /// <summary>The panel as the prospecting filter builds its own: a dialog of its own in the map dialog's composers, under the layer's key, disabled until the map enables it with the tab.</summary>
+        private void BuildPanel()
+        {
+            if (dialog == null || mapDialogBounds == null) return;
+
+            bool wasEnabled = dialog.Composers[PanelKey]?.Enabled ?? false;
+            panelSignature = string.Join("\n", Array.ConvertAll(trains, Label));
+
+            panelBounds = ElementStdBounds.AutosizedMainDialog.WithFixedPosition(PanelX(), PanelY()).WithAlignment(EnumDialogArea.None);
+            ElementBounds content = ElementBounds.Fill.WithFixedPadding(GuiStyle.ElementToDialogPadding);
+            content.BothSizing = ElementSizing.FitToChildren;
+
+            GuiComposer panel = capi.Gui.CreateCompo(PanelKey, panelBounds)
+                .AddShadedDialogBG(content, false)
+                .AddDialogTitleBar(Lang.Get("signalslinkytt:trainmap-title"), () => { panelClosed = true; if (dialog.Composers[PanelKey] != null) dialog.Composers[PanelKey].Enabled = false; })
+                .BeginChildElements(content);
+
+            // A button draws its text centred; the name goes on top of a wordless button, left-aligned,
+            // cut with an ellipsis where it would not fit the row: one line, never a wrap into the row below.
+            // The button first, as the first element under the mouse takes the click.
+            CairoFont font = CairoFont.WhiteSmallText();
+            int textWidth = PanelWidth - 2 * PanelMargin - 16;
+
+            for (int i = 0; i < trains.Length; i++)
+            {
+                TrainMapEntry train = trains[i];
+                int y = 30 + i * PanelRow;
+
+                panel.AddSmallButton("", () => Center(train), ElementBounds.Fixed(PanelMargin, y, PanelWidth - 2 * PanelMargin, PanelRow - 4), EnumButtonStyle.Small);
+                panel.AddDynamicText(Fit(Label(train), font, textWidth), font, ElementBounds.Fixed(PanelMargin + 8, y + 5, textWidth, PanelRow - 4));
+            }
+
+            // Bounds that fit their children need one; an empty panel is hidden anyway.
+            if (trains.Length == 0) panel.AddStaticText("", CairoFont.WhiteSmallText(), ElementBounds.Fixed(0, 30, PanelWidth, PanelRow));
+
+            dialog.Composers[PanelKey] = panel.EndChildElements().Compose();
+            dialog.Composers[PanelKey].Enabled = wasEnabled && trains.Length > 0 && !panelClosed;
+        }
+
+        /// <summary>Right of the map dialog; under the prospecting filter while that is shown, else where the filter would be.</summary>
+        private void PlacePanel()
+        {
+            GuiComposer panel = dialog?.Composers[PanelKey];
+            if (panel == null || panelBounds == null) return;
+
+            // Shown while the layer is on (this runs only then), the full map is up, there is
+            // something to list and the player has not closed it with the cross. The map dialog
+            // turns it off with the tab, and on again: that is how a closed panel comes back, as
+            // the prospecting filter does. A panel found enabled while closed means the tab was clicked.
+            if (panel.Enabled && panelClosed) panelClosed = false;
+
+            bool fullMap = dialog.DialogType == EnumDialogType.Dialog;
+            panel.Enabled = fullMap && trains.Length > 0 && !panelClosed;
+
+            double x = PanelX(), y = PanelY();
+            if (Math.Abs(panelBounds.fixedX - x) > 0.5 || Math.Abs(panelBounds.fixedY - y) > 0.5)
+            {
+                panelBounds.WithFixedPosition(x, y);
+                panelBounds.CalcWorldBounds();
+            }
+        }
+
+        private double PanelX() => (mapDialogBounds.renderX + mapDialogBounds.OuterWidth) / RuntimeEnv.GUIScale + 10;
+
+        private double PanelY()
+        {
+            double y = mapDialogBounds.renderY / RuntimeEnv.GUIScale;
+            GuiComposer prospecting = dialog?.Composers[ProspectingPanel];
+            if (prospecting != null && prospecting.Enabled) y += prospecting.Bounds.OuterHeight / RuntimeEnv.GUIScale + 10;
+            return y;
+        }
+
+        private bool Center(TrainMapEntry train)
+        {
+            (dialog?.SingleComposer?.GetElement("mapElem") as GuiElementMap)?.CenterMapTo(new BlockPos((int)Math.Floor(train.X), 0, (int)Math.Floor(train.Z)));
+            return true;
+        }
+
+        /// <summary>The text as is when it fits the width (unscaled), else cut short with an ellipsis.</summary>
+        private static string Fit(string text, CairoFont font, int width)
+        {
+            double room = GuiElement.scaled(width);
+            if (font.GetTextExtents(text).Width <= room) return text;
+
+            for (int length = text.Length - 1; length > 0; length--)
+            {
+                string cut = text.Substring(0, length).TrimEnd() + "\u2026";
+                if (font.GetTextExtents(cut).Width <= room) return cut;
+            }
+
+            return "\u2026";
+        }
+
+        private static string Label(TrainMapEntry train)
+        {
+            return train.Virtual ? Lang.Get("signalslinkytt:trainmap-panel-offscreen", train.Name) : train.Name;
         }
 
         private void Ask()

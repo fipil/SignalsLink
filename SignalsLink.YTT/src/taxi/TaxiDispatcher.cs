@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using SignalsLink.src.signals.vehicle;
 using SignalsLink.YTT.src.stoker;
 using SignalsLink.YTT.src.train;
@@ -621,11 +622,36 @@ namespace SignalsLink.YTT.src.taxi
 
         private void ReleaseHeld(Summon summon) => ReleaseColumns(summon.Held);
 
+        /// <summary>
+        /// The server's set of force-loaded columns: one entry per column, no count of holders. A
+        /// column somebody else (a chunk anchor) already keeps is therefore never ours to let go:
+        /// it is asked for but not pinned, and not released. Internal to the server, hence read by
+        /// name; without it every column is treated as ours, as before.
+        /// </summary>
+        private static readonly FieldInfo ForceLoadedField =
+            typeof(ServerMain).GetField("forceLoadedChunkColumns", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+
+        private bool PinnedByOthers(int x, int z)
+        {
+            return api.World is ServerMain server
+                && ForceLoadedField?.GetValue(server) is HashSet<long> pinned
+                && pinned.Contains(api.WorldManager.MapChunkIndex2D(x, z));
+        }
+
         private void HoldColumns(HashSet<(int x, int z)> held, IReadOnlyList<(int x, int z)> columns)
         {
             foreach ((int x, int z) in columns)
             {
-                if (held.Add((x, z))) api.WorldManager.LoadChunkColumn(x, z, true);
+                if (held.Contains((x, z))) continue;
+
+                if (PinnedByOthers(x, z))
+                {
+                    api.WorldManager.LoadChunkColumn(x, z, false);
+                    continue;
+                }
+
+                held.Add((x, z));
+                api.WorldManager.LoadChunkColumn(x, z, true);
             }
         }
 
