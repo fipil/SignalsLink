@@ -1,4 +1,4 @@
-1.1.3
+1.1.3 - published 2026-12-21 20:30
 Tweak: Named locomotives show on the world map in the layer "My trains", off-screen ones too. Switch: TrainMapMarkers in the new signalslinkytt.json.
 Tweak: Where a server has regions, the ticket lists the stations of your own region first; "More" adds the rest.
 Tweak: A train taxi with a cold boiler fires up before it sets off.
