@@ -10,6 +10,10 @@ namespace SignalsLink.YTT.src.taxi
         public long Head { get; init; }
 
         public bool Virtual { get; init; }
+
+        /// <summary>The uid of the player who named the locomotive; empty for a nameless one.</summary>
+        public string Owner { get; init; } = "";
+
         public double X { get; init; }
         public double Z { get; init; }
         public int Dimension { get; init; }
@@ -56,11 +60,11 @@ namespace SignalsLink.YTT.src.taxi
         }
 
         /// <summary>
-        /// Which of the trains to call: the nearest to the station that has a conductor, a
-        /// passenger car and an engine, with nobody aboard and not already on a ride, of the
-        /// station's gauge and dimension, within the limit (zero means none).
+        /// Which of the trains to call: the caller's own (named by them), the nearest to the station
+        /// that has a conductor, a passenger car and an engine, with nobody aboard and not already
+        /// on a ride, of the station's gauge and dimension, within the limit (zero means none).
         /// </summary>
-        public static List<TrainCandidate> Pick(IEnumerable<TrainCandidate> candidates, double stationX, double stationZ,
+        public static List<TrainCandidate> Pick(IEnumerable<TrainCandidate> candidates, string callerUid, double stationX, double stationZ,
             int dimension, byte gauge, int maxBlocks)
         {
             List<(double distance, TrainCandidate train)> fit = new List<(double, TrainCandidate)>();
@@ -68,6 +72,7 @@ namespace SignalsLink.YTT.src.taxi
             foreach (TrainCandidate train in candidates ?? Array.Empty<TrainCandidate>())
             {
                 if (train == null || train.Dimension != dimension || train.Gauge != gauge) continue;
+                if (string.IsNullOrEmpty(callerUid) || train.Owner != callerUid) continue;
                 if (!train.HasPassengerCar || !train.HasConductor || !train.HasEngine) continue;
                 if (train.HasPlayers || train.OnTaxiRide || !train.HasFuelAndWater) continue;
 

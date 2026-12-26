@@ -4,6 +4,7 @@ using System.Reflection;
 using SignalsLink.src.signals.vehicle;
 using SignalsLink.YTT.src.stoker;
 using SignalsLink.YTT.src.train;
+using SignalsLink.YTT.src.trainname;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Config;
@@ -424,7 +425,7 @@ namespace SignalsLink.YTT.src.taxi
             candidates.AddRange(virtuals.Candidates(station.Dimension));
 
             int limit = SignalsLink.src.SignalsLinkConfigLoader.Current?.TaxiSummonMaxBlocks ?? 2000;
-            List<TrainCandidate> picked = SummonRules.Pick(candidates, station.X + 0.5, station.Z + 0.5, station.Dimension, station.Gauge, limit);
+            List<TrainCandidate> picked = SummonRules.Pick(candidates, player.PlayerUID, station.X + 0.5, station.Z + 0.5, station.Dimension, station.Gauge, limit);
             LogCandidates(station, candidates, picked);
 
             if (picked.Count == 0) { Message(player, "summon-none"); return; }
@@ -497,6 +498,7 @@ namespace SignalsLink.YTT.src.taxi
                 {
                     Head = convoy.Key,
                     Virtual = false,
+                    Owner = TrainName.OwnerOf(engine) ?? "",
                     X = engine.Pos.X,
                     Z = engine.Pos.Z,
                     Dimension = dimension,
@@ -851,6 +853,10 @@ namespace SignalsLink.YTT.src.taxi
                 case TaxiPhase.Summoned:
                     // At the pickup with nobody there to load it.
                     return train.Status == "WaitingAtStation" || train.Status == "Stuck";
+
+                case TaxiPhase.Going:
+                    // The passenger got off on the way; the train finished the ride alone, or halted ("stop here").
+                    return train.Status == "WaitingAtStation" || train.Status == "NoTimetable" || train.Status == "Stuck";
 
                 case TaxiPhase.Alighting:
                 case TaxiPhase.AwaitingDestination:

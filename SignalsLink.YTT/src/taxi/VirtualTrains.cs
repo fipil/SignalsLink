@@ -36,6 +36,7 @@ namespace SignalsLink.YTT.src.taxi
 
         /// <summary>Jobs read once per snapshot: its bytes do not change while the train is virtual.</summary>
         private readonly ConditionalWeakTable<object, TaxiJob> jobs = new ConditionalWeakTable<object, TaxiJob>();
+        private readonly ConditionalWeakTable<object, string> owners = new ConditionalWeakTable<object, string>();
         private static readonly TaxiJob NoJob = new TaxiJob();
 
         public VirtualTrains(YttSurface surface, ILogger logger)
@@ -83,6 +84,7 @@ namespace SignalsLink.YTT.src.taxi
             double fuel = double.MaxValue, water = double.MaxValue, speed = 0;
             byte gauge = 0;
             TaxiJob job = null;
+            string owner = "";
 
             foreach (object vehicle in vehicles)
             {
@@ -94,7 +96,11 @@ namespace SignalsLink.YTT.src.taxi
                 if (surface.SnapshotEngineField.GetValue(vehicle) is true)
                 {
                     engine = true;
-                    if (surface.SnapshotBytesField != null) job ??= JobOf(vehicle);
+                    if (surface.SnapshotBytesField != null)
+                    {
+                        job ??= JobOf(vehicle);
+                        if (owner.Length == 0) owner = OwnerOf(vehicle);
+                    }
                     fuel = Math.Min(fuel, (double)surface.SnapshotFuelSecondsField.GetValue(vehicle));
                     water = Math.Min(water, (double)surface.SnapshotWaterSecondsField.GetValue(vehicle));
                     speed = Math.Max(speed, (double)surface.SnapshotSpeedField.GetValue(vehicle));
@@ -110,6 +116,7 @@ namespace SignalsLink.YTT.src.taxi
             {
                 Head = (long)surface.ConvoyHeadKeyField.GetValue(convoy),
                 Virtual = true,
+                Owner = owner,
                 X = positions[lead].Item1,
                 Z = positions[lead].Item2,
                 // The simulation keeps no dimension of its own; its trains are where the station is.
@@ -184,6 +191,17 @@ namespace SignalsLink.YTT.src.taxi
             }
 
             return found;
+        }
+
+        /// <summary>The uid of the player who named the locomotive in this snapshot; empty when nameless. Read once per snapshot.</summary>
+        private string OwnerOf(object vehicle)
+        {
+            if (owners.TryGetValue(vehicle, out string known)) return known;
+
+            SnapshotAttributes.ReadName(surface.SnapshotBytesField.GetValue(vehicle) as byte[], out _, out string owner);
+            owner ??= "";
+            owners.Add(vehicle, owner);
+            return owner;
         }
 
         /// <summary>The ride in a locomotive snapshot's server attributes, or null.</summary>
