@@ -55,6 +55,9 @@ namespace SignalsLink.YTT.src.taxi
         public bool OrderPending;
         public long WarmingSinceMs;
 
+        /// <summary>World clock when the orders were last written; 0 for a job from before this was kept.</summary>
+        public long OrderedAtMs;
+
         /// <summary>The conductor's timetable as it was; null when there was none.</summary>
         public ITreeAttribute SavedTimetable;
         public bool SavedBurning;
@@ -154,6 +157,7 @@ namespace SignalsLink.YTT.src.taxi
                 DestinationZ = tree.GetInt("destZ"),
                 OrderPending = tree.GetBool("orderPending"),
                 WarmingSinceMs = tree.GetLong("warmingSince"),
+                OrderedAtMs = tree.GetLong("orderedAt"),
                 SavedTimetable = tree.GetTreeAttribute("savedTimetable")?.Clone() as ITreeAttribute,
                 SavedBurning = tree.GetBool("savedBurning"),
                 OriginX = tree.GetDouble("originX"),
@@ -192,6 +196,7 @@ namespace SignalsLink.YTT.src.taxi
             tree.SetInt("destZ", DestinationZ);
             tree.SetBool("orderPending", OrderPending);
             tree.SetLong("warmingSince", WarmingSinceMs);
+            tree.SetLong("orderedAt", OrderedAtMs);
             if (SavedTimetable != null) tree["savedTimetable"] = SavedTimetable.Clone();
             else tree.RemoveAttribute("savedTimetable");
             tree.SetBool("savedBurning", SavedBurning);

@@ -1,3 +1,9 @@
+1.1.5
+Fixed: A valve or dock pouring a perishable liquid onto the same liquid mixes their freshness by amount, as pouring by hand does. Before, the content kept the age of what was there first.
+Tweak: Chute and damper work the forge, and the Igniter lights it. See the handbook.
+Tweak: New block Vat: an open tank for liquid, several blocks in one. See the handbook.
+Tweak: The dock holds at most 100 litres of liquid; one holding more keeps it and takes no more.
+
 1.1.4 - published 2026-12-08 20:13
 Tweak: Chunk anchor: a picked up anchor keeps its charge and brings it back when placed again.
 Tweak: New block Refractory Damper: a damper built into a refractory brick, a wall block of a coke oven. See the handbook.

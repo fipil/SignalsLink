@@ -15,7 +15,7 @@ using SignalsLink.src.signals.link;
 [assembly: ModInfo("Signals Link", "signalslink",
     Description = "Extends Signals mod with sensors and control elements for interacting with other mods and vanilla blocks.",
     Website = "",
-    Version = "1.1.4",
+    Version = "1.1.5",
     Authors = new[] { "fipil" }
 )]
 
@@ -40,6 +40,9 @@ namespace SignalsLink.src
             api.RegisterBlockEntityBehaviorClass("SignalsLinkFruitPressDrive", typeof(FruitPressDrive));
             if (api.Side == EnumAppSide.Server) FruitPressMash.CheckCompatibility(api.Logger);
 
+            // The vanilla forge is reached through its own end, never as a plain container.
+            api.ModLoader.GetModSystem<TransferEndRegistry>()?.Register(new ForgeEndProvider());
+
             api.RegisterBlockClass("BlockSensor", typeof(BlockSensor));
             api.RegisterBlockClass("EntitySensor", typeof(EntitySensor));
             api.RegisterBlockClass("ManagedChute", typeof(ManagedChute));
@@ -54,6 +57,10 @@ namespace SignalsLink.src
             // Managed Igniter - zapalovac
             api.RegisterBlockClass("Igniter", typeof(SignalsLink.src.signals.igniter.BlockIgniter));
             api.RegisterBlockEntityClass("BlockEntityIgniter", typeof(SignalsLink.src.signals.igniter.BEIgniter));
+
+            // Vat - big open multiblock tub for liquid
+            api.RegisterBlockClass("SignalsLinkVat", typeof(SignalsLink.src.signals.vat.BlockVat));
+            api.RegisterBlockEntityClass("SignalsLinkVat", typeof(SignalsLink.src.signals.vat.BEVat));
 
             // ManagedSleeve - rukav (predmety a bloky)
             api.RegisterBlockClass("SleeveDamper", typeof(SignalsLink.src.signals.sleeve.BlockSleeveDamper));

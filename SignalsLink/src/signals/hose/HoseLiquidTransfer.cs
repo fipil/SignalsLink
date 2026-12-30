@@ -332,6 +332,10 @@ namespace SignalsLink.src.signals.hose
             IInventory stand = BucketSlotEnds.LiquidViewAt(api, hostPos);
             if (stand != null) return stand;
 
+            // A vat is reached through any of its blocks; the liquid lives at its controller.
+            vat.BEVat tub = vat.BlockVat.HostAt(api.World.BlockAccessor, hostPos, valvePos);
+            if (tub != null) { hostPos = tub.Pos; return tub.Inventory; }
+
             if (api.World.BlockAccessor.GetBlockEntity(hostPos) is IBlockEntityContainer c && c.Inventory != null)
                 return c.Inventory;
             hostPos = null;

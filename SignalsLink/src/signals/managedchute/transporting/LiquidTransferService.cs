@@ -190,10 +190,41 @@ namespace SignalsLink.src.signals.managedchute.transporting
             }
             else
             {
+                BlendFreshness(liquidStack, dst.Itemstack, moveQuantity);
                 dst.Itemstack.StackSize += moveQuantity;
             }
 
             return moveQuantity;
+        }
+
+        /// <summary>
+        /// Pouring into the same liquid mixes the two ages by amount, as the game does when a
+        /// bucket is poured by hand (BlockLiquidContainerBase.TryPutLiquid). Without this the
+        /// whole content kept the age of what was there first, however much fresh was added.
+        /// </summary>
+        private void BlendFreshness(ItemStack poured, ItemStack content, int pouredQuantity)
+        {
+            if (api?.World == null || poured?.Collectible == null || content?.Collectible == null) return;
+
+            TransitionState[] fresh = poured.Collectible.UpdateAndGetTransitionStates(api.World, new DummySlot(poured));
+            TransitionState[] old = content.Collectible.UpdateAndGetTransitionStates(api.World, new DummySlot(content));
+            if (fresh == null || old == null) return;
+
+            for (int i = 0; i < fresh.Length && i < old.Length; i++)
+            {
+                float hours = BlendHours(fresh[i].TransitionedHours, old[i].TransitionedHours, pouredQuantity, content.StackSize);
+                content.Collectible.SetTransitionState(content, fresh[i].Props.Type, hours);
+            }
+        }
+
+        /// <summary>Age of the mix: each part counts by its amount.</summary>
+        public static float BlendHours(float pouredHours, float contentHours, int pouredQuantity, int contentQuantity)
+        {
+            int total = pouredQuantity + contentQuantity;
+            if (total <= 0) return contentHours;
+
+            float share = pouredQuantity / (float)total;
+            return pouredHours * share + contentHours * (1f - share);
         }
 
         /// <summary>

@@ -1,0 +1,518 @@
+[
+	{
+		"ingredientPattern": "AB,NR",
+		"ingredients": {
+			"A": {
+				"type": "block",
+				"code": "game:barrel"
+			},
+			"B": {
+				"type": "block",
+				"code": "game:barrel"
+			},
+			"N": {
+				"type": "item",
+				"code": "game:metalnailsandstrips-*",
+				"quantity": 2
+			},
+			"R": {
+				"type": "item",
+				"code": "game:resin",
+				"quantity": 2
+			}
+		},
+		"width": 2,
+		"height": 2,
+		"shapeless": true,
+		"output": {
+			"type": "block",
+			"code": "signalslink:vat-2x1-1-north",
+			"quantity": 1
+		}
+	},
+	{
+		"ingredientPattern": "AB,NR",
+		"ingredients": {
+			"A": {
+				"type": "block",
+				"code": "signalslink:vat-2x1-1-north"
+			},
+			"B": {
+				"type": "block",
+				"code": "signalslink:vat-2x1-1-north"
+			},
+			"N": {
+				"type": "item",
+				"code": "game:metalnailsandstrips-*",
+				"quantity": 2
+			},
+			"R": {
+				"type": "item",
+				"code": "game:resin",
+				"quantity": 2
+			}
+		},
+		"width": 2,
+		"height": 2,
+		"shapeless": true,
+		"output": {
+			"type": "block",
+			"code": "signalslink:vat-2x2-1-north",
+			"quantity": 1
+		}
+	},
+	{
+		"ingredientPattern": "AB,NR",
+		"ingredients": {
+			"A": {
+				"type": "block",
+				"code": "signalslink:vat-2x2-1-north"
+			},
+			"B": {
+				"type": "block",
+				"code": "signalslink:vat-2x1-1-north"
+			},
+			"N": {
+				"type": "item",
+				"code": "game:metalnailsandstrips-*",
+				"quantity": 2
+			},
+			"R": {
+				"type": "item",
+				"code": "game:resin",
+				"quantity": 2
+			}
+		},
+		"width": 2,
+		"height": 2,
+		"shapeless": true,
+		"output": {
+			"type": "block",
+			"code": "signalslink:vat-2x3-1-north",
+			"quantity": 1
+		}
+	},
+	{
+		"ingredientPattern": "ABC,NR_",
+		"ingredients": {
+			"A": {
+				"type": "block",
+				"code": "signalslink:vat-2x3-1-north"
+			},
+			"B": {
+				"type": "block",
+				"code": "signalslink:vat-2x1-1-north"
+			},
+			"C": {
+				"type": "block",
+				"code": "game:barrel"
+			},
+			"N": {
+				"type": "item",
+				"code": "game:metalnailsandstrips-*",
+				"quantity": 2
+			},
+			"R": {
+				"type": "item",
+				"code": "game:resin",
+				"quantity": 2
+			}
+		},
+		"width": 3,
+		"height": 2,
+		"shapeless": true,
+		"output": {
+			"type": "block",
+			"code": "signalslink:vat-3x3-1-north",
+			"quantity": 1
+		}
+	},
+	{
+		"ingredientPattern": "AB,NR",
+		"ingredients": {
+			"A": {
+				"type": "block",
+				"code": "signalslink:vat-2x1-1-north"
+			},
+			"B": {
+				"type": "block",
+				"code": "signalslink:vat-2x1-1-north"
+			},
+			"N": {
+				"type": "item",
+				"code": "game:metalnailsandstrips-*",
+				"quantity": 2
+			},
+			"R": {
+				"type": "item",
+				"code": "game:resin",
+				"quantity": 2
+			}
+		},
+		"width": 2,
+		"height": 2,
+		"shapeless": true,
+		"output": {
+			"type": "block",
+			"code": "signalslink:vat-2x1-2-north",
+			"quantity": 1
+		}
+	},
+	{
+		"ingredientPattern": "ABC,NR_",
+		"ingredients": {
+			"A": {
+				"type": "block",
+				"code": "signalslink:vat-2x1-1-north"
+			},
+			"B": {
+				"type": "block",
+				"code": "signalslink:vat-2x1-1-north"
+			},
+			"C": {
+				"type": "block",
+				"code": "signalslink:vat-2x1-1-north"
+			},
+			"N": {
+				"type": "item",
+				"code": "game:metalnailsandstrips-*",
+				"quantity": 2
+			},
+			"R": {
+				"type": "item",
+				"code": "game:resin",
+				"quantity": 2
+			}
+		},
+		"width": 3,
+		"height": 2,
+		"shapeless": true,
+		"output": {
+			"type": "block",
+			"code": "signalslink:vat-2x1-3-north",
+			"quantity": 1
+		}
+	},
+	{
+		"ingredientPattern": "AB,NR",
+		"ingredients": {
+			"A": {
+				"type": "block",
+				"code": "signalslink:vat-2x1-2-north"
+			},
+			"B": {
+				"type": "block",
+				"code": "signalslink:vat-2x1-1-north"
+			},
+			"N": {
+				"type": "item",
+				"code": "game:metalnailsandstrips-*",
+				"quantity": 2
+			},
+			"R": {
+				"type": "item",
+				"code": "game:resin",
+				"quantity": 2
+			}
+		},
+		"width": 2,
+		"height": 2,
+		"shapeless": true,
+		"output": {
+			"type": "block",
+			"code": "signalslink:vat-2x1-3-north",
+			"quantity": 1
+		}
+	},
+	{
+		"ingredientPattern": "AB,NR",
+		"ingredients": {
+			"A": {
+				"type": "block",
+				"code": "signalslink:vat-2x2-1-north"
+			},
+			"B": {
+				"type": "block",
+				"code": "signalslink:vat-2x2-1-north"
+			},
+			"N": {
+				"type": "item",
+				"code": "game:metalnailsandstrips-*",
+				"quantity": 2
+			},
+			"R": {
+				"type": "item",
+				"code": "game:resin",
+				"quantity": 2
+			}
+		},
+		"width": 2,
+		"height": 2,
+		"shapeless": true,
+		"output": {
+			"type": "block",
+			"code": "signalslink:vat-2x2-2-north",
+			"quantity": 1
+		}
+	},
+	{
+		"ingredientPattern": "ABC,NR_",
+		"ingredients": {
+			"A": {
+				"type": "block",
+				"code": "signalslink:vat-2x2-1-north"
+			},
+			"B": {
+				"type": "block",
+				"code": "signalslink:vat-2x2-1-north"
+			},
+			"C": {
+				"type": "block",
+				"code": "signalslink:vat-2x2-1-north"
+			},
+			"N": {
+				"type": "item",
+				"code": "game:metalnailsandstrips-*",
+				"quantity": 2
+			},
+			"R": {
+				"type": "item",
+				"code": "game:resin",
+				"quantity": 2
+			}
+		},
+		"width": 3,
+		"height": 2,
+		"shapeless": true,
+		"output": {
+			"type": "block",
+			"code": "signalslink:vat-2x2-3-north",
+			"quantity": 1
+		}
+	},
+	{
+		"ingredientPattern": "AB,NR",
+		"ingredients": {
+			"A": {
+				"type": "block",
+				"code": "signalslink:vat-2x2-2-north"
+			},
+			"B": {
+				"type": "block",
+				"code": "signalslink:vat-2x2-1-north"
+			},
+			"N": {
+				"type": "item",
+				"code": "game:metalnailsandstrips-*",
+				"quantity": 2
+			},
+			"R": {
+				"type": "item",
+				"code": "game:resin",
+				"quantity": 2
+			}
+		},
+		"width": 2,
+		"height": 2,
+		"shapeless": true,
+		"output": {
+			"type": "block",
+			"code": "signalslink:vat-2x2-3-north",
+			"quantity": 1
+		}
+	},
+	{
+		"ingredientPattern": "AB,NR",
+		"ingredients": {
+			"A": {
+				"type": "block",
+				"code": "signalslink:vat-2x3-1-north"
+			},
+			"B": {
+				"type": "block",
+				"code": "signalslink:vat-2x3-1-north"
+			},
+			"N": {
+				"type": "item",
+				"code": "game:metalnailsandstrips-*",
+				"quantity": 2
+			},
+			"R": {
+				"type": "item",
+				"code": "game:resin",
+				"quantity": 2
+			}
+		},
+		"width": 2,
+		"height": 2,
+		"shapeless": true,
+		"output": {
+			"type": "block",
+			"code": "signalslink:vat-2x3-2-north",
+			"quantity": 1
+		}
+	},
+	{
+		"ingredientPattern": "ABC,NR_",
+		"ingredients": {
+			"A": {
+				"type": "block",
+				"code": "signalslink:vat-2x3-1-north"
+			},
+			"B": {
+				"type": "block",
+				"code": "signalslink:vat-2x3-1-north"
+			},
+			"C": {
+				"type": "block",
+				"code": "signalslink:vat-2x3-1-north"
+			},
+			"N": {
+				"type": "item",
+				"code": "game:metalnailsandstrips-*",
+				"quantity": 2
+			},
+			"R": {
+				"type": "item",
+				"code": "game:resin",
+				"quantity": 2
+			}
+		},
+		"width": 3,
+		"height": 2,
+		"shapeless": true,
+		"output": {
+			"type": "block",
+			"code": "signalslink:vat-2x3-3-north",
+			"quantity": 1
+		}
+	},
+	{
+		"ingredientPattern": "AB,NR",
+		"ingredients": {
+			"A": {
+				"type": "block",
+				"code": "signalslink:vat-2x3-2-north"
+			},
+			"B": {
+				"type": "block",
+				"code": "signalslink:vat-2x3-1-north"
+			},
+			"N": {
+				"type": "item",
+				"code": "game:metalnailsandstrips-*",
+				"quantity": 2
+			},
+			"R": {
+				"type": "item",
+				"code": "game:resin",
+				"quantity": 2
+			}
+		},
+		"width": 2,
+		"height": 2,
+		"shapeless": true,
+		"output": {
+			"type": "block",
+			"code": "signalslink:vat-2x3-3-north",
+			"quantity": 1
+		}
+	},
+	{
+		"ingredientPattern": "AB,NR",
+		"ingredients": {
+			"A": {
+				"type": "block",
+				"code": "signalslink:vat-3x3-1-north"
+			},
+			"B": {
+				"type": "block",
+				"code": "signalslink:vat-3x3-1-north"
+			},
+			"N": {
+				"type": "item",
+				"code": "game:metalnailsandstrips-*",
+				"quantity": 2
+			},
+			"R": {
+				"type": "item",
+				"code": "game:resin",
+				"quantity": 2
+			}
+		},
+		"width": 2,
+		"height": 2,
+		"shapeless": true,
+		"output": {
+			"type": "block",
+			"code": "signalslink:vat-3x3-2-north",
+			"quantity": 1
+		}
+	},
+	{
+		"ingredientPattern": "ABC,NR_",
+		"ingredients": {
+			"A": {
+				"type": "block",
+				"code": "signalslink:vat-3x3-1-north"
+			},
+			"B": {
+				"type": "block",
+				"code": "signalslink:vat-3x3-1-north"
+			},
+			"C": {
+				"type": "block",
+				"code": "signalslink:vat-3x3-1-north"
+			},
+			"N": {
+				"type": "item",
+				"code": "game:metalnailsandstrips-*",
+				"quantity": 2
+			},
+			"R": {
+				"type": "item",
+				"code": "game:resin",
+				"quantity": 2
+			}
+		},
+		"width": 3,
+		"height": 2,
+		"shapeless": true,
+		"output": {
+			"type": "block",
+			"code": "signalslink:vat-3x3-3-north",
+			"quantity": 1
+		}
+	},
+	{
+		"ingredientPattern": "AB,NR",
+		"ingredients": {
+			"A": {
+				"type": "block",
+				"code": "signalslink:vat-3x3-2-north"
+			},
+			"B": {
+				"type": "block",
+				"code": "signalslink:vat-3x3-1-north"
+			},
+			"N": {
+				"type": "item",
+				"code": "game:metalnailsandstrips-*",
+				"quantity": 2
+			},
+			"R": {
+				"type": "item",
+				"code": "game:resin",
+				"quantity": 2
+			}
+		},
+		"width": 2,
+		"height": 2,
+		"shapeless": true,
+		"output": {
+			"type": "block",
+			"code": "signalslink:vat-3x3-3-north",
+			"quantity": 1
+		}
+	}
+]

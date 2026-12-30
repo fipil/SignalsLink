@@ -240,6 +240,7 @@ namespace SignalsLink.YTT.src
                 .RegisterMessageType<TaxiReleasePacket>();
 
             taxi = new TaxiDispatcher(api, Fire, Stations, new VirtualTrains(Surface, api.Logger), new TrainHandBack(api, Surface, api.Logger), taxiServer);
+            SlyttCommand.Taxi = taxi;
             taxiServer
                 .SetMessageHandler<TaxiOpenRequest>(taxi.Open)
                 .SetMessageHandler<TaxiOrderPacket>(taxi.Order)
@@ -278,6 +279,7 @@ namespace SignalsLink.YTT.src
         public override void Dispose()
         {
             SlyttCommand.Trace?.Stop();
+            SlyttCommand.Taxi = null;
             approach?.Stop();
             taxi?.Stop();
             naming?.Stop();

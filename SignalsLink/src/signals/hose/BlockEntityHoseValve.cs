@@ -170,6 +170,7 @@ namespace SignalsLink.src.signals.hose
         private bool HasContainerHost()
         {
             BlockPos p = Pos.AddCopy(GetSideFace());
+            if (vat.BlockVat.HostAt(Api.World.BlockAccessor, p, Pos) != null) return true;
             return Api.World.BlockAccessor.GetBlockEntity(p) is IBlockEntityContainer c && c.Inventory != null;
         }
 
@@ -413,6 +414,10 @@ namespace SignalsLink.src.signals.hose
             // A bucket stand (condenser, fruit press) offers the bucket as the liquid in it.
             IInventory stand = BucketSlotEnds.LiquidViewAt(Api, hostPos);
             if (stand != null) return stand;
+
+            // A vat is reached through any of its blocks; the liquid lives at its controller.
+            vat.BEVat tub = vat.BlockVat.HostAt(Api.World.BlockAccessor, hostPos, Pos);
+            if (tub != null) { hostPos = tub.Pos; return tub.Inventory; }
 
             if (Api.World.BlockAccessor.GetBlockEntity(hostPos) is IBlockEntityContainer c && c.Inventory != null)
             {

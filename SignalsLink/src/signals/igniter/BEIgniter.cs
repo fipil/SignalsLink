@@ -280,6 +280,7 @@ namespace SignalsLink.src.signals.igniter
                 return !firepit.IsBurning && firepit.GetIgnitableState(5f) == EnumIgniteState.IgniteNow;
             }
             if (be is BlockEntityBoiler boiler) return boiler.CanIgnite();
+            if (be is BlockEntityForge forge) return forge.CanIgnite;
 
             return false;
         }
@@ -352,6 +353,14 @@ namespace SignalsLink.src.signals.igniter
                 if (!boiler.CanIgnite()) return false;
                 boiler.TryIgnite();
                 return boiler.IsBurning;
+            }
+
+            // A forge lights whenever it holds fuel.
+            if (be is BlockEntityForge forge)
+            {
+                if (!forge.CanIgnite) return false;
+                forge.TryIgnite();
+                return forge.IsBurning;
             }
 
             return false;

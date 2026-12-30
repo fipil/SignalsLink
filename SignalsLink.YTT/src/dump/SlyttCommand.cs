@@ -2,12 +2,14 @@ using System;
 using Vintagestory.API.Common;
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
+using SignalsLink.YTT.src.taxi;
 
 namespace SignalsLink.YTT.src.dump
 {
     /// <summary>
     /// `/slytt dump [radius]` - what YTT believes about its trains, in chat and in the server log.
     /// `/slytt trace on|off` - a running account of every train in the server log. See TrainTrace.
+    /// `/slytt taxi [clear id]` - every train taxi ride; clear rids a train of its ride.
     ///
     /// Registered whenever YTT is loaded, probe or no probe: a bridge that stood down is exactly
     /// when somebody wants to see why.
@@ -20,6 +22,9 @@ namespace SignalsLink.YTT.src.dump
         /// <summary>The trace, so the mod can switch it off on unload.</summary>
         public static TrainTrace Trace { get; private set; }
 
+        /// <summary>The train taxi, once the bridge is up; null while it is not.</summary>
+        public static TaxiDispatcher Taxi { get; set; }
+
         public static void Register(ICoreServerAPI api)
         {
             Trace = new TrainTrace(api);
@@ -27,9 +32,10 @@ namespace SignalsLink.YTT.src.dump
             api.ChatCommands.Create("slytt")
                 .WithDescription("Signals Link YTT bridge. dump [radius]: YTT's convoy bookkeeping"
                     + " (authority, virtual convoys, loaded convoys, occupancy), plus every vehicle"
-                    + " within radius blocks of you. trace on|off: write every change of every train to the server log.")
+                    + " within radius blocks of you. trace on|off: write every change of every train to the server log."
+                    + " taxi [clear <id>]: every train taxi ride; clear rids the train (convoy head or locomotive id) of its ride.")
                 .RequiresPrivilege(Privilege.controlserver)
-                .WithArgs(api.ChatCommands.Parsers.OptionalWord("action"), api.ChatCommands.Parsers.OptionalWord("arg"))
+                .WithArgs(api.ChatCommands.Parsers.OptionalWord("action"), api.ChatCommands.Parsers.OptionalWord("arg"), api.ChatCommands.Parsers.OptionalWord("id"))
                 .HandleWith(args => Handle(api, args));
         }
 
@@ -47,7 +53,24 @@ namespace SignalsLink.YTT.src.dump
                 return TextCommandResult.Success("Train trace is " + (Trace.Running ? "on" : "off") + " (server-main.log, lines [SLYTT trace]).");
             }
 
-            if (action != "dump") return TextCommandResult.Error("Usage: /slytt dump [radius] | /slytt trace on|off");
+            if (action == "taxi")
+            {
+                if (Taxi == null) return TextCommandResult.Error("The train taxi is not running.");
+
+                if (arg == "")
+                {
+                    string list = string.Join("\n", Taxi.DescribeJobs());
+                    api.Logger.Notification("[SignalsLink.YTT] train taxi rides\n" + list);
+                    return TextCommandResult.Success(list);
+                }
+
+                string id = args.Parsers[2].IsMissing ? "" : (string)args[2];
+                if (arg != "clear" || !long.TryParse(id, out long train)) return TextCommandResult.Error("Usage: /slytt taxi [clear <id>]");
+
+                return TextCommandResult.Success(Taxi.ClearJob(train));
+            }
+
+            if (action != "dump") return TextCommandResult.Error("Usage: /slytt dump [radius] | /slytt trace on|off | /slytt taxi [clear <id>]");
 
             if (arg != "" && !int.TryParse(arg, out _)) return TextCommandResult.Error("Usage: /slytt dump [radius]");
             int radius = arg == "" ? 0 : int.Parse(arg);

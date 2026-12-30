@@ -46,11 +46,12 @@ namespace SignalsLink.YTT.src.taxi
         public const long HoldCapMs = WarmUpMs + 60000;
 
         /// <summary>
-        /// A station is "reached" within this many blocks of it. The conductor's action code lags a
-        /// freshly written timetable by a tick or more, and that tick would otherwise read as an
-        /// arrival at the station the train is still standing in.
+        /// How long after the orders are written an arrival counts. The conductor's action code
+        /// lags the timetable by a tick or two; read sooner, "waiting at station" may still be
+        /// about the stop before. Where the train stops is the other mod's business: its stop
+        /// may be a long platform away from the station block.
         /// </summary>
-        public const double ArrivalBlocks = 64;
+        public const long OrderSettleMs = 10000;
 
         public const int ActionGoing = 1;
         public const int ActionWaitingAtStation = 2;
@@ -67,6 +68,9 @@ namespace SignalsLink.YTT.src.taxi
         private readonly List<PendingReach> pending = new List<PendingReach>();
         private readonly Dictionary<string, Summon> summons = new Dictionary<string, Summon>();
         private readonly Dictionary<long, VirtualHold> virtualHolds = new Dictionary<long, VirtualHold>();
+
+        /// <summary>Convoy heads an admin asked to be rid of their ride; done once the train is loaded.</summary>
+        private readonly HashSet<long> clearWanted = new HashSet<long>();
         private long listener;
 
         /// <summary>Stamped on a waiting train; a wait begun under another stamp did not survive a restart.</summary>
@@ -292,6 +296,7 @@ namespace SignalsLink.YTT.src.taxi
             job.WaitingSinceMs = 0;
 
             Timetable.WriteSingle(locomotive, destination);
+            job.OrderedAtMs = api.World.ElapsedMilliseconds;
             job.Save(locomotive);
 
             Message(player, "going", destination.Name);
@@ -729,6 +734,93 @@ namespace SignalsLink.YTT.src.taxi
             summons.Remove(playerUid);
         }
 
+        // ------------------------------------------------------------------ for the admin (/slytt taxi)
+
+        /// <summary>Every ride there is, loaded and off-screen, one line each.</summary>
+        public List<string> DescribeJobs()
+        {
+            List<string> lines = new List<string>();
+
+            foreach (Entity entity in api.World.LoadedEntities.Values)
+            {
+                if (entity?.Code?.Domain != TrainCargoHolderFinder.Domain || !LocomotiveFinder.HasEngine(entity)) continue;
+
+                TaxiJob job = TaxiJob.Load(entity);
+                if (job == null) continue;
+
+                int action = entity.WatchedAttributes?.GetInt(TrainSignals.ActionAttribute, 0) ?? 0;
+                lines.Add(string.Format("loaded  head {0} loco {1} at {2:F0},{3:F0}: {4}, action {5}, {6}",
+                    LocomotiveFinder.ConvoyOf(entity), entity.EntityId, entity.Pos.X, entity.Pos.Z, Describe(job), action, OrdersOf(job)));
+            }
+
+            foreach (VirtualTrains.VirtualJob train in virtuals.Jobs())
+            {
+                lines.Add(string.Format("virtual head {0} loco {1}: {2}, status {3}{4}, {5}",
+                    train.Head, train.LocomotiveId, Describe(train.Job), train.Status, train.Orphaned ? " ORPHANED" : "", OrdersOf(train.Job)));
+            }
+
+            foreach (long head in clearWanted) lines.Add("to clear once loaded: head " + head);
+
+            if (lines.Count == 0) lines.Add("no train taxi rides");
+            return lines;
+        }
+
+        /// <summary>
+        /// Rid a train of its ride: its timetable as it was, the ticket's hold on it gone. Loaded,
+        /// at once; off-screen, as soon as its columns are held and it comes in. Either a convoy
+        /// head or a locomotive id.
+        /// </summary>
+        public string ClearJob(long id)
+        {
+            Entity locomotive = api.World.GetEntityById(id);
+            if (locomotive == null || !TaxiJob.Exists(locomotive)) locomotive = LocomotiveFinder.LocomotiveOfConvoy(api.World, id);
+
+            TaxiJob job = locomotive == null ? null : TaxiJob.Load(locomotive);
+
+            if (job != null)
+            {
+                ClearJob(locomotive, job);
+                return "train " + id + ": ride cleared, timetable restored";
+            }
+
+            foreach (VirtualTrains.VirtualJob train in virtuals.Jobs())
+            {
+                if (train.Head != id && train.LocomotiveId != id) continue;
+
+                clearWanted.Add(train.Head);
+                return "train " + id + " is off-screen (" + train.Status + "); its ride is cleared as soon as it comes in";
+            }
+
+            return "train " + id + " has no train taxi ride";
+        }
+
+        private void ClearJob(Entity locomotive, TaxiJob job)
+        {
+            long head = LocomotiveFinder.ConvoyOf(locomotive);
+
+            Timetable.Restore(locomotive, job.SavedTimetable);
+            TaxiJob.Remove(locomotive);
+            ForgetSummonOf(job.HolderUid);
+
+            if (virtualHolds.TryGetValue(head, out VirtualHold hold)) { ReleaseColumns(hold.Held); virtualHolds.Remove(head); }
+            if (virtualHolds.TryGetValue(job.ConvoyHead, out hold)) { ReleaseColumns(hold.Held); virtualHolds.Remove(job.ConvoyHead); }
+
+            api.Logger.Notification("[SignalsLink.YTT] train taxi ride of train {0} cleared by an admin ({1})", head, Describe(job));
+        }
+
+        private string Describe(TaxiJob job)
+        {
+            string holder = api.World.PlayerByUid(job.HolderUid)?.PlayerName ?? job.HolderUid;
+            string to = job.Phase == TaxiPhase.Returning ? job.ReturnName : job.DestinationName;
+
+            return job.Phase + (job.OrderPending ? " (orders pending)" : "") + " for " + holder + (string.IsNullOrEmpty(to) ? "" : " to " + to);
+        }
+
+        private static string OrdersOf(TaxiJob job)
+        {
+            return job.OrderedAtMs > 0 ? "ordered at " + job.OrderedAtMs / 1000 + " s" : "ordered before 1.1.5";
+        }
+
         // ------------------------------------------------------------------ every second
 
         private void Tick(float dt)
@@ -840,6 +932,7 @@ namespace SignalsLink.YTT.src.taxi
         private bool NeedsEntity(VirtualTrains.VirtualJob train, long now)
         {
             if (train.Orphaned) return false;
+            if (clearWanted.Contains(train.Head)) return true;
 
             TaxiJob job = train.Job;
             if (job.OrderPending) return true;
@@ -880,6 +973,12 @@ namespace SignalsLink.YTT.src.taxi
             TaxiJob job = TaxiJob.Load(locomotive);
             if (job == null) return;
 
+            if (clearWanted.Count > 0 && (clearWanted.Remove(job.ConvoyHead) | clearWanted.Remove(LocomotiveFinder.ConvoyOf(locomotive))))
+            {
+                ClearJob(locomotive, job);
+                return;
+            }
+
             if (!ConvoyHasConductor(job.ConvoyHead))
             {
                 Timetable.Restore(locomotive, job.SavedTimetable);
@@ -893,8 +992,8 @@ namespace SignalsLink.YTT.src.taxi
 
             bool still = standing.IsStanding(locomotive.EntityId, locomotive.Pos.X, locomotive.Pos.Y, locomotive.Pos.Z, now);
             int action = locomotive.WatchedAttributes?.GetInt(TrainSignals.ActionAttribute, 0) ?? 0;
-            bool atDestination = action == ActionWaitingAtStation && still && Timetable.CurrentDestinationHash(locomotive) == job.DestinationHash
-                && Near(locomotive, job.DestinationX, job.DestinationZ);
+            bool settled = Settled(job, now);
+            bool atDestination = action == ActionWaitingAtStation && still && settled && Timetable.CurrentDestinationHash(locomotive) == job.DestinationHash;
 
             switch (job.Phase)
             {
@@ -925,8 +1024,7 @@ namespace SignalsLink.YTT.src.taxi
                 case TaxiPhase.Returning:
                     WatchStuck(job, action, now);
 
-                    if (action == ActionWaitingAtStation && still && Timetable.CurrentDestinationHash(locomotive) == job.ReturnHash
-                        && Near(locomotive, job.ReturnX, job.ReturnZ))
+                    if (action == ActionWaitingAtStation && still && settled && Timetable.CurrentDestinationHash(locomotive) == job.ReturnHash)
                     {
                         FinishReturn(locomotive, job);
                         return;
@@ -1001,12 +1099,15 @@ namespace SignalsLink.YTT.src.taxi
             }
         }
 
-        /// <summary>Within ArrivalBlocks of the station, flat; a station with no known place is anywhere.</summary>
-        private static bool Near(Entity locomotive, int stationX, int stationZ)
+        /// <summary>
+        /// The conductor has had OrderSettleMs to take the latest orders, so its action code is
+        /// about them. A job from before the stamp was kept has been under way for long.
+        /// </summary>
+        private static bool Settled(TaxiJob job, long now)
         {
-            if (stationX == 0 && stationZ == 0) return true;
+            if (job.OrderedAtMs > now) job.OrderedAtMs = now;
 
-            return SummonRules.Distance(locomotive.Pos.X, locomotive.Pos.Z, stationX + 0.5, stationZ + 0.5) <= ArrivalBlocks;
+            return job.OrderedAtMs <= 0 || now - job.OrderedAtMs >= OrderSettleMs;
         }
 
         private void WatchStuck(TaxiJob job, int action, long now)
@@ -1123,6 +1224,7 @@ namespace SignalsLink.YTT.src.taxi
                 if (back == null) { FinishReturn(locomotive, job); return; }
 
                 Timetable.WriteSingle(locomotive, back, Timetable.ReturnHoldSeconds);
+                job.OrderedAtMs = now;
                 job.Save(locomotive);
                 Message(job.HolderUid, "returning", back.Name);
                 return;
@@ -1141,6 +1243,7 @@ namespace SignalsLink.YTT.src.taxi
             }
 
             Timetable.WriteSingle(locomotive, station);
+            job.OrderedAtMs = now;
             job.Save(locomotive);
 
             double distance = SummonRules.Distance(locomotive.Pos.X, locomotive.Pos.Z, station.X + 0.5, station.Z + 0.5);

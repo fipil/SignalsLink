@@ -1,3 +1,7 @@
+1.1.5
+Fixed: A train taxi that stopped a long platform away from the station block never counted as arrived; its ride never ended and the ticket found no free train.
+Tweak: /slytt taxi lists the train taxi rides; /slytt taxi clear <id> frees a train of its ride.
+
 1.1.4 - published 2026-12-26 20:05
 Tweak: The train taxi ticket calls only trains you named yourself.
 Fixed: A taxi whose passenger got off on the way finishes its ride and can be called again.
