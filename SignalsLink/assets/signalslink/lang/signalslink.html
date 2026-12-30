@@ -115,6 +115,10 @@
     Na kovadlinu na cílovém konci trubka vkládá ingoty, železnou vytaveninu a blistrovou ocel zahřáté na kovací teplotu. U ingotu se zvolí recept plátu, u vytaveniny a blistrové oceli odkování strusky na ingot; s automatickým kladivem tak kování běží samo.<br>
     Kovadlina se podmínkám ukazuje jako inventář s jedním slotem, v němž je rozpracovaný výrobek, takže fungují <strong>in target</strong>, <strong>inventoryEmpty</strong> a <strong>inventoryFilled</strong>. <strong>amount N</strong> vloží N kusů najednou, nebo nic.
     </sl-fold>
+    <sl-fold title="Výheň">
+    Trubka i klapka přikládají do výhně a vkládají do ní kov, se stejnými omezeními jako hráč. Podmínkám se ukazuje jako inventář: slot 1 je ohřívaný kov, slot 2 palivo.<br>
+    Do slotu 2 jde jen palivo pro výheň, třeba dřevěné uhlí nebo koks, nejvýš do pěti kusů a jen stejného druhu, jaký už ve výhni je. Do slotu 1 jdou ingoty, pláty a rozpracované výrobky, nejvýš čtyři kusy jednoho druhu; ostatní kovatelné předměty, třeba železná vytavenina, po jednom. Vybrat jde jen kov, palivo ne. Výheň s palivem zapálí <a href="handbook://block-signalslink:igniter-fwd-north-down">Zapalovač</a>.
+    </sl-fold>
     Jak trubka pracuje s <a href="handbook://block-firepit-cold">ohništěm</a>, <a href="handbook://block-cokeovendoor-closed-north">koksovací pecí</a>, <a href="handbook://block-barrel">sudem</a>, <a href="handbook://block-fruitpress-ns">lisem</a>, <a href="handbook://block-claypot-blue-fired">hrncem</a> nebo <a href="handbook://block-crock-blue-fired">bečkou</a>, najdete v oddílu Automatizace se SignalsLink na stránce toho bloku.
     <sl-if mod="immersivewoodworking">Totéž platí pro <a href="handbook://block-immersivewoodworking:chopper-frame-north">štípačku</a> z modu Immersive Woodworking.</sl-if>
     <sl-if mod="orekiwoofsbeehives">Totéž platí pro <a href="handbook://block-orekiwoofsbeehives:beehive-north">úl</a> z modu OrekiWoof's Beehives.</sl-if>
@@ -288,6 +292,13 @@
     Chcete-li vedení protáhnout zdí, obezděte hotovou spojku na <a href="handbook://block-signalslink:sleevewallcoupling-rock-granite-north-down">stěnovou spojku rukávu</a>.
 </translation>
 <translation key="signalslink:sleevewallcoupling-cycle">Přepnout těsnění místnosti</translation>
+<translation key="signalslink:block-handbooktext-sleevejunction">
+    Třídicí odbočka je zastávka na třídicí sběrnici: průchozí spojka <a href="handbook://item-signalslink:sleeve">rukávu</a> zavěšená na truhle, bedně nebo jiném bloku s inventářem. Rukáv jí prochází dál jako běžnou <a href="handbook://block-signalslink:sleevecoupling-north-down">spojkou</a>, takže podél řady truhel stačí jedno vedení.<br>
+    Sběrnici řídí <a href="handbook://block-signalslink:sleevedamper-north-down">Řízená klapka</a> na vstupní truhle, jejíž papír má řádek <strong>sort</strong>. Se signálem na Vstupu nabízí obsah své truhly odbočkám po řadě, jak jdou za sebou na rukávu; první odbočka, která věc přijme, ji dostane. Když má plno, věc putuje k další. Co nepřijme žádná, zůstane ve vstupní truhle. Odbočka s papírem <strong>*</strong> na konci vedení posbírá, co nikdo nechtěl.<br>
+    Co odbočka přijímá, říká její vlastní papír. Čte se stejně jako papír klapky, která by ze vstupní truhly tahala k sobě: podmínky na kód vybírají věci, <strong>amount</strong>, <strong>keep</strong>, <strong>target N</strong> a ostatní direktivy platí jako obvykle. Odbočka bez papíru nepřijímá nic.<br>
+    Odbočka visí na libovolném bloku, který umí plnit klapka: truhle, bedně, sudu, peci, kovadlině, výhni nebo stroji. Na zem netřídí: hromádky, milíř ani ohniště jí nejsou dostupné, protože pracuje jen s blokem, na kterém visí.<br>
+    Odbočka nemá piny; signál stačí přivést k řídící klapce. Sběrnice přesune za tik jeden převod do jedné odbočky.
+</translation>
 <translation key="signalslink:block-handbooktext-sleevewallcoupling">
     Stěnová spojka umožňuje vést <a href="handbook://item-signalslink:sleeve">rukáv</a> skrz zeď, podlahu nebo strop. Připojuje se stejně jako běžná <a href="handbook://block-signalslink:sleevecoupling-north-down">spojka rukávu</a>.<br><br>
     Těsnění přepínáte pomocí Ctrl + pravého kliknutí s hasákem v ruce:<br>
@@ -605,11 +616,14 @@
 </translation>
 
 <translation key="signalslink:block-handbooktext-sleevedamper">
-    Řízená klapka je koncový bod <a href="handbook://item-signalslink:sleeve">rukávového</a> vedení, obdoba <a href="handbook://block-signalslink:hosevalve-north-down">Řízeného ventilu</a> pro předměty. Pracuje stejně jako <a href="handbook://block-signalslink:managedchute-north-down">Řízená trubka</a>, zdrojem je ale vzdálený konec rukávu: náklad vždy <strong>táhne k sobě</strong>. Aktivní je klapka se signálem na Vstupu, druhá je jen protější konec; se signálem na obou se střídají.<br>
+    Řízená klapka je koncový bod <a href="handbook://item-signalslink:sleeve">rukávového</a> vedení, obdoba <a href="handbook://block-signalslink:hosevalve-north-down">Řízeného ventilu</a> pro předměty. Pracuje stejně jako <a href="handbook://block-signalslink:managedchute-north-down">Řízená trubka</a>, zdrojem je ale vzdálený konec rukávu: mimo režim třídění náklad <strong>táhne k sobě</strong>. Aktivní je klapka se signálem na Vstupu, druhá je jen protější konec; se signálem na obou se střídají.<br>
     <font size="20" color="6082B6">Konektory</font><br>
     • <strong>Vstup</strong> – dávky 1 až 64 a trvalý přenos stejně jako u trubky. Nevyčerpanou dávku zrušíte přidřepnutím a klepnutím <strong>hasákem</strong>.<br>
     • <strong>Výstup</strong> – stejně jako u trubky; hodnotu dávají output bloky na papíře.<br>
     Piny Zdroj a Cíl klapka nemá. Sloty a pokládání na zem řídí jen direktivy <strong>source N</strong>, <strong>target N</strong> a <strong>target ground</strong> v <a href="handbook://signalslink:usageinfo-paperconditions">Podmínkách na papíře</a>.<br>
+    <sl-fold title="Třídění">
+    Řádek <strong>sort</strong> na papíru udělá z klapky hlavu třídicí sběrnice: místo aby tahala, tlačí obsah své truhly rukávem k <a href="handbook://block-signalslink:sleevejunction-north-down">Třídicím odbočkám</a> na vedení, po řadě; první odbočka, jejíž papír věc přijme, ji dostane. Blok se <strong>sort</strong> smí mít jen podmínky na kód, které omezí, co se vůbec nabízí; všechno ostatní říkají papíry odboček. Sekce <strong>when</strong> fungují jako jinde, jiné bloky na takovém papíru nemají co dělat.
+    </sl-fold>
     <font size="20" color="6082B6">Umístění</font><br>
     • <strong>Na bloku s inventářem</strong> – klapka ho plní nebo vyprazdňuje, podle toho, kterým směrem náklad táhne.<br>
     • <strong>Na zemi</strong> – klapka pracuje s blokem, ke kterému je natočená: pokládá na zem, staví hromádky a zase je sbírá.<br>
@@ -655,6 +669,15 @@
     Ventil nepřenáší lávu a horkou vodu v cíli ochladí na okolní teplotu. Podmínky na papíře mohou přenos filtrovat, změnit velikost dávky, zapečetit cílový sud nebo nastavit Výstup.<br>
     Ventil rozumí i direktivám <strong>source N</strong>, kterou určíte slot kapaliny na vzdáleném konci vedení, a <strong>target N ifEmpty</strong>, kterou se plní jen prázdný cílový slot.<br>
     Přisátý na kondenzátor nebo na spodní blok lisu na ovoce pracuje ventil s vědrem, které tam stojí, jako s běžným vědrem: plní ho a čerpá z něj. Vědro je slot 2; u kondenzátoru je slot 1 chladicí voda a bez direktivy ji ventil plní dřív než vědro.
+    <br><br>
+    <font size="20" color="6082B6">Třídění</font><br>
+    Řádek <strong>sort</strong> na papíru udělá z ventilu hlavu třídicí sběrnice: místo aby čerpal k sobě, tlačí kapalinu ze svého hostitele hadicí k <a href="handbook://block-signalslink:hosejunction-north-down">Hadicovým třídicím odbočkám</a> na vedení, po řadě; první odbočka, jejíž papír kapalinu přijme, ji dostane. Blok se <strong>sort</strong> smí mít jen podmínky na kapalinu, které omezí, co se vůbec nabízí; všechno ostatní říkají papíry odboček. Sekce <strong>when</strong> fungují jako jinde.
+</translation>
+<translation key="signalslink:block-handbooktext-hosejunction">
+    Hadicová třídicí odbočka je zastávka na třídicí sběrnici pro kapaliny: průchozí <a href="handbook://block-signalslink:hosecoupling-north-down">hadicová spojka</a> přisátá na sud nebo jiný blok s inventářem kapaliny. Hadice jí prochází dál, takže podél řady sudů stačí jedno vedení.<br>
+    Sběrnici řídí <a href="handbook://block-signalslink:hosevalve-north-down">Řízený ventil</a> na vstupním sudu, jehož papír má řádek <strong>sort</strong>. Se signálem na Vstupu nabízí kapalinu ze svého sudu odbočkám po řadě, jak jdou za sebou na hadici; první odbočka, která ji přijme, ji dostane. Když má plno, kapalina putuje k další. Co nepřijme žádná, zůstane ve vstupním sudu.<br>
+    Co odbočka přijímá, říká její vlastní papír, čtený stejně jako papír ventilu, který by ze vstupního sudu čerpal k sobě: například <strong>*water*</strong> pro vodu, <strong>in target</strong> s podmínkou na obsah vlastního sudu, <strong>amount</strong> a <strong>keep</strong> v litrech. Odbočka bez papíru nepřijímá nic.<br>
+    Odbočka nemá piny; signál stačí přivést k řídícímu ventilu. Ventil na stojánku ani výlevka netřídí.
 </translation>
 <translation key="signalslink:block-handbooktext-yardtile">
     Dlaždice skladové plochy je obyčejná dlažba, na kterou se skládá zboží. Sama nic neřídí a nemá žádný vlastní stav; zboží leží <strong>na ní</strong> jako běžné hromádky na zemi.<br>
@@ -717,7 +740,7 @@
     <sl-icon src="signalslink:icons/pin" size="20"/><strong>Výstup</strong> – stav kolečka od 0 do 15. Hodí se na kontrolku nebo na trubku, která kotvě doplní kolečko, jakmile dochází.
 </translation>
 <translation key="signalslink:block-handbooktext-manageddock">
-    Překladiště je bedna se 48 sloty, která nakládá a vykládá to, co stojí vedle ní: skladovou plochu, loď, losa, s doplňkem i vlak. Má dva konce, bednu a protistranu, kterou si samo najde. Každý slot přijme předměty i kapalinu; co a kolik se přeloží, určují <a href="handbook://signalslink:usageinfo-paperconditions">Podmínky na papíře</a> podle obsahu, ne podle místa.<br>
+    Překladiště je bedna se 48 sloty, která nakládá a vykládá to, co stojí vedle ní: skladovou plochu, loď, losa, s doplňkem i vlak. Má dva konce, bednu a protistranu, kterou si samo najde. Každý slot přijme předměty i kapalinu; co a kolik se přeloží, určují <a href="handbook://signalslink:usageinfo-paperconditions">Podmínky na papíře</a> podle obsahu, ne podle místa. Kapaliny pojme nejvýš 100 litrů celkem, na jeden slot 50.<br>
     Pokládá se natočené jako bedna, konektory k vám, v jednom ze šestnácti natočení. Bez signálu na Vstupu nic nepřekládá.<br>
     <font size="20" color="6082B6">Hlavičky sekcí</font><br>
     Papír překladiště se dělí na sekce s hlavičkou, viz oddíl Sekce a when v Podmínkách na papíře. Hlavička říká, odkud kam:<br>
@@ -763,6 +786,11 @@
     output 15</sl-code>
     Druhá sekce nic nepřenáší, jen hlídá plochu: jakmile na ní nezbyde žádný ingot, Výstup ukáže 15.
     </sl-fold>
+</translation>
+<translation key="signalslink:block-handbooktext-vat">
+    Káď je otevřená nádrž na kapalinu z několika bloků. Na každý blok, který zabírá, pojme tolik co sud, tedy 50 litrů. Plní se a vybírá vědrem a jinými nádobami stejně jako sud.<br>
+    <a href="handbook://block-signalslink:hosevalve-north-down">Řízený ventil</a> jde přisát na kteroukoli boční stěnu a zespodu, shora ne.<br>
+    Pokládá se levým předním rohem na místo, na které klepnete, a pokračuje doprava a od vás. Rozebrat jde jen prázdná.
 </translation>
 <translation key="signalslink:block-handbooktext-clock">
     Hodiny dávají do sítě signální čas. Den začíná o půlnoci a dělí se na 16 dílů, každý díl zase na 16 a ten znovu na 16, protože signály znají jen hodnoty 0 až 15. Tři výstupy <strong>Fáze</strong>, <strong>Obrat</strong> a <strong>Tep</strong> dávají tyto tři díly: půlnoc je 0:0:0, poledne 8:0:0, šest večer 12:0:0. Každá hodnota drží, dokud nenastane další díl.<br>

@@ -1,0 +1,20 @@
+{
+ "ingredientPattern": "CB",
+ "ingredients": {
+  "C": {
+   "type": "block",
+   "code": "signalslink:hosecoupling-*"
+  },
+  "B": {
+   "type": "item",
+   "code": "game:ingot-brass"
+  }
+ },
+ "width": 2,
+ "height": 1,
+ "output": {
+  "type": "block",
+  "code": "signalslink:hosejunction-north-down",
+  "quantity": 1
+ }
+}

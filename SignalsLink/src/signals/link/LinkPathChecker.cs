@@ -197,7 +197,7 @@ namespace SignalsLink.src.signals.link
             if (world.BlockAccessor.GetBlock(node.blockPos) is not ILinkAnchor anchor) return null;
 
             Vec3f local = anchor.GetLinkAnchorPosInBlock(node);
-            return new Vec3d(node.blockPos.X + local.X, node.blockPos.Y + local.Y, node.blockPos.Z + local.Z);
+            return LinkAnchorUtil.WorldPosition(node.blockPos, local);
         }
     }
 }

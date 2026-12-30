@@ -13,8 +13,11 @@ namespace SignalsLink.src.signals.managedchute.transporting
         /// then drive it with <c>output N</c>. Left null — as the ManagedChute leaves it — condition
         /// resolution stays exactly as it has always been. <paramref name="devicePos"/> is the
         /// device itself; a registered end may need to know from which side it is approached.
+        /// <paramref name="sourceFilter"/> is the device's own gate on what may leave the source,
+        /// over and above the paper (see <see cref="InventorySourcedTransferBase.SourceFilter"/>);
+        /// it applies to inventory sources only, which is all a sorting head has.
         /// </summary>
-        public static IItemTransfer CreateTransfer(ICoreAPI api, BlockPos inputPos, BlockPos outputPos, byte inputSlotSignal, byte outputSlotSignal, PaperConditionsEvaluator conditionsEvaluator, IConditionOutputSink outputSink = null, BlockPos devicePos = null)
+        public static IItemTransfer CreateTransfer(ICoreAPI api, BlockPos inputPos, BlockPos outputPos, byte inputSlotSignal, byte outputSlotSignal, PaperConditionsEvaluator conditionsEvaluator, IConditionOutputSink outputSink = null, BlockPos devicePos = null, System.Func<ItemStack, bool> sourceFilter = null)
         {
             IItemTransfer transfer = CreateCore(api, inputPos, outputPos, inputSlotSignal, outputSlotSignal, conditionsEvaluator, devicePos);
 
@@ -23,7 +26,10 @@ namespace SignalsLink.src.signals.managedchute.transporting
 
             switch (inner)
             {
-                case InventorySourcedTransferBase inventorySourced: inventorySourced.OutputSink = outputSink; break;
+                case InventorySourcedTransferBase inventorySourced:
+                    inventorySourced.OutputSink = outputSink;
+                    inventorySourced.SourceFilter = sourceFilter;
+                    break;
                 case WorldToInventoryTransfer worldSourced: worldSourced.OutputSink = outputSink; break;
             }
 

@@ -1,0 +1,416 @@
+{
+ "code": "sleevejunction",
+ "class": "SleeveJunction",
+ "entityclass": "BlockEntityLinkJunction",
+ "behaviors": [
+  {
+   "name": "BlockBehaviorCoverWithDirection",
+   "properties": {
+    "handleDrop": true
+   }
+  },
+  {
+   "name": "BlockBehaviorPaperConditions"
+  },
+  {
+   "name": "BlockBehaviorPlaceOnBusyBlock"
+  }
+ ],
+ "variantgroups": [
+  {
+   "code": "orientation",
+   "states": [
+    "north",
+    "east",
+    "south",
+    "west",
+    "up",
+    "down"
+   ]
+  },
+  {
+   "code": "side",
+   "states": [
+    "north",
+    "east",
+    "south",
+    "west",
+    "up",
+    "down"
+   ]
+  }
+ ],
+ "attributes": {
+  "handbook": {
+   "extraSections": [
+    {
+     "title": "signalslink:block-handbooktitle-signalslink",
+     "text": "signalslink:block-handbooktext-sleevejunction"
+    }
+   ]
+  },
+  "linkNodes": [
+   {
+    "index": 0,
+    "name": "con-sleeve",
+    "x1": 0.15625,
+    "y1": 0.3125,
+    "z1": 0.3125,
+    "x2": 0.25,
+    "y2": 0.6875,
+    "z2": 0.6875,
+    "rotateXbytype": {
+     "*-north-north": 90,
+     "*-east-north": 90,
+     "*-south-north": 90,
+     "*-west-north": 90,
+     "*-up-north": 90,
+     "*-down-north": 90,
+     "*-north-south": 270,
+     "*-east-south": 270,
+     "*-south-south": 270,
+     "*-west-south": 270,
+     "*-up-south": 270,
+     "*-down-south": 270,
+     "*-north-east": 90,
+     "*-east-east": 90,
+     "*-south-east": 90,
+     "*-west-east": 90,
+     "*-down-east": 180,
+     "*-north-west": 90,
+     "*-east-west": 90,
+     "*-south-west": 90,
+     "*-west-west": 90,
+     "*-down-west": 180
+    },
+    "rotateYbytype": {
+     "*-east-down": 270,
+     "*-south-down": 180,
+     "*-west-down": 90,
+     "*-east-up": 270,
+     "*-south-up": 180,
+     "*-west-up": 90,
+     "*-up-north": 270,
+     "*-down-north": 90,
+     "*-up-south": 270,
+     "*-down-south": 90
+    },
+    "rotateZbyType": {
+     "*-north-up": 180,
+     "*-east-up": 180,
+     "*-south-up": 180,
+     "*-west-up": 180,
+     "*-up-up": 180,
+     "*-down-up": 180,
+     "*-north-east": 90,
+     "*-east-east": 90,
+     "*-south-east": 90,
+     "*-west-east": 90,
+     "*-up-east": 90,
+     "*-down-east": 90,
+     "*-north-west": 270,
+     "*-east-west": 270,
+     "*-south-west": 270,
+     "*-west-west": 270,
+     "*-up-west": 270,
+     "*-down-west": 270
+    }
+   },
+   {
+    "index": 1,
+    "name": "con-sleeve",
+    "x1": 0.75,
+    "y1": 0.3125,
+    "z1": 0.3125,
+    "x2": 0.84375,
+    "y2": 0.6875,
+    "z2": 0.6875,
+    "rotateXbytype": {
+     "*-north-north": 90,
+     "*-east-north": 90,
+     "*-south-north": 90,
+     "*-west-north": 90,
+     "*-up-north": 90,
+     "*-down-north": 90,
+     "*-north-south": 270,
+     "*-east-south": 270,
+     "*-south-south": 270,
+     "*-west-south": 270,
+     "*-up-south": 270,
+     "*-down-south": 270,
+     "*-north-east": 90,
+     "*-east-east": 90,
+     "*-south-east": 90,
+     "*-west-east": 90,
+     "*-down-east": 180,
+     "*-north-west": 90,
+     "*-east-west": 90,
+     "*-south-west": 90,
+     "*-west-west": 90,
+     "*-down-west": 180
+    },
+    "rotateYbytype": {
+     "*-east-down": 270,
+     "*-south-down": 180,
+     "*-west-down": 90,
+     "*-east-up": 270,
+     "*-south-up": 180,
+     "*-west-up": 90,
+     "*-up-north": 270,
+     "*-down-north": 90,
+     "*-up-south": 270,
+     "*-down-south": 90
+    },
+    "rotateZbyType": {
+     "*-north-up": 180,
+     "*-east-up": 180,
+     "*-south-up": 180,
+     "*-west-up": 180,
+     "*-up-up": 180,
+     "*-down-up": 180,
+     "*-north-east": 90,
+     "*-east-east": 90,
+     "*-south-east": 90,
+     "*-west-east": 90,
+     "*-up-east": 90,
+     "*-down-east": 90,
+     "*-north-west": 270,
+     "*-east-west": 270,
+     "*-south-west": 270,
+     "*-west-west": 270,
+     "*-up-west": 270,
+     "*-down-west": 270
+    }
+   }
+  ]
+ },
+ "shape": {
+  "base": "block/sleeve/sleevejunction",
+  "rotateXbytype": {
+   "*-north-north": 90,
+   "*-east-north": 90,
+   "*-south-north": 90,
+   "*-west-north": 90,
+   "*-up-north": 90,
+   "*-down-north": 90,
+   "*-north-south": 270,
+   "*-east-south": 270,
+   "*-south-south": 270,
+   "*-west-south": 270,
+   "*-up-south": 270,
+   "*-down-south": 270,
+   "*-north-east": 90,
+   "*-east-east": 90,
+   "*-south-east": 90,
+   "*-west-east": 90,
+   "*-down-east": 180,
+   "*-north-west": 90,
+   "*-east-west": 90,
+   "*-south-west": 90,
+   "*-west-west": 90,
+   "*-down-west": 180
+  },
+  "rotateYbytype": {
+   "*-east-down": 270,
+   "*-south-down": 180,
+   "*-west-down": 90,
+   "*-east-up": 270,
+   "*-south-up": 180,
+   "*-west-up": 90,
+   "*-up-north": 270,
+   "*-down-north": 90,
+   "*-up-south": 270,
+   "*-down-south": 90
+  },
+  "rotateZbyType": {
+   "*-north-up": 180,
+   "*-east-up": 180,
+   "*-south-up": 180,
+   "*-west-up": 180,
+   "*-up-up": 180,
+   "*-down-up": 180,
+   "*-north-east": 90,
+   "*-east-east": 90,
+   "*-south-east": 90,
+   "*-west-east": 90,
+   "*-up-east": 90,
+   "*-down-east": 90,
+   "*-north-west": 270,
+   "*-east-west": 270,
+   "*-south-west": 270,
+   "*-west-west": 270,
+   "*-up-west": 270,
+   "*-down-west": 270
+  }
+ },
+ "blockmaterial": "Metal",
+ "lightAbsorption": 0,
+ "drawtype": "json",
+ "replaceable": 500,
+ "resistance": 1.75,
+ "sidesolid": {
+  "all": false
+ },
+ "sideopaque": {
+  "all": false
+ },
+ "guiTransform": {
+  "origin": {
+   "x": 0.5,
+   "y": 0.5,
+   "z": 0.5
+  },
+  "translation": {
+   "x": 0,
+   "y": -2,
+   "z": 0
+  },
+  "scale": 1.2
+ },
+ "creativeinventory": {
+  "general": [
+   "*-north-down"
+  ],
+  "signalslink": [
+   "*-north-down"
+  ]
+ },
+ "drops": [
+  {
+   "type": "block",
+   "code": "sleevejunction-north-down"
+  }
+ ],
+ "selectionBoxes": [
+  {
+   "x1": 0.25,
+   "y1": 0.0,
+   "z1": 0.25,
+   "x2": 0.75,
+   "y2": 0.75,
+   "z2": 0.78125,
+   "rotateXbytype": {
+    "*-north-north": 90,
+    "*-east-north": 90,
+    "*-south-north": 90,
+    "*-west-north": 90,
+    "*-up-north": 90,
+    "*-down-north": 90,
+    "*-north-south": 270,
+    "*-east-south": 270,
+    "*-south-south": 270,
+    "*-west-south": 270,
+    "*-up-south": 270,
+    "*-down-south": 270,
+    "*-north-east": 90,
+    "*-east-east": 90,
+    "*-south-east": 90,
+    "*-west-east": 90,
+    "*-down-east": 180,
+    "*-north-west": 90,
+    "*-east-west": 90,
+    "*-south-west": 90,
+    "*-west-west": 90,
+    "*-down-west": 180
+   },
+   "rotateYbytype": {
+    "*-east-down": 270,
+    "*-south-down": 180,
+    "*-west-down": 90,
+    "*-east-up": 270,
+    "*-south-up": 180,
+    "*-west-up": 90,
+    "*-up-north": 270,
+    "*-down-north": 90,
+    "*-up-south": 270,
+    "*-down-south": 90
+   },
+   "rotateZbyType": {
+    "*-north-up": 180,
+    "*-east-up": 180,
+    "*-south-up": 180,
+    "*-west-up": 180,
+    "*-up-up": 180,
+    "*-down-up": 180,
+    "*-north-east": 90,
+    "*-east-east": 90,
+    "*-south-east": 90,
+    "*-west-east": 90,
+    "*-up-east": 90,
+    "*-down-east": 90,
+    "*-north-west": 270,
+    "*-east-west": 270,
+    "*-south-west": 270,
+    "*-west-west": 270,
+    "*-up-west": 270,
+    "*-down-west": 270
+   }
+  }
+ ],
+ "collisionBoxes": [
+  {
+   "x1": 0.25,
+   "y1": 0.0,
+   "z1": 0.25,
+   "x2": 0.75,
+   "y2": 0.75,
+   "z2": 0.78125,
+   "rotateXbytype": {
+    "*-north-north": 90,
+    "*-east-north": 90,
+    "*-south-north": 90,
+    "*-west-north": 90,
+    "*-up-north": 90,
+    "*-down-north": 90,
+    "*-north-south": 270,
+    "*-east-south": 270,
+    "*-south-south": 270,
+    "*-west-south": 270,
+    "*-up-south": 270,
+    "*-down-south": 270,
+    "*-north-east": 90,
+    "*-east-east": 90,
+    "*-south-east": 90,
+    "*-west-east": 90,
+    "*-down-east": 180,
+    "*-north-west": 90,
+    "*-east-west": 90,
+    "*-south-west": 90,
+    "*-west-west": 90,
+    "*-down-west": 180
+   },
+   "rotateYbytype": {
+    "*-east-down": 270,
+    "*-south-down": 180,
+    "*-west-down": 90,
+    "*-east-up": 270,
+    "*-south-up": 180,
+    "*-west-up": 90,
+    "*-up-north": 270,
+    "*-down-north": 90,
+    "*-up-south": 270,
+    "*-down-south": 90
+   },
+   "rotateZbyType": {
+    "*-north-up": 180,
+    "*-east-up": 180,
+    "*-south-up": 180,
+    "*-west-up": 180,
+    "*-up-up": 180,
+    "*-down-up": 180,
+    "*-north-east": 90,
+    "*-east-east": 90,
+    "*-south-east": 90,
+    "*-west-east": 90,
+    "*-up-east": 90,
+    "*-down-east": 90,
+    "*-north-west": 270,
+    "*-east-west": 270,
+    "*-south-west": 270,
+    "*-west-west": 270,
+    "*-up-west": 270,
+    "*-down-west": 270
+   }
+  }
+ ]
+}

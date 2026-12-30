@@ -47,6 +47,9 @@ namespace SignalsLink.src.signals.hose
 
         public bool SupportsGates => true;
 
+        // `sort` on the paper: the valve pushes its host's liquid down the line to the junctions.
+        public bool SupportsSorting => true;
+
         // Output anchor (index 1) — holds its last value until paper conditions override it.
         public byte outputState;
         private byte? lastPushedOutput;
@@ -170,6 +173,7 @@ namespace SignalsLink.src.signals.hose
         private bool HasContainerHost()
         {
             BlockPos p = Pos.AddCopy(GetSideFace());
+            if (vat.BlockVat.HostAt(Api.World.BlockAccessor, p, Pos) != null) return true;
             return Api.World.BlockAccessor.GetBlockEntity(p) is IBlockEntityContainer c && c.Inventory != null;
         }
 
@@ -266,6 +270,12 @@ namespace SignalsLink.src.signals.hose
             if (linkMod == null) return 1;
 
             NodePos myAnchor = new NodePos(Pos, HOSE);
+
+            // A sorting paper turns the valve round: its host is the source and the junctions on
+            // its line are the targets. Decided before the endpoints are looked for, because a bus
+            // need not end in one.
+            if (conditionsEvaluator.IsSorting) return TrySort(linkMod, myAnchor);
+
             List<LinkSource> sources = linkMod.GetOtherEndpoints(Api.World, myAnchor);
             if (sources.Count == 0) return 1;
 
@@ -386,6 +396,100 @@ namespace SignalsLink.src.signals.hose
             return Api.World.BlockAccessor.GetBlockEntity(far.blockPos) is BlockEntityHoseValve v && v.HasInput;
         }
 
+        #region Sorting bus (head)
+
+        /// <summary>
+        /// The head of a sorting bus. The liquid in its host is offered to the junctions on its
+        /// line, in line order, and the first that takes some ends the tick. Every junction's paper
+        /// runs as if that junction were a valve pulling from this host; the head's own sort blocks
+        /// only gate which liquid is offered. A drain has no host and sorts nothing.
+        /// </summary>
+        /// <returns>0 = moved, 1 = nothing moved anywhere.</returns>
+        private int TrySort(LinkNetworkMod linkMod, NodePos myAnchor)
+        {
+            if (GetSideFace() == BlockFacing.DOWN) return 1;
+
+            IInventory own = GetHostInventory(out BlockPos ownPos);
+            if (own == null) return 1;
+
+            List<LinkStop> stops = linkMod.GetJunctions(Api.World, myAnchor);
+            if (stops.Count == 0) return 1;
+
+            bool free = unlimited || conditionsEvaluator.IsGated;
+            decimal litres = free ? maxLitresPerTick : System.Math.Min(remaining, maxLitresPerTick);
+            if (litres <= 0) return 1;
+            decimal bufferCap = free ? decimal.MaxValue : remaining;
+
+            System.Func<ItemStack, bool> offered = stack =>
+                conditionsEvaluator.SortAccepts(stack, ConditionContext.Build(Api, stack, own, ownPos));
+
+            List<ISortStop> attempts = new List<ISortStop>(stops.Count);
+            foreach (LinkStop stop in stops) attempts.Add(new JunctionStop(this, stop, own, ownPos, offered, litres, bufferCap));
+
+            int taken = SortBus.Dispatch(attempts, out TransferOperationResult result);
+            if (taken < 0) return 1;
+
+            if (!free)
+            {
+                remaining -= result.CreditCost;
+                if (remaining < 0) remaining = 0;
+                MarkDirty();
+            }
+
+            if (result.MovedAmount > 0 && Api.World.Rand.NextDouble() < 0.2)
+            {
+                Api.World.PlaySoundAt(waterSound, Pos, 0.0, range: 8f, volume: 0.5f);
+                flowFar = stops[taken].FirstHop;
+                flowPulse++;
+                MarkDirty();
+            }
+
+            return 0;
+        }
+
+        /// <summary>One junction as the head tries it: resolved once per tick, moved at most once.</summary>
+        private sealed class JunctionStop : ISortStop
+        {
+            private readonly BlockEntityHoseValve head;
+            private readonly IInventory ownInv;
+            private readonly BlockPos ownPos;
+            private readonly System.Func<ItemStack, bool> offered;
+            private readonly decimal litres;
+            private readonly decimal bufferCap;
+            private readonly ILinkJunctionHost junction;
+            private readonly IInventory hostInv;
+            private readonly BlockPos hostPos;
+
+            public JunctionStop(BlockEntityHoseValve head, LinkStop stop, IInventory ownInv, BlockPos ownPos, System.Func<ItemStack, bool> offered, decimal litres, decimal bufferCap)
+            {
+                this.head = head;
+                this.ownInv = ownInv;
+                this.ownPos = ownPos;
+                this.offered = offered;
+                this.litres = litres;
+                this.bufferCap = bufferCap;
+
+                IBlockAccessor ba = head.Api.World.BlockAccessor;
+                junction = ba.GetBlockEntity(stop.Pos) as ILinkJunctionHost;
+
+                BlockPos mountPos = (ba.GetBlock(stop.Pos) as ILinkJunction)?.GetCargoPos(head.Api.World, stop.Pos);
+                hostInv = mountPos == null ? null : HoseLiquidTransfer.HostInventoryAt(head.Api, mountPos, stop.Pos, out hostPos);
+            }
+
+            public bool Ready => junction != null && junction.HasPaper && hostInv != null;
+
+            public TransferOperationResult TryMove()
+            {
+                var transfer = new HoseLiquidTransfer(head.Api, hostInv, hostPos, ownInv, ownPos, junction.Conditions, bufferCap)
+                {
+                    SourceFilter = offered,
+                };
+                return transfer.TryMove(litres).Transfer;
+            }
+        }
+
+        #endregion
+
         /// <summary>Face the valve is mounted on (its `side` variant); the host block sits there.</summary>
         private BlockFacing GetSideFace()
         {
@@ -408,18 +512,7 @@ namespace SignalsLink.src.signals.hose
         /// </summary>
         private IInventory GetHostInventory(out BlockPos hostPos)
         {
-            hostPos = Pos.AddCopy(GetSideFace());
-
-            // A bucket stand (condenser, fruit press) offers the bucket as the liquid in it.
-            IInventory stand = BucketSlotEnds.LiquidViewAt(Api, hostPos);
-            if (stand != null) return stand;
-
-            if (Api.World.BlockAccessor.GetBlockEntity(hostPos) is IBlockEntityContainer c && c.Inventory != null)
-            {
-                return c.Inventory;
-            }
-            hostPos = null;
-            return null;
+            return HoseLiquidTransfer.HostInventoryAt(Api, Pos.AddCopy(GetSideFace()), Pos, out hostPos);
         }
 
         #region Drain (výlevka) particles — client-side

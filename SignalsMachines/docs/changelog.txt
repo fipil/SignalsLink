@@ -1,6 +1,6 @@
 1.0.0-rc.3
 Tweak: Every block and item has a short description in its tooltip and handbook page.
-Tweak: The crafting machine page describes the paper directive `recipe`. Requires SignalsLink 1.1.4.
+Tweak: The crafting machine page describes the paper directive `recipe`. Requires SignalsLink 1.1.5.
 Tweak: The crafting machine page is shorter and uses collapsible sections.
 
 1.0.0-rc.2 - published 2026-11-15 10:00

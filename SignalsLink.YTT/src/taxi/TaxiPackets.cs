@@ -31,6 +31,10 @@ namespace SignalsLink.YTT.src.taxi
 
         /// <summary>This player's train waits for them (or their destination) and may be let go.</summary>
         [ProtoMember(11)] public bool CanRelease;
+
+        /// <summary>The region (continent) of each station, empty when none claims it; and the player's own. See RegionLookup.</summary>
+        [ProtoMember(12)] public string[] Regions = System.Array.Empty<string>();
+        [ProtoMember(13)] public string PlayerRegion = "";
     }
 
     /// <summary>Client to server: take me there.</summary>

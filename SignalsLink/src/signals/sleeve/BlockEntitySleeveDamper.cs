@@ -89,6 +89,9 @@ namespace SignalsLink.src.signals.sleeve
 
         public bool SupportsGates => true;
 
+        // `sort` on the paper: the damper pushes its container down the line to the junctions.
+        public bool SupportsSorting => true;
+
         public string ConditionsText
         {
             get => conditionsText;
@@ -390,8 +393,6 @@ namespace SignalsLink.src.signals.sleeve
             if (linkMod == null) return 1;
 
             NodePos myAnchor = new NodePos(Pos, SLEEVE);
-            List<LinkSource> sources = linkMod.GetOtherEndpoints(Api.World, myAnchor);
-            if (sources.Count == 0) return 1;
 
             BlockPos myCargoPos = GetCargoPos(Api.World, Pos);
             if (myCargoPos == null) return 1;
@@ -400,6 +401,14 @@ namespace SignalsLink.src.signals.sleeve
             bool free = unlimited || ConditionsEvaluator.IsGated;
             int budget = free ? maxItemsPerTick : System.Math.Min(maxItemsPerTick, remaining);
             if (budget <= 0) return 1;
+
+            // A sorting paper turns the damper round: it is the source, and the junctions on its
+            // line are the targets. Decided before the endpoints are looked for, because a bus
+            // need not end in one.
+            if (ConditionsEvaluator.IsSorting) return TrySort(linkMod, myAnchor, myCargoPos, free);
+
+            List<LinkSource> sources = linkMod.GetOtherEndpoints(Api.World, myAnchor);
+            if (sources.Count == 0) return 1;
 
             // Resume where the cursor left off. Stored as the far anchor rather than an index,
             // because the source list is rebuilt every tick and its length may change.
@@ -517,6 +526,98 @@ namespace SignalsLink.src.signals.sleeve
         {
             return Api.World.BlockAccessor.GetBlockEntity(far.blockPos) is BlockEntitySleeveDamper d && d.HasInput;
         }
+
+        #region Sorting bus (head)
+
+        /// <summary>
+        /// The head of a sorting bus. What its own container holds is offered to the junctions on
+        /// its line, in line order, and the first that takes something ends the tick. Every
+        /// junction's paper runs as if that junction were a damper pulling from this container, so
+        /// everything a paper can say there means what it always meant; the head's own sort blocks
+        /// only gate what is offered at all. No arbitration: junctions are passive.
+        /// </summary>
+        /// <returns>0 = moved, 1 = nothing moved anywhere.</returns>
+        private int TrySort(LinkNetworkMod linkMod, NodePos myAnchor, BlockPos myCargoPos, bool free)
+        {
+            // The head pushes out of a container. A ground pile has no slots to offer and the
+            // world transfer knows no filter, so a head on the ground does nothing at all.
+            IInventory own = (AutomationAccess.EntityAt(Api.World.BlockAccessor, myCargoPos) as IBlockEntityContainer)?.Inventory;
+            if (own == null) return 1;
+
+            List<LinkStop> stops = linkMod.GetJunctions(Api.World, myAnchor);
+            if (stops.Count == 0) return 1;
+
+            System.Func<ItemStack, bool> offered = stack =>
+                ConditionsEvaluator.SortAccepts(stack, ConditionContext.Build(Api, stack, own, myCargoPos));
+
+            List<ISortStop> attempts = new List<ISortStop>(stops.Count);
+            foreach (LinkStop stop in stops) attempts.Add(new JunctionStop(this, stop, myCargoPos, offered));
+
+            int taken = SortBus.Dispatch(attempts, out TransferOperationResult result);
+            if (taken < 0) return 1;
+
+            if (!free)
+            {
+                remaining -= result.TriggerCost;
+                if (remaining < 0) remaining = 0;
+                MarkDirty();
+            }
+
+            if (Api.World.Rand.NextDouble() < 0.2)
+            {
+                AssetLocation sound = transferSounds[Api.World.Rand.Next(transferSounds.Length)];
+                Api.World.PlaySoundAt(sound, Pos, 0.0, range: 8f, volume: 0.5f);
+                flowFar = stops[taken].FirstHop;
+                flowPulse++;
+                MarkDirty();
+            }
+
+            return 0;
+        }
+
+        /// <summary>One junction as the head tries it: resolved once per tick, moved at most once.</summary>
+        private sealed class JunctionStop : ISortStop
+        {
+            private readonly BlockEntitySleeveDamper head;
+            private readonly LinkStop stop;
+            private readonly BlockPos headCargoPos;
+            private readonly System.Func<ItemStack, bool> offered;
+            private readonly ILinkJunctionHost junction;
+            private readonly BlockPos cargoPos;
+
+            public JunctionStop(BlockEntitySleeveDamper head, LinkStop stop, BlockPos headCargoPos, System.Func<ItemStack, bool> offered)
+            {
+                this.head = head;
+                this.stop = stop;
+                this.headCargoPos = headCargoPos;
+                this.offered = offered;
+
+                IBlockAccessor ba = head.Api.World.BlockAccessor;
+                junction = ba.GetBlockEntity(stop.Pos) as ILinkJunctionHost;
+                cargoPos = (ba.GetBlock(stop.Pos) as ILinkJunction)?.GetCargoPos(head.Api.World, stop.Pos);
+            }
+
+            // A junction without a paper takes nothing. Either cargo block may keep its side shut
+            // (a machine door), the same as for a damper's own ends.
+            public bool Ready => junction != null && junction.HasPaper && cargoPos != null
+                && AutomationAccess.Allows(head.Api.World.BlockAccessor, headCargoPos, head.Pos)
+                && AutomationAccess.Allows(head.Api.World.BlockAccessor, cargoPos, stop.Pos);
+
+            public TransferOperationResult TryMove()
+            {
+                // Never cached, for the same reason a damper's own transfer is not: the inventories
+                // behind it may be replaced by a chunk reload.
+                IItemTransfer transfer = ItemTransferFactory.CreateTransfer(
+                    head.Api, headCargoPos, cargoPos, 0, 0, junction.Conditions, null, head.Pos, offered);
+                if (transfer == null) return TransferOperationResult.None;
+
+                ItemStackMoveOperation op = new ItemStackMoveOperation(
+                    head.Api.World, EnumMouseButton.Left, 0, EnumMergePriority.DirectMerge, 1);
+                return transfer.TryMove(op);
+            }
+        }
+
+        #endregion
 
         private void ClientFlowTick(float dt)
         {

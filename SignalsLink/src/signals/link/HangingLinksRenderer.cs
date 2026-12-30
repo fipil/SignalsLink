@@ -148,10 +148,11 @@ public class HangingLinksRenderer : IRenderer
         if(visuals.TryGetValue(c,out var old) && old.Block1==b1.Id && old.Block2==b2.Id) return;
         RemoveVisual(c); routes.InvalidateRoutes();
         var p1=a1.GetLinkAnchorPosInBlock(c.pos1); var p2=a2.GetLinkAnchorPosInBlock(c.pos2);
-        var origin=new Vec3d(c.pos1.blockPos.X+p1.X,c.pos1.blockPos.Y+p1.Y,c.pos1.blockPos.Z+p1.Z);
+        var origin=LinkAnchorUtil.WorldPosition(c.pos1.blockPos, p1);
         var end=new Vec3f(c.pos2.blockPos.X-c.pos1.blockPos.X+p2.X-p1.X,c.pos2.blockPos.Y-c.pos1.blockPos.Y+p2.Y-p1.Y,c.pos2.blockPos.Z-c.pos1.blockPos.Z+p2.Z-p1.Z);
         var weights=new List<float>();
-        var mesh=LinkMesh.MakeLinkMesh(new Vec3f(),end,GetAnchorExitDirection(a1,c.pos1),GetAnchorExitDirection(a2,c.pos2),null,0,LinkProfile.For(c.kind),weights);
+        var profile=LinkProfile.For(c.kind);
+        var mesh=LinkMesh.MakeLinkMesh(new Vec3f(),end,GetAnchorExitDirection(a1,c.pos1),GetAnchorExitDirection(a2,c.pos2),null,0,profile,weights);
         mesh.SetMode(EnumDrawMode.Triangles);
         var sway=new Vec3f(end.X,0,end.Z);
         if(sway.X==0 && sway.Z==0) sway.X=1; else sway.Normalize();

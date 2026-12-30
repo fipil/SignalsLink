@@ -54,6 +54,13 @@ namespace SignalsLink.src.signals.paperConditions
         bool SupportsGates => false;
 
         /// <summary>
+        /// True for a device that can be the head of a sorting bus - one with a line anchor of its
+        /// own whose far side may hold junctions. A <c>sort</c> block anywhere else has nothing to
+        /// push along and is reported rather than ignored.
+        /// </summary>
+        bool SupportsSorting => false;
+
+        /// <summary>
         /// Lets the device judge the part of a header only it can: which other party the words name.
         /// Whether `yard` or `train` means anything is known to the device's registry, not to the
         /// parser - and until this existed, a header naming nothing that exists was accepted in
@@ -205,7 +212,21 @@ namespace SignalsLink.src.signals.paperConditions
             AddMissingSections(compiled, host, errors);
             AddHeadersNamingNoEnd(compiled, host, errors);
             AddHeadersTheDeviceRejects(compiled, host, errors);
+            AddSortTheDeviceCannotDo(compiled, host, errors);
             return errors;
+        }
+
+        /// <summary>A `sort` block on a device that has no line to push along. Reported once.</summary>
+        private static void AddSortTheDeviceCannotDo(CompiledConditions compiled, IPaperConditionsHost host, List<PaperConditionError> errors)
+        {
+            if (compiled == null || host == null || host.SupportsSorting) return;
+
+            foreach (ConditionBlock block in compiled.Blocks)
+            {
+                if (!block.Directives.Sort) continue;
+                errors.Add(new PaperConditionError(block.FirstLine, "", "sortunsupported"));
+                return;
+            }
         }
 
         /// <summary>
@@ -305,6 +326,7 @@ namespace SignalsLink.src.signals.paperConditions
                 if (block.HasActions) continue;      // `do seal` is the work; nothing to carry
                 if (block.Directives.HasRecipe) continue;   // the recipe says what to carry
                 if (block.Directives.Serve) continue;       // any pot will do
+                if (block.Directives.Sort) continue;        // the junctions say what to carry
                 if (block.CanSelectSource) continue;
 
                 errors.Add(new PaperConditionError(block.FirstLine, "", "noselector"));

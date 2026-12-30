@@ -14,6 +14,9 @@ namespace SignalsLink.src.signals.link
     /// </summary>
     static class LinkMesh
     {
+        /// <summary>Span, in blocks, from which a link hangs with its full sag.</summary>
+        const float FullSagSpan = 2f;
+
         // https://en.wikipedia.org/wiki/Catenary
         static float Catenary(float x, float d, float a)
         {
@@ -58,19 +61,30 @@ namespace SignalsLink.src.signals.link
             Vec3f chord = dist > 1e-6f ? (pos2 - pos1) * (1f / dist) : new Vec3f(0, 0, 1);
 
             // Lead-in segments are short enough to read as the hose leaving the valve, not as a
-            // rigid pipe. Their count grows with the turn needed to meet the hanging middle.
+            // rigid pipe. Their count grows with the turn needed to meet the hanging middle. On a
+            // short span - two junctions side by side - the leads shrink so that both together
+            // take at most half of it; without them the hose left the socket along the chord,
+            // i.e. out of its side wall.
             const float LeadSegmentLength = 0.06f;
-            bool useP1Lead = p1ExitDir != null && dist > 0.9f;
-            bool useP2Lead = p2ExitDir != null && dist > 0.9f;
+            const float MinLeadSpan = 0.2f;
+            float maxLeadLength = dist * 0.25f;
+            bool useP1Lead = p1ExitDir != null && dist > MinLeadSpan;
+            bool useP2Lead = p2ExitDir != null && dist > MinLeadSpan;
 
-            List<Vec3f> p1Lead = useP1Lead ? BuildValveLead(pos1, p1ExitDir, chord, LeadSegmentLength) : null;
-            List<Vec3f> p2Lead = useP2Lead ? BuildValveLead(pos2, p2ExitDir, chord * -1f, LeadSegmentLength) : null;
+            List<Vec3f> p1Lead = useP1Lead ? BuildValveLead(pos1, p1ExitDir, chord, LeadSegmentLength, maxLeadLength) : null;
+            List<Vec3f> p2Lead = useP2Lead ? BuildValveLead(pos2, p2ExitDir, chord * -1f, LeadSegmentLength, maxLeadLength) : null;
             Vec3f middleStart = p1Lead != null ? p1Lead[p1Lead.Count - 1] : pos1;
             Vec3f middleEnd = p2Lead != null ? p2Lead[p2Lead.Count - 1] : pos2;
 
             float middleDist = middleEnd.DistanceTo(middleStart);
             int nSec = (int)Math.Floor(middleDist * 2);
             nSec = nSec > 5 ? nSec : 5;
+
+            // The catenary below is sampled in normalized length, so on its own it sags the same
+            // number of blocks whatever the span - a one-block hose between two junctions drooped
+            // as deep as a ten-block one. Scale the sag down on spans shorter than FullSagSpan;
+            // everything from that span up looks as it always did.
+            float sagScale = Math.Min(1f, middleDist / FullSagSpan);
 
             // Preferred seam axis. It is projected onto the plane perpendicular to each local
             // segment below: at a sharp valve bend it can otherwise become parallel to the first
@@ -97,7 +111,7 @@ namespace SignalsLink.src.signals.link
                 float y = dPos.Y / nSec * j;
                 float z = dPos.Z / nSec * j;
                 float l = (float)Math.Sqrt(x * x + y * y + z * z);
-                float dy = middleDist > 1e-6f ? Catenary(l / middleDist, 1, catenaryA) : 0f;
+                float dy = middleDist > 1e-6f ? sagScale * Catenary(l / middleDist, 1, catenaryA) : 0f;
                 dyArr.Add(dy);
                 if (dy < minDy) minDy = dy;
                 positions.Add(middleStart + new Vec3f(x, y + dy, z));
@@ -234,12 +248,13 @@ namespace SignalsLink.src.signals.link
             return CrossProduct(direction, fallback);
         }
 
-        private static List<Vec3f> BuildValveLead(Vec3f start, Vec3f exitDir, Vec3f targetDir, float segmentLength)
+        private static List<Vec3f> BuildValveLead(Vec3f start, Vec3f exitDir, Vec3f targetDir, float segmentLength, float maxLength)
         {
             float dot = exitDir.X * targetDir.X + exitDir.Y * targetDir.Y + exitDir.Z * targetDir.Z;
             dot = Math.Max(-1f, Math.Min(1f, dot));
             float angle = (float)(Math.Acos(dot) * 180.0 / Math.PI);
             int segments = angle < 45f ? 1 : angle < 90f ? 2 : 3;
+            segmentLength = Math.Min(segmentLength, maxLength / segments);
 
             List<Vec3f> points = new List<Vec3f> { start };
             Vec3f point = start;

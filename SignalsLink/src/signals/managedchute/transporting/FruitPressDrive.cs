@@ -9,7 +9,6 @@ namespace SignalsLink.src.signals.managedchute.transporting
         private const string OwnerKey = "signalslinkAutomaticPress";
         private bool automatic;
         private long listener;
-        private ItemStack checkedBucket;
 
         public FruitPressDrive(BlockEntity blockEntity) : base(blockEntity) { }
 
@@ -52,16 +51,13 @@ namespace SignalsLink.src.signals.managedchute.transporting
             else
             {
                 ItemStack bucket = press.BucketSlot.Itemstack;
-                if (!ReferenceEquals(bucket, checkedBucket))
+                // Vanilla can leave a typed stack of zero portions after a fractional pour. Checked
+                // on every tick, not only when the bucket changes: a valve that empties the bucket
+                // while the press is still squeezing lets the press pollute the same bucket again.
+                if (bucket?.Collectible is BlockLiquidContainerBase container && container.GetContent(bucket) is { StackSize: <= 0 })
                 {
-                    checkedBucket = bucket;
-                    // Vanilla can leave a typed stack of zero portions after a fractional pour.
-                    // Clear it when this run first encounters the bucket so a new juice can enter.
-                    if (bucket?.Collectible is BlockLiquidContainerBase container && container.GetContent(bucket) is { StackSize: 0 })
-                    {
-                        container.SetContent(bucket, null);
-                        press.MarkDirty(true);
-                    }
+                    container.SetContent(bucket, null);
+                    press.MarkDirty(true);
                 }
                 FruitPressMash.DriveSqueeze(press);
             }
@@ -71,7 +67,6 @@ namespace SignalsLink.src.signals.managedchute.transporting
         {
             if (!automatic) return;
             automatic = false;
-            checkedBucket = null;
             if (listener != 0) Blockentity.UnregisterGameTickListener(listener);
             listener = 0;
             Blockentity.MarkDirty();

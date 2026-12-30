@@ -259,6 +259,17 @@ public class LinkPerformanceTests
         protected override EntityPlayer Player=>player;
     }
     private sealed class FakeMesh:MeshRef { public override bool Initialized=>!Disposed; }
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1000000)]
+    public void JunctionOriginPreservesHalfPixelOffset(int coordinate)
+    {
+        var block = new BlockPos(coordinate, 10, coordinate, 0);
+        // Wall-mounted hose junction with the socket axis along Z.
+        var origin = LinkAnchorUtil.WorldPosition(block, new Vec3f(4.5f / 16, .5f, .25f));
+        Assert.Equal(4.5, (origin.X - coordinate) * 16);
+    }
+
     private sealed class Anchor:Block,ILinkAnchor
     {
         public Anchor() { BlockId=1; Code=new AssetLocation("test:anchor"); }

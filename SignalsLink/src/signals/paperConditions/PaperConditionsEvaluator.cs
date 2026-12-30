@@ -32,6 +32,40 @@ public class PaperConditionsEvaluator
     /// <summary>On a gated paper: does the current Input value open at least one section?</summary>
     public bool GateOpen => IsGated && Current.Sections.Count > 0;
 
+    /// <summary>
+    /// True if the paper has a <c>sort</c> block anywhere: the device is the head of a sorting bus
+    /// and pushes its cargo to the junctions on its line instead of pulling. Asked of the whole
+    /// paper, not of the sections a gate has open, because it decides what the device IS; the
+    /// gate then only says which prefilters are open right now.
+    /// </summary>
+    public bool IsSorting
+    {
+        get
+        {
+            IReadOnlyList<ConditionBlock> blocks = Whole?.Blocks;
+            if (blocks == null) return false;
+            foreach (ConditionBlock block in blocks) if (block.Directives.Sort) return true;
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Does a <c>sort</c> block open for the current Input let this stack leave? A bare
+    /// <c>sort</c> has no conditions and lets everything leave; with conditions it is a prefilter.
+    /// False on a paper without a sort block, and on a gated paper whose gate is shut.
+    /// </summary>
+    public bool SortAccepts(ItemStack stack, IDictionary<string, object> ctx)
+    {
+        IReadOnlyList<ConditionBlock> blocks = GetBlocks();
+        if (blocks == null) return false;
+
+        foreach (ConditionBlock block in blocks)
+        {
+            if (block.Directives.Sort && block.ConditionsHold(stack, ctx)) return true;
+        }
+        return false;
+    }
+
     /// <summary>The whole parsed paper, compiled on demand; null without a paper.</summary>
     private CompiledConditions Whole
     {

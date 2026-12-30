@@ -324,11 +324,38 @@ namespace SignalsLink.src.signals.link
         }
 
         /// <summary>
+        /// The junctions on every line leaving <paramref name="startAnchor"/>, in the order the
+        /// line passes them, branch after branch. A junction is passed through like a coupling, so
+        /// the walk goes on beyond it to the next; an endpoint, a dangling segment or a loop ends
+        /// the branch, and the junctions found before it still count - a bus needs no endpoint.
+        /// Branches come in the stable anchor order, for the same reason endpoints do.
+        /// </summary>
+        public List<LinkStop> GetJunctions(IWorldAccessor world, NodePos startAnchor)
+        {
+            List<LinkStop> stops = new List<LinkStop>();
+            HashSet<BlockPos> seen = new HashSet<BlockPos>();
+
+            List<LinkConnection> branches = GetConnectionsFrom(startAnchor);
+            branches.Sort((x, y) => CompareAnchors(x.pos2, y.pos2));
+
+            foreach (LinkConnection con in branches)
+            {
+                WalkToEndpoint(world, startAnchor, con.pos2, pos =>
+                {
+                    if (seen.Add(pos)) stops.Add(new LinkStop(pos, con.pos2));
+                });
+            }
+
+            return stops;
+        }
+
+        /// <summary>
         /// Follows one branch from <paramref name="startAnchor"/> — whose first hop leads to
         /// <paramref name="firstHop"/> — through any couplings to the endpoint anchor on its far
-        /// side. Returns null if the branch dangles or loops.
+        /// side. Returns null if the branch dangles or loops. <paramref name="onJunction"/> hears
+        /// of every junction passed on the way, in order, whatever the branch ends in.
         /// </summary>
-        private NodePos WalkToEndpoint(IWorldAccessor world, NodePos startAnchor, NodePos firstHop)
+        private NodePos WalkToEndpoint(IWorldAccessor world, NodePos startAnchor, NodePos firstHop, Action<BlockPos> onJunction = null)
         {
             HashSet<NodePos> visited = new HashSet<NodePos> { startAnchor };
             NodePos otherAnchor = firstHop;
@@ -342,6 +369,8 @@ namespace SignalsLink.src.signals.link
 
                 NodePos[] anchors = block.GetLinkAnchors(world, otherAnchor.blockPos);
                 if (anchors.Length <= 1) return otherAnchor; // reached an endpoint (valve/intake)
+
+                if (block is ILinkJunction) onJunction?.Invoke(otherAnchor.blockPos.Copy());
 
                 // Coupling: continue out its other anchor.
                 NodePos through = null;

@@ -32,6 +32,14 @@ namespace SignalsLink.src.signals.managedchute.transporting
         /// </summary>
         public IConditionOutputSink OutputSink { get; set; }
 
+        /// <summary>
+        /// What may leave the source at all, decided by the device rather than by the paper this
+        /// transfer runs on. The head of a sorting bus hands its prefilter down this way: the
+        /// paper here is the junction's, the gate on what is offered to it is the head's. Null
+        /// lets everything through.
+        /// </summary>
+        public System.Func<ItemStack, bool> SourceFilter { get; set; }
+
         public virtual bool UsesAmountAsTriggerOnly => false;
 
         protected virtual bool AllowsLiquidContainers => false;
@@ -350,9 +358,12 @@ namespace SignalsLink.src.signals.managedchute.transporting
             ItemSlot slot = sourceInv[index];
             if (slot == null || slot.Empty) return null;
             if (IsLiquidContainer(slot.Itemstack) && !AllowsLiquidContainers) return null;
+            if (!PassesSourceFilter(slot.Itemstack)) return null;
 
             return slot;
         }
+
+        protected bool PassesSourceFilter(ItemStack stack) => SourceFilter == null || SourceFilter(stack);
 
         private void ApplyOutput(DriverResult result)
         {

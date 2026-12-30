@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using SignalsLink.src.signals.vehicle;
 using SignalsLink.YTT.src.stoker;
 using SignalsLink.YTT.src.train;
+using SignalsLink.YTT.src.trainname;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Config;
@@ -31,6 +33,26 @@ namespace SignalsLink.YTT.src.taxi
         /// <summary>Stuck for this long: tell the holder.</summary>
         public const long StuckReportMs = 60000;
 
+        /// <summary>Between tries to bring an off-screen train in for its ride's next step.</summary>
+        public const long VirtualRetryMs = 60000;
+
+        /// <summary>How long a train brought in for a step of its ride gets to come in; longer than a summon's, a server just started is slow to load.</summary>
+        public const long VirtualJobPatienceMs = 20000;
+
+        /// <summary>How long a cold engine may warm up before it gets its orders anyway.</summary>
+        public const long WarmUpMs = 180000;
+
+        /// <summary>Columns held for a train about to travel are let go after this at the latest: the warm-up, and a margin for the order to take.</summary>
+        public const long HoldCapMs = WarmUpMs + 60000;
+
+        /// <summary>
+        /// How long after the orders are written an arrival counts. The conductor's action code
+        /// lags the timetable by a tick or two; read sooner, "waiting at station" may still be
+        /// about the stop before. Where the train stops is the other mod's business: its stop
+        /// may be a long platform away from the station block.
+        /// </summary>
+        public const long OrderSettleMs = 10000;
+
         public const int ActionGoing = 1;
         public const int ActionWaitingAtStation = 2;
         public const int ActionStuck = 3;
@@ -40,10 +62,15 @@ namespace SignalsLink.YTT.src.taxi
         private readonly YttFire fire;
         private readonly YttStations stations;
         private readonly VirtualTrains virtuals;
+        private readonly TrainHandBack handBack;
         private readonly IServerNetworkChannel channel;
         private readonly StandingWatch standing = new StandingWatch();
         private readonly List<PendingReach> pending = new List<PendingReach>();
         private readonly Dictionary<string, Summon> summons = new Dictionary<string, Summon>();
+        private readonly Dictionary<long, VirtualHold> virtualHolds = new Dictionary<long, VirtualHold>();
+
+        /// <summary>Convoy heads an admin asked to be rid of their ride; done once the train is loaded.</summary>
+        private readonly HashSet<long> clearWanted = new HashSet<long>();
         private long listener;
 
         /// <summary>Stamped on a waiting train; a wait begun under another stamp did not survive a restart.</summary>
@@ -84,15 +111,29 @@ namespace SignalsLink.YTT.src.taxi
 
             /// <summary>Once a train took the order.</summary>
             public long LocomotiveId;
+            public long Head;
             public double OrderedX, OrderedZ;
         }
 
-        public TaxiDispatcher(ICoreServerAPI api, YttFire fire, YttStations stations, VirtualTrains virtuals, IServerNetworkChannel channel)
+        /// <summary>An off-screen train whose ride needs its entity: columns held until it is in and the step is done. By convoy head.</summary>
+        private sealed class VirtualHold
+        {
+            public long Head;
+            public long LocomotiveId;
+            public TaxiPhase Phase;
+            public readonly HashSet<(int x, int z)> Held = new HashSet<(int, int)>();
+            public long Since;
+            public int Attempts;
+            public long NextTry;
+        }
+
+        public TaxiDispatcher(ICoreServerAPI api, YttFire fire, YttStations stations, VirtualTrains virtuals, TrainHandBack handBack, IServerNetworkChannel channel)
         {
             this.api = api;
             this.fire = fire;
             this.stations = stations;
             this.virtuals = virtuals;
+            this.handBack = handBack;
             this.channel = channel;
         }
 
@@ -108,6 +149,8 @@ namespace SignalsLink.YTT.src.taxi
 
             foreach (Summon summon in summons.Values) ReleaseHeld(summon);
             summons.Clear();
+            foreach (VirtualHold hold in virtualHolds.Values) ReleaseColumns(hold.Held);
+            virtualHolds.Clear();
         }
 
         // ------------------------------------------------------------------ the ticket is used
@@ -147,11 +190,24 @@ namespace SignalsLink.YTT.src.taxi
                 Reach = reach,
             };
 
+            List<(int x, int z)> places = new List<(int, int)>(offered.Count + 1);
+
             for (int i = 0; i < offered.Count; i++)
             {
                 packet.Names[i] = offered[i].Name;
                 packet.Hashes[i] = unchecked((long)offered[i].NameHash);
                 packet.Dimensions[i] = offered[i].Dimension;
+                places.Add((offered[i].X, offered[i].Z));
+            }
+
+            // The regions, when some mod on this server knows any: the stations', then the player's.
+            if (player?.Entity != null)
+            {
+                places.Add(((int)Math.Floor(player.Entity.Pos.X), (int)Math.Floor(player.Entity.Pos.Z)));
+                string[] regions = RegionLookup.NamesAt(api, places);
+                packet.Regions = new string[offered.Count];
+                Array.Copy(regions, packet.Regions, offered.Count);
+                packet.PlayerRegion = regions[offered.Count];
             }
 
             TaxiJob job = TaxiJob.Load(locomotive);
@@ -228,6 +284,8 @@ namespace SignalsLink.YTT.src.taxi
             job.DestinationName = destination.Name;
             job.DestinationHash = destination.NameHash;
             job.DestinationDimension = destination.Dimension;
+            job.DestinationX = destination.X;
+            job.DestinationZ = destination.Z;
             job.Wait = order.Wait;
             job.HolderUid = player.PlayerUID;
             job.Phase = TaxiPhase.Going;
@@ -238,6 +296,7 @@ namespace SignalsLink.YTT.src.taxi
             job.WaitingSinceMs = 0;
 
             Timetable.WriteSingle(locomotive, destination);
+            job.OrderedAtMs = api.World.ElapsedMilliseconds;
             job.Save(locomotive);
 
             Message(player, "going", destination.Name);
@@ -371,7 +430,7 @@ namespace SignalsLink.YTT.src.taxi
             candidates.AddRange(virtuals.Candidates(station.Dimension));
 
             int limit = SignalsLink.src.SignalsLinkConfigLoader.Current?.TaxiSummonMaxBlocks ?? 2000;
-            List<TrainCandidate> picked = SummonRules.Pick(candidates, station.X + 0.5, station.Z + 0.5, station.Dimension, station.Gauge, limit);
+            List<TrainCandidate> picked = SummonRules.Pick(candidates, player.PlayerUID, station.X + 0.5, station.Z + 0.5, station.Dimension, station.Gauge, limit);
             LogCandidates(station, candidates, picked);
 
             if (picked.Count == 0) { Message(player, "summon-none"); return; }
@@ -444,6 +503,7 @@ namespace SignalsLink.YTT.src.taxi
                 {
                     Head = convoy.Key,
                     Virtual = false,
+                    Owner = TrainName.OwnerOf(engine) ?? "",
                     X = engine.Pos.X,
                     Z = engine.Pos.Z,
                     Dimension = dimension,
@@ -524,20 +584,25 @@ namespace SignalsLink.YTT.src.taxi
             job.DestinationName = summon.Station.Name;
             job.DestinationHash = summon.Station.NameHash;
             job.DestinationDimension = summon.Station.Dimension;
+            job.DestinationX = summon.Station.X;
+            job.DestinationZ = summon.Station.Z;
             job.HolderUid = summon.PlayerUid;
             job.WaitForMe = summon.WaitForMe;
             job.Phase = TaxiPhase.Summoned;
 
-            Timetable.WriteSingle(locomotive, summon.Station);
+            // The orders wait for a warm engine (GiveOrder); until then the conductor holds.
+            Timetable.Clear(locomotive);
+            job.OrderPending = true;
+            job.WarmingSinceMs = api.World.ElapsedMilliseconds;
             job.Save(locomotive);
 
             summon.Materialising = null;
             summon.LocomotiveId = locomotive.EntityId;
+            summon.Head = LocomotiveFinder.ConvoyOf(locomotive);
             summon.OrderedX = locomotive.Pos.X;
             summon.OrderedZ = locomotive.Pos.Z;
 
-            double distance = SummonRules.Distance(locomotive.Pos.X, locomotive.Pos.Z, summon.Station.X + 0.5, summon.Station.Z + 0.5);
-            Message(player, "summon-going", summon.Station.Name, SummonRules.EtaSeconds(distance, train?.SpeedBps ?? 0));
+            if (!handBack.IsWarm(summon.Head, job.WarmingSinceMs)) Message(player, "warming");
             return true;
         }
 
@@ -558,28 +623,59 @@ namespace SignalsLink.YTT.src.taxi
 
         private void Hold(Summon summon, IReadOnlyList<(int x, int z)> columns, long now)
         {
+            HoldColumns(summon.Held, columns);
+            summon.HeldSince = now;
+        }
+
+        private void ReleaseHeld(Summon summon) => ReleaseColumns(summon.Held);
+
+        /// <summary>
+        /// The server's set of force-loaded columns: one entry per column, no count of holders. A
+        /// column somebody else (a chunk anchor) already keeps is therefore never ours to let go:
+        /// it is asked for but not pinned, and not released. Internal to the server, hence read by
+        /// name; without it every column is treated as ours, as before.
+        /// </summary>
+        private static readonly FieldInfo ForceLoadedField =
+            typeof(ServerMain).GetField("forceLoadedChunkColumns", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+
+        private bool PinnedByOthers(int x, int z)
+        {
+            return api.World is ServerMain server
+                && ForceLoadedField?.GetValue(server) is HashSet<long> pinned
+                && pinned.Contains(api.WorldManager.MapChunkIndex2D(x, z));
+        }
+
+        private void HoldColumns(HashSet<(int x, int z)> held, IReadOnlyList<(int x, int z)> columns)
+        {
             foreach ((int x, int z) in columns)
             {
-                if (summon.Held.Add((x, z))) api.WorldManager.LoadChunkColumn(x, z, true);
-            }
+                if (held.Contains((x, z))) continue;
 
-            summon.HeldSince = now;
+                if (PinnedByOthers(x, z))
+                {
+                    api.WorldManager.LoadChunkColumn(x, z, false);
+                    continue;
+                }
+
+                held.Add((x, z));
+                api.WorldManager.LoadChunkColumn(x, z, true);
+            }
         }
 
         /// <summary>
         /// Unpin only, as the anchor does: UnloadChunkColumn would discard dirty chunks. The
         /// ordinary unload system saves them and respects players and chunk lifetime.
         /// </summary>
-        private void ReleaseHeld(Summon summon)
+        private void ReleaseColumns(HashSet<(int x, int z)> held)
         {
-            if (summon.Held.Count == 0) return;
+            if (held.Count == 0) return;
 
             if (api.World is ServerMain server)
             {
-                foreach ((int x, int z) in summon.Held) server.RemoveChunkColumnFromForceLoadedList(api.WorldManager.MapChunkIndex2D(x, z));
+                foreach ((int x, int z) in held) server.RemoveChunkColumnFromForceLoadedList(api.WorldManager.MapChunkIndex2D(x, z));
             }
 
-            summon.Held.Clear();
+            held.Clear();
         }
 
         private void TickSummons(long now)
@@ -609,13 +705,22 @@ namespace SignalsLink.YTT.src.taxi
 
                 if (summon.LocomotiveId == 0) continue;
 
-                // Let go of the columns once the train is under way, or after a minute regardless.
+                // Brought in to take the order: kept loaded while its boiler warms, then handed back to
+                // the simulation whole and the columns let go. Gone on its own (it drove out, and the
+                // other mod took it whole at the edge): let go too. Never for merely moving: columns
+                // unloading under a train break it.
                 if (summon.Held.Count > 0)
                 {
                     Entity locomotive = api.World.GetEntityById(summon.LocomotiveId);
-                    bool moved = locomotive != null && SummonRules.Distance(locomotive.Pos.X, locomotive.Pos.Z, summon.OrderedX, summon.OrderedZ) > 2;
+                    bool pending = locomotive != null && TaxiJob.Load(locomotive)?.OrderPending == true;
+                    bool overdue = now - summon.HeldSince > HoldCapMs;
 
-                    if (moved || now - summon.HeldSince > SummonRules.HoldColumnsMs) ReleaseHeld(summon);
+                    if (locomotive == null) ReleaseHeld(summon);
+                    else if (overdue || (!pending && handBack.IsWarm(summon.Head, now) && handBack.TryHandBack(summon.Head)))
+                    {
+                        if (overdue) handBack.TryHandBack(summon.Head);
+                        ReleaseHeld(summon);
+                    }
                 }
             }
         }
@@ -627,6 +732,93 @@ namespace SignalsLink.YTT.src.taxi
 
             ReleaseHeld(summon);
             summons.Remove(playerUid);
+        }
+
+        // ------------------------------------------------------------------ for the admin (/slytt taxi)
+
+        /// <summary>Every ride there is, loaded and off-screen, one line each.</summary>
+        public List<string> DescribeJobs()
+        {
+            List<string> lines = new List<string>();
+
+            foreach (Entity entity in api.World.LoadedEntities.Values)
+            {
+                if (entity?.Code?.Domain != TrainCargoHolderFinder.Domain || !LocomotiveFinder.HasEngine(entity)) continue;
+
+                TaxiJob job = TaxiJob.Load(entity);
+                if (job == null) continue;
+
+                int action = entity.WatchedAttributes?.GetInt(TrainSignals.ActionAttribute, 0) ?? 0;
+                lines.Add(string.Format("loaded  head {0} loco {1} at {2:F0},{3:F0}: {4}, action {5}, {6}",
+                    LocomotiveFinder.ConvoyOf(entity), entity.EntityId, entity.Pos.X, entity.Pos.Z, Describe(job), action, OrdersOf(job)));
+            }
+
+            foreach (VirtualTrains.VirtualJob train in virtuals.Jobs())
+            {
+                lines.Add(string.Format("virtual head {0} loco {1}: {2}, status {3}{4}, {5}",
+                    train.Head, train.LocomotiveId, Describe(train.Job), train.Status, train.Orphaned ? " ORPHANED" : "", OrdersOf(train.Job)));
+            }
+
+            foreach (long head in clearWanted) lines.Add("to clear once loaded: head " + head);
+
+            if (lines.Count == 0) lines.Add("no train taxi rides");
+            return lines;
+        }
+
+        /// <summary>
+        /// Rid a train of its ride: its timetable as it was, the ticket's hold on it gone. Loaded,
+        /// at once; off-screen, as soon as its columns are held and it comes in. Either a convoy
+        /// head or a locomotive id.
+        /// </summary>
+        public string ClearJob(long id)
+        {
+            Entity locomotive = api.World.GetEntityById(id);
+            if (locomotive == null || !TaxiJob.Exists(locomotive)) locomotive = LocomotiveFinder.LocomotiveOfConvoy(api.World, id);
+
+            TaxiJob job = locomotive == null ? null : TaxiJob.Load(locomotive);
+
+            if (job != null)
+            {
+                ClearJob(locomotive, job);
+                return "train " + id + ": ride cleared, timetable restored";
+            }
+
+            foreach (VirtualTrains.VirtualJob train in virtuals.Jobs())
+            {
+                if (train.Head != id && train.LocomotiveId != id) continue;
+
+                clearWanted.Add(train.Head);
+                return "train " + id + " is off-screen (" + train.Status + "); its ride is cleared as soon as it comes in";
+            }
+
+            return "train " + id + " has no train taxi ride";
+        }
+
+        private void ClearJob(Entity locomotive, TaxiJob job)
+        {
+            long head = LocomotiveFinder.ConvoyOf(locomotive);
+
+            Timetable.Restore(locomotive, job.SavedTimetable);
+            TaxiJob.Remove(locomotive);
+            ForgetSummonOf(job.HolderUid);
+
+            if (virtualHolds.TryGetValue(head, out VirtualHold hold)) { ReleaseColumns(hold.Held); virtualHolds.Remove(head); }
+            if (virtualHolds.TryGetValue(job.ConvoyHead, out hold)) { ReleaseColumns(hold.Held); virtualHolds.Remove(job.ConvoyHead); }
+
+            api.Logger.Notification("[SignalsLink.YTT] train taxi ride of train {0} cleared by an admin ({1})", head, Describe(job));
+        }
+
+        private string Describe(TaxiJob job)
+        {
+            string holder = api.World.PlayerByUid(job.HolderUid)?.PlayerName ?? job.HolderUid;
+            string to = job.Phase == TaxiPhase.Returning ? job.ReturnName : job.DestinationName;
+
+            return job.Phase + (job.OrderPending ? " (orders pending)" : "") + " for " + holder + (string.IsNullOrEmpty(to) ? "" : " to " + to);
+        }
+
+        private static string OrdersOf(TaxiJob job)
+        {
+            return job.OrderedAtMs > 0 ? "ordered at " + job.OrderedAtMs / 1000 + " s" : "ordered before 1.1.5";
         }
 
         // ------------------------------------------------------------------ every second
@@ -648,6 +840,7 @@ namespace SignalsLink.YTT.src.taxi
                 }
 
                 TickSummons(now);
+                TickVirtualJobs(now);
                 AnswerPending(now);
             }
             catch (Exception e)
@@ -657,10 +850,134 @@ namespace SignalsLink.YTT.src.taxi
             }
         }
 
+        /// <summary>
+        /// A ride moves on only while its locomotive is loaded, and a train with nobody aboard is
+        /// soon off-screen: back at its station, waiting for its passenger to be gone, or waiting
+        /// out its time, with nobody there to see. For those the train's columns are held, as for
+        /// a summon, until the other mod brings it in and Advance takes the step; then let go.
+        /// </summary>
+        private void TickVirtualJobs(long now)
+        {
+            HashSet<long> wanting = new HashSet<long>();
+
+            foreach (VirtualTrains.VirtualJob train in virtuals.Jobs())
+            {
+                if (!NeedsEntity(train, now)) continue;
+
+                wanting.Add(train.Head);
+
+                if (!virtualHolds.TryGetValue(train.Head, out VirtualHold hold)) virtualHolds[train.Head] = hold = new VirtualHold { Head = train.Head };
+                if (hold.Held.Count > 0 || now < hold.NextTry) continue;
+
+                hold.LocomotiveId = train.LocomotiveId;
+                hold.Phase = train.Job.Phase;
+                hold.Since = now;
+                hold.Attempts++;
+                HoldColumns(hold.Held, train.Columns);
+
+                api.Logger.Debug("[SignalsLink.YTT] taxi train {0} is off-screen in phase {1} ({2}); holding {3} column(s) so it comes in (try {4})",
+                    train.Head, train.Job.Phase, train.Status, hold.Held.Count, hold.Attempts);
+            }
+
+            foreach (VirtualHold hold in new List<VirtualHold>(virtualHolds.Values))
+            {
+                Entity locomotive = api.World.GetEntityById(hold.LocomotiveId);
+
+                if (locomotive != null)
+                {
+                    // In. Columns stay until Advance has moved the ride on and the new phase is not one
+                    // that wants the entity right away too (at the pickup, letting somebody off); then
+                    // the train goes back to the simulation whole and the columns can go. After a
+                    // minute they go regardless, with one more try at handing the train back first.
+                    TaxiJob job = TaxiJob.Load(locomotive);
+                    bool moved = job == null || job.Phase != hold.Phase;
+                    bool settling = job != null && (job.Phase == TaxiPhase.AtPickup || job.Phase == TaxiPhase.Alighting || job.Phase == TaxiPhase.AwaitingDestination);
+                    bool travelling = job != null && (job.Phase == TaxiPhase.Returning || job.Phase == TaxiPhase.Summoned || job.Phase == TaxiPhase.Going);
+                    bool pending = job != null && job.OrderPending;
+                    bool overdue = now - hold.Since > (travelling ? HoldCapMs : SummonRules.HoldColumnsMs);
+
+                    if (overdue) handBack.TryHandBack(hold.Head);
+
+                    if (overdue || (moved && !settling && !pending && (!travelling || handBack.IsWarm(hold.Head, now)) && handBack.TryHandBack(hold.Head)))
+                    {
+                        ReleaseColumns(hold.Held);
+                        virtualHolds.Remove(hold.Head);
+                    }
+
+                    continue;
+                }
+
+                if (hold.Held.Count > 0)
+                {
+                    if (now - hold.Since < VirtualJobPatienceMs) continue;
+
+                    // Not in: let go and try again in a minute; the simulation may be holding it at a signal.
+                    ReleaseColumns(hold.Held);
+                    hold.NextTry = now + VirtualRetryMs;
+
+                    if (hold.Attempts == SummonRules.MaxAttempts)
+                    {
+                        api.Logger.Warning("[SignalsLink.YTT] taxi train {0} (phase {1}) did not come in after {2} tries; trying again every minute.",
+                            hold.Head, hold.Phase, hold.Attempts);
+                    }
+
+                    continue;
+                }
+
+                if (!wanting.Contains(hold.Head)) virtualHolds.Remove(hold.Head);
+            }
+        }
+
+        /// <summary>Does this off-screen ride have a step that only the loaded locomotive can take?</summary>
+        private bool NeedsEntity(VirtualTrains.VirtualJob train, long now)
+        {
+            if (train.Orphaned) return false;
+            if (clearWanted.Contains(train.Head)) return true;
+
+            TaxiJob job = train.Job;
+            if (job.OrderPending) return true;
+
+            switch (job.Phase)
+            {
+                case TaxiPhase.Returning:
+                    // Back at its station; or stuck, which the loaded conductor gets over and the holder should hear of.
+                    return train.Status == "WaitingAtStation" || train.Status == "Stuck";
+
+                case TaxiPhase.Summoned:
+                    // At the pickup with nobody there to load it.
+                    return train.Status == "WaitingAtStation" || train.Status == "Stuck";
+
+                case TaxiPhase.Going:
+                    // The passenger got off on the way; the train finished the ride alone, or halted ("stop here").
+                    return train.Status == "WaitingAtStation" || train.Status == "NoTimetable" || train.Status == "Stuck";
+
+                case TaxiPhase.Alighting:
+                case TaxiPhase.AwaitingDestination:
+                    // Off-screen means nobody aboard; the grace runs once it is in.
+                    return true;
+
+                case TaxiPhase.AtPickup:
+                    if (job.WaitForMe) return HolderGone(job) || TaxiJob.WaitedOut(job.PickupAtMs, now, WaitMinutes);
+                    return job.PickupAtMs > now || now - job.PickupAtMs >= SummonRules.PickupGraceMs;
+
+                case TaxiPhase.Waiting:
+                    return HolderGone(job) || job.WaitingSession != session || TaxiJob.WaitedOut(job.WaitingSinceMs, now, WaitMinutes);
+
+                default:
+                    return false;
+            }
+        }
+
         private void Advance(Entity locomotive, long now)
         {
             TaxiJob job = TaxiJob.Load(locomotive);
             if (job == null) return;
+
+            if (clearWanted.Count > 0 && (clearWanted.Remove(job.ConvoyHead) | clearWanted.Remove(LocomotiveFinder.ConvoyOf(locomotive))))
+            {
+                ClearJob(locomotive, job);
+                return;
+            }
 
             if (!ConvoyHasConductor(job.ConvoyHead))
             {
@@ -671,9 +988,12 @@ namespace SignalsLink.YTT.src.taxi
                 return;
             }
 
+            if (job.OrderPending) { GiveOrder(locomotive, job, now); return; }
+
             bool still = standing.IsStanding(locomotive.EntityId, locomotive.Pos.X, locomotive.Pos.Y, locomotive.Pos.Z, now);
             int action = locomotive.WatchedAttributes?.GetInt(TrainSignals.ActionAttribute, 0) ?? 0;
-            bool atDestination = action == ActionWaitingAtStation && still && Timetable.CurrentDestinationHash(locomotive) == job.DestinationHash;
+            bool settled = Settled(job, now);
+            bool atDestination = action == ActionWaitingAtStation && still && settled && Timetable.CurrentDestinationHash(locomotive) == job.DestinationHash;
 
             switch (job.Phase)
             {
@@ -704,7 +1024,7 @@ namespace SignalsLink.YTT.src.taxi
                 case TaxiPhase.Returning:
                     WatchStuck(job, action, now);
 
-                    if (action == ActionWaitingAtStation && still && Timetable.CurrentDestinationHash(locomotive) == job.ReturnHash)
+                    if (action == ActionWaitingAtStation && still && settled && Timetable.CurrentDestinationHash(locomotive) == job.ReturnHash)
                     {
                         FinishReturn(locomotive, job);
                         return;
@@ -777,6 +1097,17 @@ namespace SignalsLink.YTT.src.taxi
                     job.Save(locomotive);
                     return;
             }
+        }
+
+        /// <summary>
+        /// The conductor has had OrderSettleMs to take the latest orders, so its action code is
+        /// about them. A job from before the stamp was kept has been under way for long.
+        /// </summary>
+        private static bool Settled(TaxiJob job, long now)
+        {
+            if (job.OrderedAtMs > now) job.OrderedAtMs = now;
+
+            return job.OrderedAtMs <= 0 || now - job.OrderedAtMs >= OrderSettleMs;
         }
 
         private void WatchStuck(TaxiJob job, int action, long now)
@@ -863,9 +1194,60 @@ namespace SignalsLink.YTT.src.taxi
             job.Phase = TaxiPhase.Returning;
             job.StuckSinceMs = 0;
             job.StuckReported = false;
-            Timetable.WriteSingle(locomotive, back, Timetable.ReturnHoldSeconds);
+
+            // The orders wait for a warm engine (GiveOrder); until then the conductor holds.
+            Timetable.Clear(locomotive);
+            job.OrderPending = true;
+            job.WarmingSinceMs = api.World.ElapsedMilliseconds;
             job.Save(locomotive);
-            Message(job.HolderUid, "returning", back.Name);
+
+            if (!handBack.IsWarm(job.ConvoyHead, job.WarmingSinceMs)) Message(job.HolderUid, "warming");
+        }
+
+        /// <summary>
+        /// Writes the orders once the engine is warm, or after WarmUpMs. The simulation drives a
+        /// train the whole way at the speed it could do when it left loaded ground; a train sent
+        /// off cold drives out before it has warmed, and crawls until somebody loads it again.
+        /// </summary>
+        private void GiveOrder(Entity locomotive, TaxiJob job, long now)
+        {
+            if (job.WarmingSinceMs <= 0 || job.WarmingSinceMs > now) job.WarmingSinceMs = now;
+
+            if (!handBack.IsWarm(job.ConvoyHead, now) && now - job.WarmingSinceMs < WarmUpMs) { job.Save(locomotive); return; }
+
+            job.OrderPending = false;
+            job.WarmingSinceMs = 0;
+
+            if (job.Phase == TaxiPhase.Returning)
+            {
+                StationInfo back = job.ReturnStation();
+                if (back == null) { FinishReturn(locomotive, job); return; }
+
+                Timetable.WriteSingle(locomotive, back, Timetable.ReturnHoldSeconds);
+                job.OrderedAtMs = now;
+                job.Save(locomotive);
+                Message(job.HolderUid, "returning", back.Name);
+                return;
+            }
+
+            StationInfo station = Find(locomotive, job.DestinationHash, job.DestinationDimension);
+
+            if (station == null)
+            {
+                Timetable.Restore(locomotive, job.SavedTimetable);
+                TaxiJob.Remove(locomotive);
+                ForgetSummonOf(job.HolderUid);
+                RestoreBoiler(locomotive, job);
+                Message(job.HolderUid, "error-nostation");
+                return;
+            }
+
+            Timetable.WriteSingle(locomotive, station);
+            job.OrderedAtMs = now;
+            job.Save(locomotive);
+
+            double distance = SummonRules.Distance(locomotive.Pos.X, locomotive.Pos.Z, station.X + 0.5, station.Z + 0.5);
+            Message(job.HolderUid, "summon-going", station.Name, SummonRules.EtaSeconds(distance, 0));
         }
 
         /// <summary>Back where it began: its timetable (or none) and its boiler as they were.</summary>

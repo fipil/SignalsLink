@@ -60,6 +60,10 @@ namespace SignalsLink.src.signals.link
             return new Vec3f(0.5f, 0.5f, 0.5f);
         }
 
+        // Promote before adding: at 1,000,000 a float loses half-pixel socket offsets.
+        public static Vec3d WorldPosition(BlockPos block, Vec3f local)
+            => new Vec3d((double)block.X + local.X, (double)block.Y + local.Y, (double)block.Z + local.Z);
+
         public static NodePos[] GetLinkAnchors(LinkAnchor[] anchors, BlockPos pos)
         {
             NodePos[] nodes = new NodePos[anchors.Length];

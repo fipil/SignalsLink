@@ -34,6 +34,29 @@ namespace SignalsLink.src.signals.hose
         // Null for an intake (world water) — there is no block entity to redraw there.
         private BlockPos srcHostPos;
 
+        // A source named outright instead of found at the far end of the hose: the head of a
+        // sorting bus is the source itself and pushes to a junction's host.
+        private readonly IInventory fixedSourceInv;
+        private readonly BlockPos fixedSourcePos;
+
+        /// <summary>
+        /// What may leave the source at all, decided by the device over and above the paper. The
+        /// head of a sorting bus hands its prefilter down this way; the paper here is the
+        /// junction's. Null lets everything through.
+        /// </summary>
+        public System.Func<ItemStack, bool> SourceFilter { get; set; }
+
+        /// <summary>
+        /// A transfer from a known inventory into <paramref name="targetInv"/>, with no far end to
+        /// resolve: the head of a sorting bus pushing its own liquid to one junction's host.
+        /// </summary>
+        public HoseLiquidTransfer(ICoreAPI api, IInventory targetInv, BlockPos targetPos, IInventory sourceInv, BlockPos sourcePos, PaperConditionsEvaluator conditions, decimal maxTransfer = decimal.MaxValue)
+            : this(api, targetInv, targetPos, null, conditions, false, maxTransfer)
+        {
+            fixedSourceInv = sourceInv;
+            fixedSourcePos = sourcePos;
+        }
+
         /// <param name="discard">
         /// Drain mode (výlevka): the valve has no host — liquid pulled from the far end is poured
         /// out (particles) and consumed instead of stored. <paramref name="targetInv"/> is null and
@@ -280,9 +303,35 @@ namespace SignalsLink.src.signals.hose
         /// </param>
         private ItemStack ResolveSource(out ItemSlot srcSlot, out BlockPos worldWaterPos, out IInventory sourceInv, int? sourceSlot = null, bool sourceLast = false)
         {
+            ItemStack found = ResolveSourceCore(out srcSlot, out worldWaterPos, out sourceInv, sourceSlot, sourceLast);
+
+            // The device's own gate: what it refuses to let leave is, to this transfer, not there.
+            if (found != null && SourceFilter != null && !SourceFilter(found))
+            {
+                srcSlot = null;
+                worldWaterPos = null;
+                return null;
+            }
+
+            return found;
+        }
+
+        private ItemStack ResolveSourceCore(out ItemSlot srcSlot, out BlockPos worldWaterPos, out IInventory sourceInv, int? sourceSlot, bool sourceLast)
+        {
             srcSlot = null;
             worldWaterPos = null;
             sourceInv = null;
+
+            if (fixedSourceInv != null)
+            {
+                sourceInv = fixedSourceInv;
+                srcHostPos = fixedSourcePos;
+
+                ItemSlot own = sourceLast ? GetLiquidSlotAt(fixedSourceInv, fixedSourceInv.Count) : sourceSlot.HasValue ? GetLiquidSlotAt(fixedSourceInv, sourceSlot.Value) : FindLiquidSlot(fixedSourceInv);
+                if (own == null || own.Empty) return null;
+                srcSlot = own;
+                return liquid.GetLiquidStackForTransfer(own.Itemstack);
+            }
 
             if (farEndpoint?.blockPos == null) return null;
 
@@ -326,11 +375,26 @@ namespace SignalsLink.src.signals.hose
             Block b = api.World.BlockAccessor.GetBlock(valvePos);
             string side = b?.Variant?["side"];
             BlockFacing face = side != null ? BlockFacing.FromCode(side) : null;
-            hostPos = valvePos.AddCopy(face ?? BlockFacing.DOWN);
+            return HostInventoryAt(api, valvePos.AddCopy(face ?? BlockFacing.DOWN), valvePos, out hostPos);
+        }
+
+        /// <summary>
+        /// The liquid inventory a hose device at <paramref name="devicePos"/> works with when it
+        /// is mounted against <paramref name="mountPos"/>: a bucket stand's bucket, a vat through
+        /// any of its blocks, or a plain container. <paramref name="hostPos"/> is where that
+        /// inventory really lives (a vat's controller), or null when there is none.
+        /// </summary>
+        public static IInventory HostInventoryAt(ICoreAPI api, BlockPos mountPos, BlockPos devicePos, out BlockPos hostPos)
+        {
+            hostPos = mountPos;
 
             // A bucket stand (condenser, fruit press) offers the bucket as the liquid in it.
             IInventory stand = BucketSlotEnds.LiquidViewAt(api, hostPos);
             if (stand != null) return stand;
+
+            // A vat is reached through any of its blocks; the liquid lives at its controller.
+            vat.BEVat tub = vat.BlockVat.HostAt(api.World.BlockAccessor, hostPos, devicePos);
+            if (tub != null) { hostPos = tub.Pos; return tub.Inventory; }
 
             if (api.World.BlockAccessor.GetBlockEntity(hostPos) is IBlockEntityContainer c && c.Inventory != null)
                 return c.Inventory;

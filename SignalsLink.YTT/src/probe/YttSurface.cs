@@ -81,6 +81,16 @@ namespace SignalsLink.YTT.src.probe
 
         public object OffscreenSystem { get; private set; }
         public FieldInfo VirtualConvoysField { get; private set; }
+
+        /// <summary>Optional, out of the fingerprint: the simulation's own way of taking a loaded convoy whole, and the vehicle interface it wants. See TrainHandBack.</summary>
+        public MethodInfo VirtualizeConvoyMethod { get; private set; }
+        public Type ConvoyVehicleType { get; private set; }
+
+        /// <summary>EntityStandardGaugeLocomotive.OfflineSimTryExportPathTape: whether the head can give the simulation its route; without one the simulation freezes the train.</summary>
+        public MethodInfo ExportPathTapeMethod { get; private set; }
+
+        /// <summary>SteamPowered.OfflineSimTryGetDrivePotential(out potential, out limit): the speed the simulation would freeze a train at. See TrainHandBack.IsWarm.</summary>
+        public MethodInfo DrivePotentialMethod { get; private set; }
         public FieldInfo ConvoyAutomationField { get; private set; }
         public FieldInfo ConvoyPosesField { get; private set; }
         public FieldInfo ConvoyLeadIndexField { get; private set; }
@@ -92,6 +102,10 @@ namespace SignalsLink.YTT.src.probe
         public FieldInfo RouteZField { get; private set; }
         public FieldInfo PoseXField { get; private set; }
         public FieldInfo PoseZField { get; private set; }
+
+        /// <summary>Optional, out of the fingerprint: the map draws a virtual train's heading and tells its dimension when these are there.</summary>
+        public FieldInfo PoseYawField { get; private set; }
+        public FieldInfo PoseDimensionField { get; private set; }
 
         /// <summary>The status value that means "under way to the next station".</summary>
         public object GoingStatus { get; private set; }
@@ -130,6 +144,9 @@ namespace SignalsLink.YTT.src.probe
         public FieldInfo SnapshotFuelSecondsField { get; private set; }
         public FieldInfo SnapshotWaterSecondsField { get; private set; }
         public FieldInfo SnapshotSpeedField { get; private set; }
+
+        /// <summary>Optional, out of the fingerprint: the vehicle's entity bytes, where its name and owner are. See TrainMapServer.</summary>
+        public FieldInfo SnapshotBytesField { get; private set; }
 
         /// <summary>TimetableRouteEntryPacket.TimeElapsedSeconds, to tell a taxi timetable apart.</summary>
         public FieldInfo RouteHoldSecondsField { get; private set; }
@@ -305,6 +322,15 @@ namespace SignalsLink.YTT.src.probe
             Type sim = OffscreenSystem.GetType();
             members.Add(Describe("OffscreenConvoySimSystem", sim));
 
+            ConvoyVehicleType = sim.Assembly.GetType("YangTransport.IRailwayConvoyVehicle");
+            VirtualizeConvoyMethod = sim.GetMethod("ServerVirtualizeLoadedConvoy", Anywhere);
+            ExportPathTapeMethod = sim.Assembly.GetType("YangTransport.EntityStandardGaugeLocomotive")?.GetMethod("OfflineSimTryExportPathTape", Anywhere);
+            DrivePotentialMethod = SteamBehaviorType?.GetMethod("OfflineSimTryGetDrivePotential", Anywhere);
+            if (DrivePotentialMethod != null && (DrivePotentialMethod.ReturnType != typeof(bool) || DrivePotentialMethod.GetParameters().Length != 2)) DrivePotentialMethod = null;
+            if (ConvoyVehicleType == null || VirtualizeConvoyMethod == null || VirtualizeConvoyMethod.ReturnType != typeof(bool)
+                || VirtualizeConvoyMethod.GetParameters().Length != 1 || ExportPathTapeMethod == null
+                || ExportPathTapeMethod.ReturnType != typeof(bool) || ExportPathTapeMethod.GetParameters().Length != 2) VirtualizeConvoyMethod = null;
+
             VirtualConvoysField = sim.GetField("VirtualConvoys", Anywhere);
             if (VirtualConvoysField == null || !VirtualConvoysField.FieldType.IsGenericType
                 || VirtualConvoysField.FieldType.GetGenericTypeDefinition() != typeof(Dictionary<,>)) return;
@@ -330,6 +356,9 @@ namespace SignalsLink.YTT.src.probe
                 || PoseZField == null || PoseZField.FieldType != typeof(double)) return;
 
             members.Add(Describe("FrozenVehiclePose.X", PoseXField.FieldType));
+
+            PoseYawField = FieldOf(pose, "Yaw", typeof(float));
+            PoseDimensionField = FieldOf(pose, "Dimension", typeof(int));
 
             Type automation = ConvoyAutomationField.FieldType;
             AutomationStatusField = automation.GetField("Status", Anywhere);
@@ -391,6 +420,7 @@ namespace SignalsLink.YTT.src.probe
                 SnapshotFuelSecondsField = FieldOf(snapshot, "FuelSeconds", typeof(double));
                 SnapshotWaterSecondsField = FieldOf(snapshot, "WaterSeconds", typeof(double));
                 SnapshotSpeedField = FieldOf(snapshot, "DriveSpeedPotentialBPS", typeof(double));
+                SnapshotBytesField = FieldOf(snapshot, "Bytes", typeof(byte[]));
 
                 CanReadVirtualTrains = SnapshotEntityIdField != null && SnapshotCodeField != null && SnapshotGaugeField != null
                     && SnapshotConductorField != null && SnapshotEngineField != null && SnapshotFuelSecondsField != null
