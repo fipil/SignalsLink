@@ -124,13 +124,21 @@ namespace SignalsLink.src.signals.paperConditions
         /// <summary>`serve`: pour servings out of a pot in the source into bowls and crocks in the target.</summary>
         public bool Serve { get; }
 
+        /// <summary>
+        /// `sort`: the device is the head of a sorting bus. It pushes its own cargo down the line
+        /// and the junctions along it decide, each by its own paper, what they take. The block's
+        /// source conditions are a prefilter on what leaves at all; nothing else may stand in it.
+        /// </summary>
+        public bool Sort { get; }
+
         public bool HasTargetOverride => TargetSlot.HasValue || TargetLast || TargetGround || TargetFirepit;
         public bool HasAmountOverride => Amount.HasValue;
 
         public PaperConditionDirectives(int? sourceSlot, int? targetSlot, bool targetGround, decimal? amount, bool requireTargetEmpty, int targetGroundHeight = 1, bool targetFirepit = false, bool sourceLast = false, bool targetLast = false, AmountMode amountMode = AmountMode.Exactly, decimal? keep = null,
-            string recipeCode = null, int recipeCount = 1, AmountMode recipeMode = AmountMode.Exactly, bool serve = false)
+            string recipeCode = null, int recipeCount = 1, AmountMode recipeMode = AmountMode.Exactly, bool serve = false, bool sort = false)
         {
             Serve = serve;
+            Sort = sort;
             AmountMode = amountMode;
             RecipeCode = recipeCode == null ? null : new Vintagestory.API.Common.AssetLocation(recipeCode);
             RecipeCount = recipeCount < 1 ? 1 : recipeCount;

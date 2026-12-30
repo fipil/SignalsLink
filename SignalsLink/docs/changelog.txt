@@ -3,6 +3,8 @@ Fixed: A valve or dock pouring a perishable liquid onto the same liquid mixes th
 Tweak: Chute and damper work the forge, and the Igniter lights it. See the handbook.
 Tweak: New block Vat: an open tank for liquid, several blocks in one. See the handbook.
 Tweak: The dock holds at most 100 litres of liquid; one holding more keeps it and takes no more.
+Fixed: A bucket on the fruit press that a valve emptied while the press was still squeezing could keep a trace of the old juice and refuse any other; the next device to look at the bucket clears it.
+Tweak: New blocks Sorting Junction and Hose Sorting Junction, and the paper directive `sort` on the damper and the valve: one line sorts into many containers. See the handbook.
 
 1.1.4 - published 2026-12-08 20:13
 Tweak: Chunk anchor: a picked up anchor keeps its charge and brings it back when placed again.

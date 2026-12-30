@@ -22,8 +22,21 @@ namespace SignalsLink.src.signals.managedchute.transporting
 
             ItemStack bucket = end.Slot.Itemstack;
             container = bucket?.Collectible as BlockLiquidContainerBase;
-            itemstack = container?.GetContent(bucket)?.Clone();
-            if (itemstack != null && itemstack.StackSize <= 0) itemstack = null;
+            ItemStack content = container?.GetContent(bucket);
+
+            // Vanilla can leave a typed stack of zero portions after a fractional pour (the press
+            // squeezing into a bucket a device has just emptied). The bucket then reads empty but
+            // refuses every other liquid. It is cleared here, on the first look any device takes
+            // at it, so the bucket is whole again before the press pours next.
+            if (content != null && content.StackSize <= 0)
+            {
+                container.SetContent(bucket, null);
+                end.Slot.MarkDirty();
+                end.Changed(api);
+                content = null;
+            }
+
+            itemstack = content?.Clone();
         }
 
         public bool HasBucket => container != null;

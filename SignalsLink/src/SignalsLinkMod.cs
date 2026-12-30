@@ -68,6 +68,9 @@ namespace SignalsLink.src
             api.RegisterBlockClass("SleeveCoupling", typeof(SignalsLink.src.signals.sleeve.BlockSleeveCoupling));
             api.RegisterBlockClass("SleeveWallCoupling", typeof(SignalsLink.src.signals.sleeve.BlockSleeveWallCoupling));
             api.RegisterBlockEntityClass("SleeveWallCoupling", typeof(SignalsLink.src.signals.sleeve.BESleeveWallCoupling));
+            api.RegisterBlockClass("SleeveJunction", typeof(SignalsLink.src.signals.sleeve.BlockSleeveJunction));
+            api.RegisterBlockClass("HoseJunction", typeof(BlockHoseJunction));
+            api.RegisterBlockEntityClass("BlockEntityLinkJunction", typeof(SignalsLink.src.signals.link.BELinkJunction));
 
 
             // Skladova plocha - dlazdice a cedule se jmenem

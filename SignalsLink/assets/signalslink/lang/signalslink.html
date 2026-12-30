@@ -286,6 +286,13 @@
     Chcete-li vedení protáhnout zdí, obezděte hotovou spojku na <a href="handbook://block-signalslink:sleevewallcoupling-rock-granite-north-down">stěnovou spojku rukávu</a>.
 </translation>
 <translation key="signalslink:sleevewallcoupling-cycle">Přepnout těsnění místnosti</translation>
+<translation key="signalslink:block-handbooktext-sleevejunction">
+    Třídicí odbočka je zastávka na třídicí sběrnici: průchozí spojka <a href="handbook://item-signalslink:sleeve">rukávu</a> zavěšená na truhle, bedně nebo jiném bloku s inventářem. Rukáv jí prochází dál jako běžnou <a href="handbook://block-signalslink:sleevecoupling-north-down">spojkou</a>, takže podél řady truhel stačí jedno vedení.<br>
+    Sběrnici řídí <a href="handbook://block-signalslink:sleevedamper-north-down">Řízená klapka</a> na vstupní truhle, jejíž papír má řádek <strong>sort</strong>. Se signálem na Vstupu nabízí obsah své truhly odbočkám po řadě, jak jdou za sebou na rukávu; první odbočka, která věc přijme, ji dostane. Když má plno, věc putuje k další. Co nepřijme žádná, zůstane ve vstupní truhle. Odbočka s papírem <strong>*</strong> na konci vedení posbírá, co nikdo nechtěl.<br>
+    Co odbočka přijímá, říká její vlastní papír. Čte se stejně jako papír klapky, která by ze vstupní truhly tahala k sobě: podmínky na kód vybírají věci, <strong>amount</strong>, <strong>keep</strong>, <strong>target N</strong> a ostatní direktivy platí jako obvykle. Odbočka bez papíru nepřijímá nic.<br>
+    Odbočka visí na libovolném bloku, který umí plnit klapka: truhle, bedně, sudu, peci, kovadlině, výhni nebo stroji. Na zem netřídí: hromádky, milíř ani ohniště jí nejsou dostupné, protože pracuje jen s blokem, na kterém visí.<br>
+    Odbočka nemá piny; signál stačí přivést k řídící klapce. Sběrnice přesune za tik jeden převod do jedné odbočky.
+</translation>
 <translation key="signalslink:block-handbooktext-sleevewallcoupling">
     Stěnová spojka umožňuje vést <a href="handbook://item-signalslink:sleeve">rukáv</a> skrz zeď, podlahu nebo strop. Připojuje se stejně jako běžná <a href="handbook://block-signalslink:sleevecoupling-north-down">spojka rukávu</a>.<br><br>
     Těsnění přepínáte pomocí Ctrl + pravého kliknutí s hasákem v ruce:<br>
@@ -382,6 +389,8 @@
     <font size="20" color="6082B6">Řízení přepravy</font><br>
     Vstupní signály 1 až 7 přidávají dávku 1, 2, 4, 8, 16, 32 nebo 64 kusů, signál 15 přepravuje trvale. Výstup hlásí, co klapka vidí na svém konci; hodnotu mu dávají bloky s direktivou <strong>output</strong>. Sama od sebe je na Výstupu nula.<br>
     Nevyčerpanou dávku zrušíte přidřepnutím a klepnutím <strong>hasákem</strong>.<br><br>
+    <font size="20" color="6082B6">Třídění</font><br>
+    Řádek <strong>sort</strong> na papíru udělá z klapky hlavu třídicí sběrnice: místo aby tahala, tlačí obsah své truhly rukávem k <a href="handbook://block-signalslink:sleevejunction-north-down">Třídicím odbočkám</a> na vedení, po řadě; první odbočka, jejíž papír věc přijme, ji dostane. Blok se <strong>sort</strong> smí mít jen podmínky na kód, které omezí, co se vůbec nabízí; všechno ostatní říkají papíry odboček. Sekce <strong>when</strong> fungují jako jinde, jiné bloky na takovém papíru nemají co dělat.<br><br>
     <font size="20" color="6082B6">Umístění</font><br>
     • <strong>Na bloku s inventářem</strong> — klapka ho plní nebo vyprazdňuje, podle toho, kterým směrem náklad táhne.<br>
     • <strong>Na zemi</strong> — klapka pracuje s blokem, ke kterému je natočená. Umí tedy věci pokládat na zem, stavět hromádky a zase je sbírat.<br>
@@ -425,6 +434,15 @@
     Ventil nepřenáší lávu a horkou vodu v cíli ochladí na okolní teplotu. Podmínky na papíře mohou přenos filtrovat, změnit velikost dávky, zapečetit cílový sud nebo nastavit Výstup.<br>
     Ventil rozumí i direktivám <strong>source N</strong>, kterou určíte slot kapaliny na vzdáleném konci vedení, a <strong>target N ifEmpty</strong>, kterou se plní jen prázdný cílový slot.<br>
     Přisátý na kondenzátor nebo na spodní blok lisu na ovoce pracuje ventil s vědrem, které tam stojí, jako s běžným vědrem: plní ho a čerpá z něj. Vědro je slot 2; u kondenzátoru je slot 1 chladicí voda a bez direktivy ji ventil plní dřív než vědro.
+    <br><br>
+    <font size="20" color="6082B6">Třídění</font><br>
+    Řádek <strong>sort</strong> na papíru udělá z ventilu hlavu třídicí sběrnice: místo aby čerpal k sobě, tlačí kapalinu ze svého hostitele hadicí k <a href="handbook://block-signalslink:hosejunction-north-down">Hadicovým třídicím odbočkám</a> na vedení, po řadě; první odbočka, jejíž papír kapalinu přijme, ji dostane. Blok se <strong>sort</strong> smí mít jen podmínky na kapalinu, které omezí, co se vůbec nabízí; všechno ostatní říkají papíry odboček. Sekce <strong>when</strong> fungují jako jinde.
+</translation>
+<translation key="signalslink:block-handbooktext-hosejunction">
+    Hadicová třídicí odbočka je zastávka na třídicí sběrnici pro kapaliny: průchozí <a href="handbook://block-signalslink:hosecoupling-north-down">hadicová spojka</a> přisátá na sud nebo jiný blok s inventářem kapaliny. Hadice jí prochází dál, takže podél řady sudů stačí jedno vedení.<br>
+    Sběrnici řídí <a href="handbook://block-signalslink:hosevalve-north-down">Řízený ventil</a> na vstupním sudu, jehož papír má řádek <strong>sort</strong>. Se signálem na Vstupu nabízí kapalinu ze svého sudu odbočkám po řadě, jak jdou za sebou na hadici; první odbočka, která ji přijme, ji dostane. Když má plno, kapalina putuje k další. Co nepřijme žádná, zůstane ve vstupním sudu.<br>
+    Co odbočka přijímá, říká její vlastní papír, čtený stejně jako papír ventilu, který by ze vstupního sudu čerpal k sobě: například <strong>*water*</strong> pro vodu, <strong>in target</strong> s podmínkou na obsah vlastního sudu, <strong>amount</strong> a <strong>keep</strong> v litrech. Odbočka bez papíru nepřijímá nic.<br>
+    Odbočka nemá piny; signál stačí přivést k řídícímu ventilu. Ventil na stojánku ani výlevka netřídí.
 </translation>
 <translation key="signalslink:block-handbooktext-yardtile">
     Dlaždice skladové plochy je obyčejná dlažba, na kterou se skládá zboží. Sama nic neřídí a nemá žádný vlastní stav; zboží leží <strong>na ní</strong> jako běžné hromádky na zemi.<br>

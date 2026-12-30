@@ -1,0 +1,20 @@
+{
+ "ingredientPattern": "CT",
+ "ingredients": {
+  "C": {
+   "type": "block",
+   "code": "signalslink:sleevecoupling-*"
+  },
+  "T": {
+   "type": "item",
+   "code": "game:chutesection-copper"
+  }
+ },
+ "width": 2,
+ "height": 1,
+ "output": {
+  "type": "block",
+  "code": "signalslink:sleevejunction-north-down",
+  "quantity": 1
+ }
+}

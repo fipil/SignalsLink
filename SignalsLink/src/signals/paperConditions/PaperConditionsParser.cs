@@ -86,6 +86,7 @@ namespace SignalsLink.src.signals.paperConditions
                 int recipeCount = 1;
                 AmountMode recipeMode = AmountMode.Exactly;
                 bool serve = false;
+                bool sort = false;
                 InventoryConditionScope currentScope = InventoryConditionScope.Source;
                 int explicitSourceLine = 0;
                 string explicitSourceText = null;
@@ -234,6 +235,17 @@ namespace SignalsLink.src.signals.paperConditions
                         sink?.Add(line, "serve");
                         continue;
                     }
+                    if (line.Equals("sort", StringComparison.OrdinalIgnoreCase))
+                    {
+                        sort = true;
+                        continue;
+                    }
+                    if (line.StartsWith("sort", StringComparison.OrdinalIgnoreCase)
+                        && (line.Length == 4 || line[4] == ' '))
+                    {
+                        sink?.Add(line, "sort");
+                        continue;
+                    }
                     if (TryParseAction(line, out IConditionAction action))
                     {
                         actions.Add(action);
@@ -276,15 +288,29 @@ namespace SignalsLink.src.signals.paperConditions
                     serve = false;
                 }
 
+                // `sort` hands the choice to the junctions, so nothing that says how much, where or
+                // what to do may stand beside it; the block's own conditions are a prefilter on the
+                // source and a target condition would have no single target to be about.
+                if (sort && (amount.HasValue || keep.HasValue || sourceSlot.HasValue || sourceLast
+                    || targetSlot.HasValue || targetLast || targetGround || targetFirepit
+                    || recipeCode != null || serve || actions.Count > 0 || hasExplicitOutput
+                    || conditions.Exists(c => c.Scope == InventoryConditionScope.Target)))
+                {
+                    // The block stays a sort block: the player meant to sort, and the extra lines
+                    // are simply never read on a sorting head. Turning it into a plain block would
+                    // make the paper mean something else and report a second mistake for it.
+                    errors?.Add(new PaperConditionError(p[0].Number, "", "sortalone"));
+                }
+
                 // A paragraph of nothing but `output N` is a block too: no conditions means it always
                 // holds, so it is the fallback value at the bottom of a paper, or a blanket over the
                 // output blocks below it. Directives alone still make no block.
-                if (conditions.Count > 0 || actions.Count > 0 || hasExplicitOutput || recipeCode != null || serve)
+                if (conditions.Count > 0 || actions.Count > 0 || hasExplicitOutput || recipeCode != null || serve || sort)
                 {
                     // OutputValue keeps the effective default 15 when `output` is not
                     // specified — for the BlockSensor (no behavior change). HasExplicitOutput
                     // records whether `output` was actually specified; ManagedHose reads it (see spec §6).
-                    ConditionBlock block = new ConditionBlock(conditions, outputValue ?? 15, hasExplicitOutput, new PaperConditionDirectives(sourceSlot, targetSlot, targetGround, amount, requireTargetEmpty, targetGroundHeight, targetFirepit, sourceLast, targetLast, amountMode, keep, recipeCode, recipeCount, recipeMode, serve), actions, p[0].Number);
+                    ConditionBlock block = new ConditionBlock(conditions, outputValue ?? 15, hasExplicitOutput, new PaperConditionDirectives(sourceSlot, targetSlot, targetGround, amount, requireTargetEmpty, targetGroundHeight, targetFirepit, sourceLast, targetLast, amountMode, keep, recipeCode, recipeCount, recipeMode, serve, sort), actions, p[0].Number);
                     blocks.Add(block);
 
                     if (current != null)
@@ -317,6 +343,15 @@ namespace SignalsLink.src.signals.paperConditions
                 // about what the player meant, so they are reported and left out.
                 errors?.Add(new PaperConditionError(firstOrphanLine, "", "sectionorphan"));
                 foreach (ConditionBlock block in orphans) blocks.Remove(block);
+            }
+
+            // A `sort` block makes the whole paper a sorting paper: the device no longer carries
+            // anything by its own blocks, so a plain block beside it would never run. Reported on
+            // the first such block rather than left to do nothing.
+            if (blocks.Exists(b => b.Directives.Sort))
+            {
+                ConditionBlock plain = blocks.Find(b => !b.Directives.Sort);
+                if (plain != null) errors?.Add(new PaperConditionError(plain.FirstLine, "", "sortmixed"));
             }
 
             // One gate on the paper means every section needs one: with a gated and an ungated

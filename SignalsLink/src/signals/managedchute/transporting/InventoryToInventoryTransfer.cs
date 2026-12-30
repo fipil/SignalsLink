@@ -384,6 +384,7 @@ namespace SignalsLink.src.signals.managedchute.transporting
 
                 if (!stack.Equals(api.World, initialStack, GlobalConstants.IgnoredStackAttributes)) continue;
                 if (IsLiquidContainer(stack) && !AllowsLiquidContainers) continue;
+                if (!PassesSourceFilter(stack)) continue;
                 if (!MatchesActiveBlock(stack)) continue;
                 if (!CanReachTarget(slot, directives)) continue;
 
