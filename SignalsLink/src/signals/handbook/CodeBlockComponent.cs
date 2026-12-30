@@ -24,9 +24,12 @@ namespace SignalsLink.src.signals.handbook
         const long CopiedShowMs = 1500;
 
         readonly ICoreClientAPI capi;
-        readonly CairoFont font;
-        readonly string[] lines;
+        readonly CairoFont font, boldFont;
+        internal readonly record struct CodeLine(string Text, bool Bold);
+        readonly CodeLine[] lines;
         readonly string clipboardText;
+        readonly string[] captions;
+        readonly CairoFont captionFont;
 
         double lineHeight, pad, gapTop, iconSize;
         LineRectangled iconRect = new LineRectangled();
@@ -50,8 +53,11 @@ namespace SignalsLink.src.signals.handbook
             font = baseFont.Clone();
             // Fixed-pitch font so the paper reads as typed; the game ships none, so use the system one.
             font.Fontname = RuntimeEnv.OS == OS.Windows ? "Consolas" : "monospace";
+            boldFont = font.Clone().WithWeight(FontWeight.Bold);
             lines = ExtractLines(token);
-            clipboardText = string.Join("\n", lines);
+            clipboardText = PlainText(lines);
+            captions = DiagramCaptions(token, lines);
+            if (captions != null) captionFont = baseFont.Clone().WithFontSize(15);
 
             Float = EnumFloat.None;
             UnscaledMarginTop = 4;
@@ -59,39 +65,125 @@ namespace SignalsLink.src.signals.handbook
             BoundsPerLine = new LineRectangled[] { new LineRectangled(0, 0, 0, 0) };
         }
 
-        /// <summary>Text tokens become line content, br tags break lines; nested tags are flattened.</summary>
-        static string[] ExtractLines(VtmlTagToken token)
+        internal static string PlainText(CodeLine[] rows) => string.Join("\n", Array.ConvertAll(rows, row => row.Text));
+
+        // One condition per line. A strong tag marks the line without changing the paper.
+        internal static CodeLine[] ExtractLines(VtmlTagToken token)
         {
-            var result = new List<string>();
+            var result = new List<CodeLine>();
             var current = new StringBuilder();
-            Collect(token, current, result);
-            result.Add(current.ToString());
-
-            for (int i = 0; i < result.Count; i++) result[i] = result[i].Trim();
-            while (result.Count > 0 && result[0].Length == 0) result.RemoveAt(0);
-            while (result.Count > 0 && result[result.Count - 1].Length == 0) result.RemoveAt(result.Count - 1);
-            if (result.Count == 0) result.Add("");
+            bool bold = false;
+            Collect(token, false);
+            FinishLine();
+            while (result.Count > 1 && result[^1].Text.Length == 0) result.RemoveAt(result.Count - 1);
             return result.ToArray();
+
+            void FinishLine()
+            {
+                string text = current.ToString().Trim();
+                if (text.Length > 0 || result.Count > 0) result.Add(new(text, bold));
+                current.Clear();
+                bold = false;
+            }
+
+            void Collect(VtmlToken node, bool strong)
+            {
+                if (node is VtmlTextToken text)
+                {
+                    current.Append(text.Text);
+                    bold |= strong && !string.IsNullOrWhiteSpace(text.Text);
+                }
+                else if (node is VtmlTagToken tag)
+                {
+                    if (tag.Name == "br") FinishLine();
+                    else foreach (var child in tag.ChildElements) Collect(child, strong || tag.Name == "strong");
+                }
+            }
         }
 
-        static void Collect(VtmlToken token, StringBuilder current, List<string> lines)
+        // Annotate the introductory when/amount example without adding labels to the clipboard.
+        internal static string[] DiagramCaptions(VtmlTagToken token, CodeLine[] rows)
         {
-            if (token is VtmlTextToken text)
+            if (!token.Attributes.TryGetValue("diagram", out string legend)) return null;
+            var labels = legend.Split('|');
+            if (labels.Length != 6) return null;
+            var result = new string[rows.Length];
+            int section = 0, block = 0;
+            for (int i = 0; i < rows.Length; i++)
             {
-                current.Append(text.Text);
-                return;
-            }
-            if (token is VtmlTagToken tag)
-            {
-                if (tag.Name == "br")
+                string text = rows[i].Text;
+                if (text.StartsWith("when "))
                 {
-                    lines.Add(current.ToString());
-                    current.Clear();
-                    return;
+                    block = 0;
+                    result[i] = $"{labels[0]} {++section} · {labels[1]}";
                 }
-                foreach (var child in tag.ChildElements) Collect(child, current, lines);
+                else if (text.Length == 0) result[i] = labels[5];
+                else
+                {
+                    bool first = i == 0 || rows[i - 1].Text.Length == 0;
+                    string role = text.StartsWith("amount ") ? labels[4] : labels[3];
+                    result[i] = first ? $"{labels[2]} {++block} · {role}" : role;
+                }
             }
+            return result;
         }
+
+        double TextInset(int i) => captions == null ? pad : pad * (lines[i].Text.StartsWith("when ") ? 3 : 6);
+
+        void DrawDiagram(Context ctx, double x, double y, double width)
+        {
+            double codeEnd = 0, labelWidth = 0;
+            for (int i = 0; i < lines.Length; i++)
+            {
+                codeEnd = Math.Max(codeEnd, TextInset(i) + LineFont(i).GetTextExtents(lines[i].Text).XAdvance);
+                labelWidth = Math.Max(labelWidth, captionFont.GetTextExtents(captions[i]).XAdvance);
+            }
+            double right = width - iconSize - 2 * pad;
+            double labelX = Math.Min(Math.Max(codeEnd + 3 * pad, width * .52), right - labelWidth);
+            if (labelX < codeEnd + pad) labelX = codeEnd + pad;
+            double scale = Math.Min(1, (right - labelX) / Math.Max(1, labelWidth));
+            if (scale <= 0) return;
+
+            ctx.Save();
+            ctx.LineWidth = GuiElement.scaled(2);
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string text = lines[i].Text;
+                bool header = text.StartsWith("when ");
+                bool blank = text.Length == 0;
+                double top = y + i * lineHeight, mid = top + lineHeight / 2;
+                if (header || (!blank && i > 0 && lines[i - 1].Text.Length == 0))
+                {
+                    // Outer gold bracket spans the section. Each inner blue bracket spans one block.
+                    int end = i + 1;
+                    while (end < lines.Length && (header ? !lines[end].Text.StartsWith("when ") : lines[end].Text.Length > 0)) end++;
+                    while (end > i + 1 && lines[end - 1].Text.Length == 0) end--;
+                    double left = x + (header ? pad : 4 * pad);
+                    double bottom = y + end * lineHeight - pad / 2;
+                    if (header) ctx.SetSourceRGBA(1, .77, .35, 1);
+                    else ctx.SetSourceRGBA(.48, .82, 1, 1);
+                    ctx.MoveTo(left + pad, top + pad / 2);
+                    ctx.LineTo(left, top + pad / 2);
+                    ctx.LineTo(left, bottom);
+                    ctx.LineTo(left + pad, bottom);
+                    ctx.Stroke();
+                }
+                double start = TextInset(i) + LineFont(i).GetTextExtents(text).XAdvance;
+                ctx.SetSourceRGBA(1, .91, .73, blank ? .18 : .42);
+                ctx.MoveTo(x + start + pad / 2, mid);
+                ctx.LineTo(x + labelX - pad / 2, mid);
+                ctx.Stroke();
+                ctx.Save();
+                ctx.Translate(x + labelX, mid);
+                ctx.Scale(scale, scale);
+                captionFont.SetupContext(ctx);
+                capi.Gui.Text.DrawTextLine(ctx, captionFont, captions[i], 0, -capi.Gui.Text.GetLineHeight(captionFont) / 2);
+                ctx.Restore();
+            }
+            ctx.Restore();
+        }
+
+        CairoFont LineFont(int i) => lines[i].Bold ? boldFont : font;
 
         public override EnumCalcBoundsResult CalcBounds(TextFlowPath[] flowPath, double currentLineHeight, double offsetX, double lineY, out double nextOffsetX)
         {
@@ -116,6 +208,13 @@ namespace SignalsLink.src.signals.handbook
             return EnumCalcBoundsResult.Nextline;
         }
 
+        internal IEnumerable<HandbookSearch.Row> SearchRows(double x, double y)
+        {
+            var b = BoundsPerLine[0];
+            for (int i = 0; i < lines.Length; i++)
+                yield return new(lines[i].Text, LineFont(i), x + b.X + TextInset(i), y + b.Y + gapTop + pad + i * lineHeight, lineHeight);
+        }
+
         public override void ComposeElements(Context ctx, ImageSurface surface)
         {
             LineRectangled b = BoundsPerLine[0];
@@ -128,10 +227,12 @@ namespace SignalsLink.src.signals.handbook
             ctx.LineWidth = 1;
             ctx.Stroke();
 
-            font.SetupContext(ctx);
+            if (captions != null) DrawDiagram(ctx, x, y + pad, w);
             for (int i = 0; i < lines.Length; i++)
             {
-                capi.Gui.Text.DrawTextLine(ctx, font, lines[i], x + pad, y + pad + i * lineHeight);
+                var lineFont = LineFont(i);
+                lineFont.SetupContext(ctx);
+                capi.Gui.Text.DrawTextLine(ctx, lineFont, lines[i].Text, x + TextInset(i), y + pad + i * lineHeight);
             }
 
             capi.Gui.Icons.DrawIcon(ctx, "copy", iconRect.X, iconRect.Y, iconRect.Width, iconRect.Height, new double[] { 1, 1, 1, 0.55 });

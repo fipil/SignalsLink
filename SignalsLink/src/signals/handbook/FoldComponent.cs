@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 using Cairo;
 using Vintagestory.API.Client;
@@ -22,7 +21,7 @@ namespace SignalsLink.src.signals.handbook
         const double GapTopUnscaled = 4;
         const double GapInnerUnscaled = 2;
         const double GapBottomUnscaled = 4;
-        const float HandbookVisibleHeight = 500f;
+        internal const float HandbookVisibleHeight = 500f;
 
         /// <summary>Open/closed per fold, kept for the whole game session.</summary>
         static readonly Dictionary<string, bool> openState = new Dictionary<string, bool>();
@@ -37,6 +36,7 @@ namespace SignalsLink.src.signals.handbook
         readonly bool headingStyle;
         readonly string innerVtml;
         readonly string stateKey;
+        internal string SectionId { get; }
         bool open;
 
         GuiElementRichtext inner;
@@ -83,7 +83,8 @@ namespace SignalsLink.src.signals.handbook
             }
             token.Attributes.TryGetValue("open", out string openAttr);
             innerVtml = show ? ToVtml(token) : "";
-            stateKey = title + "|" + innerVtml.GetHashCode();
+            SectionId = HandbookSearch.SectionId(token);
+            stateKey = token.Attributes.ContainsKey("id") ? SectionId : title + "|" + innerVtml.GetHashCode();
             if (headerless) open = show;
             else if (!openState.TryGetValue(stateKey, out open)) open = openAttr == "true";
 
@@ -96,7 +97,7 @@ namespace SignalsLink.src.signals.handbook
         #region Inner VTML
 
         /// <summary>The parser gives us tokens; the richtext wants a string again.</summary>
-        static string ToVtml(VtmlTagToken token)
+        internal static string ToVtml(VtmlTagToken token)
         {
             var sb = new StringBuilder();
             foreach (var child in token.ChildElements) Append(child, sb);
@@ -279,27 +280,17 @@ namespace SignalsLink.src.signals.handbook
             if (e.Handled) args.Handled = true;
         }
 
-        /// <summary>For the index: open this fold if needed and return the rectangles of the found
-        /// words in the first inner text holding one of them, in the enclosing richtext's coordinates.</summary>
-        public List<LineRectangled> FindText(string[] find, double offX, double offY)
+        internal void OpenForSearch()
         {
-            if (inner == null && (!open || innerVtml.Length == 0))
-            {
-                // Closed: look inside a throwaway layout first, so we only open folds that hold a hit.
-                if (!ContainsText(find)) return null;
-                Toggle(silent: true);
-            }
-            if (inner == null) return null;
-            return HandbookIndexDialog.FindIn(inner.Components, find, offX + innerX, offY + innerY);
+            if (!open) Toggle(silent: true);
         }
 
-        bool ContainsText(string[] find)
-        {
-            var probe = VtmlUtil.Richtextify(capi, innerVtml, font);
-            bool hit = probe.Any(c => (c is RichTextComponent rc && HandbookIndexDialog.Matches(rc.DisplayText, find)) || (c is FoldComponent f && f.ContainsText(find)));
-            foreach (var c in probe) c.Dispose();
-            return hit;
-        }
+        internal RichTextComponentBase[] Children => open ? inner?.Components : null;
+        internal bool IsConditional => headerless;
+        internal double InnerX => innerX;
+        internal double InnerY => innerY;
+        internal LineRectangled Heading(double x, double y) =>
+            new(x + headRect.X + titleX, y + headRect.Y, titleW, headH);
 
         void Toggle(bool silent = false)
         {

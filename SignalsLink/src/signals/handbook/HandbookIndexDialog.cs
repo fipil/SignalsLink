@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
-using System.Text.RegularExpressions;
 using Cairo;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
@@ -28,15 +27,12 @@ namespace SignalsLink.src.signals.handbook
         static readonly string[] Domains = { "signalslink", "signalslinkytt", "signalslinkep", "signalsmachines", "signalstubes" };
         internal static readonly Vec4f HighlightColor = new Vec4f(1f, 0.75f, 0.25f, 0.35f);
 
-        internal class Entry
-        {
-            public string PageCode, Title, Text, NormTitle, NormText;
-        }
-
-        readonly List<Entry> entries = new List<Entry>();
-        List<Entry> results = new List<Entry>();
+        readonly List<HandbookSearch.Section> entries = new();
+        List<HandbookSearch.Hit> results = new();
         string[] words = Array.Empty<string>();
         bool indexed, composing;
+        int selected = -1;
+        string currentQuery = "";
 
         GuiElementRichtext highlightIn;
         List<LineRectangled> highlightRects;
@@ -54,15 +50,10 @@ namespace SignalsLink.src.signals.handbook
             api.RegisterVtmlTagConverter(TagName, (capi, token, fontStack, didClickLink) =>
                 new LinkTextComponent(capi, Lang.Get("signalslink:index-link"), fontStack.Peek(), link => dialog.TryOpen()));
 
-            api.Input.RegisterHotKey(HotkeyCode, Lang.Get("signalslink:index-hotkey"), GlKeys.H, HotkeyType.HelpAndOverlays, shiftPressed: true);
-            api.Input.SetHotKeyHandler(HotkeyCode, key => dialog.Toggle());
+            // Vanilla reserves H for the handbook and Shift+H for selectionhandbook.
+            api.Input.RegisterHotKey(HotkeyCode, Lang.Get("signalslink:index-hotkey"), GlKeys.I, HotkeyType.HelpAndOverlays, shiftPressed: true);
+            api.Input.SetHotKeyHandler(HotkeyCode, key => dialog.ToggleIndex());
 
-            // Diagnostics for the hotkey: what else sits on the same key.
-            foreach (var hk in api.Input.HotKeys.Values)
-            {
-                if (hk.CurrentMapping?.KeyCode == (int)GlKeys.H)
-                    api.Logger.Notification("SignalsLink index: hotkey {0} = {1} (handler {2})", hk.Code, hk.CurrentMapping, hk.Handler != null);
-            }
         }
 
         public override void OnKeyDown(KeyEvent args)
@@ -78,13 +69,24 @@ namespace SignalsLink.src.signals.handbook
             base.OnKeyDown(args);
         }
 
-        public bool Toggle()
+        bool ToggleIndex()
         {
-            // Always report the key as handled: an exception here would otherwise fall back to vanilla's H.
-            capi.Logger.Notification("SignalsLink index: hotkey pressed, opened={0}", IsOpened());
-            try { if (IsOpened()) TryClose(); else TryOpen(); }
+            try
+            {
+                if (IsOpened()) TryClose();
+                // The text event for the shortcut arrives after the search field has focus.
+                else if (TryOpen()) ignoreNextKeyPress = true;
+            }
             catch (Exception e) { capi.Logger.Error("SignalsLink index: " + e); }
             return true;
+        }
+
+        public override void OnKeyUp(KeyEvent args)
+        {
+            // A remapped shortcut might not produce a text event at all.
+            if (args.KeyCode == capi.Input.GetHotKeyByCode(HotkeyCode)?.CurrentMapping?.KeyCode)
+                ignoreNextKeyPress = false;
+            base.OnKeyUp(args);
         }
 
         #region Index
@@ -113,9 +115,10 @@ namespace SignalsLink.src.signals.handbook
                 List<ItemStack> stacks = null;
                 foreach (var section in list)
                 {
-                    if (section?.Text == null || !InOurDomains(section.Text) || !seen.Add(section.Text)) continue;
+                    if (section?.Text == null || !InOurDomains(section.Text) || seen.Contains(section.Text)) continue;
                     stacks ??= coll.GetHandBookStacks(capi);
                     if (stacks == null || stacks.Count == 0) break;
+                    seen.Add(section.Text);
                     ItemStack stack = stacks[0];
                     Add(GuiHandbookItemStackPage.PageCodeForStack(stack), stack.GetName(), Lang.Get(section.Text));
                 }
@@ -130,16 +133,8 @@ namespace SignalsLink.src.signals.handbook
 
         void Add(string pageCode, string title, string vtml)
         {
-            string text = Plain(vtml);
-            entries.Add(new Entry { PageCode = pageCode, Title = title, Text = text, NormTitle = Norm(title), NormText = Norm(text) });
-        }
-
-        static string Plain(string vtml)
-        {
-            string t = Regex.Replace(vtml, @"<br\s*/?>", "\n");
-            t = Regex.Replace(t, @"<[^>]+>", "");
-            t = t.Replace("&gt;", ">").Replace("&lt;", "<").Replace("&amp;", "&");
-            return Regex.Replace(t, @"[ \t]+", " ").Trim();
+            entries.AddRange(HandbookSearch.Parse(pageCode, title, VtmlParser.Tokenize(capi.Logger, vtml),
+                mod => capi.ModLoader.IsModEnabled(mod)));
         }
 
         /// <summary>Lower case without diacritics.</summary>
@@ -153,6 +148,11 @@ namespace SignalsLink.src.signals.handbook
             string lower = s.ToLowerInvariant();
             for (int i = 0; i < lower.Length; i++)
             {
+                if (char.IsAscii(lower[i]) || char.IsSurrogate(lower[i]))
+                {
+                    sb.Append(lower[i]); m.Add(i);
+                    continue;
+                }
                 foreach (char c in lower[i].ToString().Normalize(NormalizationForm.FormD))
                 {
                     if (CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark) continue;
@@ -185,39 +185,9 @@ namespace SignalsLink.src.signals.handbook
 
         void Search(string query)
         {
-            words = Norm(query ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            results.Clear();
-            if (words.Length == 0) return;
-
-            var scored = new List<(Entry e, int score)>();
-            foreach (Entry e in entries)
-            {
-                bool all = true; int score = 0;
-                foreach (string w in words)
-                {
-                    bool inTitle = e.NormTitle.Contains(w);
-                    bool inText = e.NormText.Contains(w);
-                    if (!inTitle && !inText) { all = false; break; }
-                    if (inTitle) score += 2;
-                }
-                if (all) scored.Add((e, score));
-            }
-            results = scored.OrderByDescending(s => s.score).ThenBy(s => s.e.Title).Take(MaxResults).Select(s => s.e).ToList();
-        }
-
-        string Snippet(Entry e)
-        {
-            int pos = -1;
-            foreach (string w in words)
-            {
-                int p = e.NormText.IndexOf(w, StringComparison.Ordinal);
-                if (p >= 0 && (pos < 0 || p < pos)) pos = p;
-            }
-            if (pos < 0) return "";
-            int start = Math.Max(0, pos - 50);
-            int end = Math.Min(e.Text.Length, pos + 90);
-            string s = e.Text.Substring(start, end - start).Replace("\n", " ");
-            return (start > 0 ? "…" : "") + s + (end < e.Text.Length ? "…" : "");
+            words = Norm(query ?? "").Split((char[])null, StringSplitOptions.RemoveEmptyEntries).Distinct().ToArray();
+            results = HandbookSearch.Search(entries, words).OrderByDescending(h => h.Score)
+                .ThenBy(h => h.Section.Title).Take(MaxResults).ToList();
         }
 
         #endregion
@@ -226,6 +196,9 @@ namespace SignalsLink.src.signals.handbook
 
         public override void OnGuiOpened()
         {
+            selected = -1;
+            currentQuery = "";
+            Search(currentQuery);
             BuildIndex();
             Compose();
             base.OnGuiOpened();
@@ -279,7 +252,9 @@ namespace SignalsLink.src.signals.handbook
         void OnQueryChanged(string text)
         {
             // The text input fires this while the composer is still being built.
-            if (composing || SingleComposer == null) return;
+            if (composing || SingleComposer == null || text == currentQuery) return;
+            currentQuery = text;
+            selected = -1;
             Search(text);
             ShowResults();
         }
@@ -288,7 +263,8 @@ namespace SignalsLink.src.signals.handbook
         {
             var list = (ResultListElement)SingleComposer.GetElement("results");
             string empty = words.Length > 0 && results.Count == 0 ? Lang.Get("signalslink:index-none") : null;
-            list.SetItems(results.Select(e => (e.Title, Snippet(e))).ToList(), words, empty);
+            list.Selected = selected;
+            list.SetItems(results.Select(e => (e.Section.Title, e.Snippet())).ToList(), words, empty);
             SingleComposer.GetScrollbar("scrollbar").SetHeights((float)ListHeight, (float)list.Bounds.fixedHeight);
         }
 
@@ -301,153 +277,209 @@ namespace SignalsLink.src.signals.handbook
 
         void OnResultClicked(int i)
         {
-            if (i >= 0 && i < results.Count) OpenResult(results[i]);
+            if (i < 0 || i >= results.Count) return;
+            selected = i;
+            ShowResults();
+            OpenResult(results[i]);
         }
 
         #endregion
 
         #region Open, scroll, highlight
 
-        GuiDialogHandbook Handbook() => capi.Gui.LoadedGuis.OfType<GuiDialogHandbook>().FirstOrDefault();
+        GuiDialogHandbook Handbook() => capi.Gui.LoadedGuis.OfType<GuiDialogSurvivalHandbook>().FirstOrDefault();
 
-        void OpenResult(Entry e)
+        GuiDialogHandbook pendingHandbook;
+        HandbookSearch.Hit pendingHit;
+        bool waitForRender, moveIndex;
+
+        void OpenResult(HandbookSearch.Hit hit)
         {
             GuiDialogHandbook handbook = Handbook();
-            if (handbook == null) return;
-            bool wasClosed = !handbook.IsOpened();
-            if (wasClosed) handbook.TryOpen();
-            handbook.OpenDetailPageFor(e.PageCode);
-            string[] find = words;
-            // The page composes on open; locate the hit once that is done.
-            capi.Event.EnqueueMainThreadTask(() =>
+            pendingHit = null;
+            highlightIn = null;
+            moveIndex = handbook == null || !handbook.IsOpened();
+            if (moveIndex && capi.LinkProtocols.TryGetValue("handbook", out var openLink))
             {
-                if (wasClosed) MoveNextToHandbook();
-                Locate(handbook, find);
-            }, "signalslink-index");
+                // Before its first TryOpen the survival handbook may not be in LoadedGuis.
+                // The game's protocol owns the dialog and opens the requested page itself.
+                var link = new LinkTextComponent(capi, hit.Section.Title, CairoFont.WhiteSmallText(), null);
+                link.SetHref("handbook://" + hit.Section.PageCode);
+                try { openLink(link); }
+                finally { link.Dispose(); }
+                handbook = Handbook();
+                if (handbook == null || !handbook.IsOpened())
+                {
+                    capi.Logger.Warning("SignalsLink index: handbook did not open for {0}", hit.Section.PageCode);
+                    return;
+                }
+            }
+            else if (handbook == null || (moveIndex && !handbook.TryOpen()) || !handbook.OpenDetailPageFor(hit.Section.PageCode))
+            {
+                capi.Logger.Warning("SignalsLink index: cannot open page {0}", hit.Section.PageCode);
+                return;
+            }
+            // Vintage Story assigns SingleComposer in the handbook's OnRenderGUI.
+            // Wait one complete frame even if the previous page was also a detail view.
+            pendingHandbook = handbook;
+            pendingHit = hit;
+            waitForRender = true;
+        }
+
+        public override void OnGuiClosed()
+        {
+            pendingHit = null;
+            highlightIn = null;
+            ignoreNextKeyPress = false;
+            base.OnGuiClosed();
         }
 
         /// <summary>The handbook opened after us: rebuild our window beside it, keeping the query.</summary>
         void MoveNextToHandbook()
         {
-            string query = SingleComposer?.GetTextInput("search")?.GetText() ?? "";
+            double scroll = SingleComposer.GetScrollbar("scrollbar").CurrentYPosition;
             Compose();
             var input = SingleComposer.GetTextInput("search");
-            input.SetValue(query);
-            Search(query);
-            ShowResults();
+            input.SetValue(currentQuery);
+            var scrollbar = SingleComposer.GetScrollbar("scrollbar");
+            scrollbar.CurrentYPosition = (float)scroll;
+            scrollbar.TriggerChanged();
             SingleComposer.FocusElement(input.TabIndex);
         }
 
-        void Locate(GuiDialogHandbook handbook, string[] find)
+        void Locate(GuiComposer page, HandbookSearch.Hit hit)
         {
-            foreach (GuiComposer composer in handbook.Composers.Values)
+            var rt = page?.GetRichtext("richtext");
+            if (rt == null) return;
+            var components = rt.Components;
+            double x = 0, y = 0;
+            LineRectangled target = null;
+            foreach (string id in hit.Section.Path)
             {
-                GuiElementRichtext rt;
-                try { rt = composer.GetRichtext("richtext"); } catch { continue; }
-                if (rt == null) continue;
+                var fold = components.OfType<FoldComponent>().FirstOrDefault(f => !f.IsConditional && f.SectionId == id);
+                if (fold == null) return;
+                fold.OpenForSearch();
+                target = fold.Heading(x, y);
+                x += fold.InnerX;
+                y += fold.InnerY;
+                components = fold.Children;
+                if (components == null) return;
+            }
 
-                List<LineRectangled> hits = FindIn(rt.Components, find, 0, 0);
-                if (hits == null) return;
+            if (hit.Position >= 0)
+                target = FindWord(Rows(components, x, y).ToList(), hit) ?? target;
 
-                GuiElementScrollbar scrollbar = null;
-                try { scrollbar = composer.GetScrollbar("scrollbar"); } catch { }
-                if (scrollbar != null)
+            var scrollbar = page.GetScrollbar("scrollbar");
+            if (scrollbar != null)
+            {
+                double max = Math.Max(0, rt.Bounds.fixedHeight - FoldComponent.HandbookVisibleHeight);
+                scrollbar.CurrentYPosition = (float)Math.Clamp((target?.Y ?? 0) / RuntimeEnv.GUIScale - 30, 0, max);
+                scrollbar.TriggerChanged();
+            }
+            if (target == null) return;
+            highlightIn = rt;
+            highlightRects = [target];
+            highlightUntil = capi.ElapsedMilliseconds + HighlightMs;
+        }
+
+        static IEnumerable<HandbookSearch.Row> Rows(RichTextComponentBase[] components, double x, double y)
+        {
+            foreach (var component in components)
+            {
+                if (component is RichTextComponent rc && rc.Lines != null)
                 {
-                    scrollbar.CurrentYPosition = (float)Math.Max(0, hits[0].Y / RuntimeEnv.GUIScale - 30);
-                    scrollbar.TriggerChanged();
+                    foreach (var line in rc.Lines)
+                        if (!string.IsNullOrEmpty(line?.Text))
+                            yield return new(line.Text, rc.Font, x + line.Bounds.X, y + line.Bounds.Y, line.Bounds.Height);
                 }
-                highlightIn = rt;
-                highlightRects = hits;
-                highlightUntil = capi.ElapsedMilliseconds + HighlightMs;
-                return;
+                else if (component is CodeBlockComponent code)
+                {
+                    foreach (var row in code.SearchRows(x, y)) yield return row;
+                }
+                else if (component is FoldComponent { IsConditional: true, Children: { } inner } f)
+                {
+                    foreach (var row in Rows(inner, x + f.InnerX, y + f.InnerY)) yield return row;
+                }
             }
         }
 
-        internal static bool Matches(string text, string[] find)
+        static LineRectangled FindWord(List<HandbookSearch.Row> rows, HandbookSearch.Hit hit)
         {
-            if (string.IsNullOrEmpty(text)) return false;
-            string n = Norm(text);
-            foreach (string w in find) if (n.Contains(w)) return true;
-            return false;
-        }
-
-        /// <summary>
-        /// Rectangles of the found words in the first component whose text holds one of them,
-        /// in the richtext's coordinates; folds are opened and searched inside. Null when nothing matches.
-        /// </summary>
-        internal static List<LineRectangled> FindIn(RichTextComponentBase[] comps, string[] find, double offX, double offY)
-        {
-            foreach (var comp in comps)
+            string[] lines = rows.Select(r => HandbookSearch.Compact(r.Text)).ToArray();
+            int pos = HandbookSearch.Locate(hit, string.Concat(lines));
+            if (pos < 0) return null;
+            for (int i = 0; i < rows.Count; i++)
             {
-                if (comp is RichTextComponent rc && Matches(rc.DisplayText, find))
-                {
-                    var rects = WordRects(rc, find, offX, offY);
-                    if (rects.Count > 0) return rects;
-                }
-                if (comp is FoldComponent fold)
-                {
-                    var hit = fold.FindText(find, offX, offY);
-                    if (hit != null) return hit;
-                }
+                if (pos >= lines[i].Length) { pos -= lines[i].Length; continue; }
+                var row = rows[i];
+                string text = Norm(row.Text, out var map);
+                int[] chars = Enumerable.Range(0, text.Length).Where(j => !char.IsWhiteSpace(text[j])).ToArray();
+                int start = map[chars[pos]];
+                int end = map[chars[Math.Min(chars.Length, pos + hit.Word.Length) - 1]] + 1;
+                double left = row.Font.GetTextExtents(row.Text[..start]).XAdvance;
+                double width = row.Font.GetTextExtents(row.Text[start..end]).XAdvance;
+                return new(row.X + left, row.Y, width, row.Height);
             }
             return null;
         }
 
-        /// <summary>Rectangles of the words inside the component's lines; the first line when the words straddle a break.</summary>
-        static List<LineRectangled> WordRects(RichTextComponent rc, string[] find, double offX, double offY)
-        {
-            var rects = new List<LineRectangled>();
-            if (rc.Lines == null) return rects;
-            foreach (TextLine line in rc.Lines)
-            {
-                if (line?.Text == null) continue;
-                foreach (var (start, len) in Occurrences(line.Text, find))
-                {
-                    double x0 = rc.Font.GetTextExtents(line.Text.Substring(0, start)).XAdvance;
-                    double w = rc.Font.GetTextExtents(line.Text.Substring(start, len)).XAdvance;
-                    rects.Add(new LineRectangled(offX + line.Bounds.X + x0, offY + line.Bounds.Y, w, line.Bounds.Height));
-                }
-            }
-            if (rects.Count == 0 && rc.BoundsPerLine.Length > 0)
-            {
-                var b = rc.BoundsPerLine[0];
-                rects.Add(new LineRectangled(offX + b.X, offY + b.Y, b.Width, b.Height));
-            }
-            return rects;
-        }
-
         public override void OnRenderGUI(float deltaTime)
         {
+            if (pendingHit != null)
+            {
+                if (waitForRender) waitForRender = false;
+                else
+                {
+                    var hit = pendingHit;
+                    pendingHit = null;
+                    if (pendingHandbook.IsOpened())
+                    {
+                        if (moveIndex) MoveNextToHandbook();
+                        Locate(pendingHandbook.SingleComposer, hit);
+                    }
+                }
+            }
             base.OnRenderGUI(deltaTime);
             if (highlightIn == null) return;
             if (capi.ElapsedMilliseconds > highlightUntil) { highlightIn = null; return; }
 
-            whiteTex ??= WhiteTexture(capi);
+            whiteTex ??= SolidTexture(capi, 1, 1, 1);
             ElementBounds clip = highlightIn.Bounds.ParentBounds;
-            float pulse = 0.3f + 0.2f * (float)Math.Sin(capi.ElapsedMilliseconds / 120.0);
-            var color = new Vec4f(HighlightColor.X, HighlightColor.Y, HighlightColor.Z, pulse);
+            // The marker is drawn over the page. Leave the glyphs and their background untouched.
+            float pulse = 0.78f + 0.22f * (float)Math.Sin(capi.ElapsedMilliseconds / 120.0);
+            var color = new Vec4f(pulse, 0.75f * pulse, 0.25f * pulse, pulse);
+            double edge = Math.Max(1, Math.Round(RuntimeEnv.GUIScale));
             foreach (var r in highlightRects)
             {
-                double x = highlightIn.Bounds.renderX + r.X - 2, y = highlightIn.Bounds.renderY + r.Y - 1;
-                double w = r.Width + 4, h = r.Height + 2;
+                double x = highlightIn.Bounds.renderX + r.X - 2 * edge;
+                double y = highlightIn.Bounds.renderY + r.Y - edge;
+                double w = r.Width + 4 * edge, h = r.Height + 3 * edge;
+                DrawEdge(x, y, w, edge);
+                DrawEdge(x, y + h - 2 * edge, w, 2 * edge);
+                DrawEdge(x, y + edge, edge, r.Height);
+                DrawEdge(x + w - edge, y + edge, edge, r.Height);
+            }
+
+            void DrawEdge(double x, double y, double w, double h)
+            {
                 if (clip != null)
                 {
-                    // Keep the glow inside the handbook's text area.
+                    // Keep the marker inside the handbook's text area.
                     double cx = clip.renderX, cy = clip.renderY, cr = cx + clip.OuterWidth, cb = cy + clip.OuterHeight;
                     double x2 = Math.Min(x + w, cr), y2 = Math.Min(y + h, cb);
                     x = Math.Max(x, cx); y = Math.Max(y, cy);
                     w = x2 - x; h = y2 - y;
-                    if (w <= 0 || h <= 0) continue;
+                    if (w <= 0 || h <= 0) return;
                 }
                 capi.Render.Render2DTexturePremultipliedAlpha(whiteTex.TextureId, x, y, w, h, 60, color);
             }
         }
 
-        internal static LoadedTexture WhiteTexture(ICoreClientAPI capi)
+        internal static LoadedTexture SolidTexture(ICoreClientAPI capi, double red, double green, double blue)
         {
             using var surface = new ImageSurface(Format.Argb32, 4, 4);
             using var ctx = new Context(surface);
-            ctx.SetSourceRGBA(1, 1, 1, 1);
+            ctx.SetSourceRGB(red, green, blue);
             ctx.Paint();
             var tex = new LoadedTexture(capi);
             capi.Gui.LoadOrUpdateCairoTexture(surface, false, ref tex);
@@ -469,11 +501,12 @@ namespace SignalsLink.src.signals.handbook
     /// </summary>
     public class ResultListElement : GuiElement
     {
+        internal int Selected { get; set; } = -1;
         readonly Action<int> onClick;
         readonly CairoFont titleFont = CairoFont.WhiteSmallishText().WithWeight(FontWeight.Bold);
-        readonly CairoFont textFont = CairoFont.WhiteSmallText().WithColor(new[] { 0.85, 0.8, 0.73, 1.0 });
+        readonly CairoFont textFont = CairoFont.WhiteSmallText();
         readonly List<(double top, double bottom)> items = new List<(double, double)>();
-        LoadedTexture texture, whiteTex;
+        LoadedTexture texture, hoverTex;
         const double Pad = 6, Gap = 4;
 
         public ResultListElement(ICoreClientAPI capi, ElementBounds bounds, Action<int> onClick) : base(capi, bounds)
@@ -518,6 +551,17 @@ namespace SignalsLink.src.signals.handbook
 
             using var surface = new ImageSurface(Format.Argb32, (int)Math.Ceiling(Math.Max(width, 1)), h);
             using var ctx = new Context(surface);
+            // Bake selection into the same texture as the text, including after moving the dialog.
+            if (Selected >= 0 && Selected < items.Count)
+            {
+                var (top, bottom) = items[Selected];
+                ctx.SetSourceRGBA(0.95, 0.63, 0.14, 0.32);
+                ctx.Rectangle(0, top, width, bottom - top);
+                ctx.Fill();
+                ctx.SetSourceRGBA(1, 0.78, 0.28, 1);
+                ctx.Rectangle(0, top, scaled(3), bottom - top);
+                ctx.Fill();
+            }
             foreach (var (tl, sl) in layout)
             {
                 foreach (TextLine line in sl)
@@ -550,25 +594,40 @@ namespace SignalsLink.src.signals.handbook
             return y;
         }
 
-        int ItemAt(int mouseX, int mouseY)
+        internal static int RowAt(IReadOnlyList<(double top, double bottom)> rows, double y)
         {
-            if (!IsPositionInside(mouseX, mouseY)) return -1;
-            double y = mouseY - Bounds.absY;
-            for (int i = 0; i < items.Count; i++) if (y >= items[i].top && y < items[i].bottom) return i;
+            for (int i = 0; i < rows.Count; i++)
+                if (y >= rows[i].top && y < rows[i].bottom) return i;
             return -1;
         }
+
+        int ItemAt(int mouseX, int mouseY)
+        {
+            var clip = InsideClipBounds;
+            if (clip != null && (mouseX < clip.renderX || mouseX >= clip.renderX + clip.OuterWidth ||
+                mouseY < clip.renderY || mouseY >= clip.renderY + clip.OuterHeight)) return -1;
+            if (mouseX < Bounds.renderX || mouseX >= Bounds.renderX + Bounds.InnerWidth) return -1;
+            return RowAt(items, mouseY - Bounds.renderY);
+        }
+
+        public override bool IsPositionInside(int x, int y) => ItemAt(x, y) >= 0;
 
         public override void RenderInteractiveElements(float deltaTime)
         {
             if (texture.TextureId == 0) return;
             int hover = ItemAt(api.Input.MouseX, api.Input.MouseY);
-            if (hover >= 0)
-            {
-                whiteTex ??= HandbookIndexDialog.WhiteTexture(api);
-                var (top, bottom) = items[hover];
-                api.Render.Render2DTexturePremultipliedAlpha(whiteTex.TextureId, Bounds.renderX, Bounds.renderY + top, Bounds.InnerWidth, bottom - top, 45, new Vec4f(1f, 1f, 1f, 0.08f));
-            }
+            MouseOverCursor = hover >= 0 ? "linkselect" : null;
+            if (hover >= 0 && hover != Selected) DrawHover(hover);
             api.Render.Render2DTexturePremultipliedAlpha(texture.TextureId, Bounds.renderX, Bounds.renderY, texture.Width, texture.Height);
+        }
+
+        void DrawHover(int index)
+        {
+            // Keep the tint in the background texture so the text pass stays white.
+            hoverTex ??= HandbookIndexDialog.SolidTexture(api, 0.46, 0.31, 0.14);
+            var (top, bottom) = items[index];
+            api.Render.Render2DTexturePremultipliedAlpha(hoverTex.TextureId, Bounds.renderX, Bounds.renderY + top,
+                Bounds.InnerWidth, bottom - top, 50);
         }
 
         public override void OnMouseDownOnElement(ICoreClientAPI api, MouseEvent args)
@@ -585,7 +644,7 @@ namespace SignalsLink.src.signals.handbook
         {
             base.Dispose();
             texture?.Dispose(); texture = null;
-            whiteTex?.Dispose(); whiteTex = null;
+            hoverTex?.Dispose(); hoverTex = null;
         }
     }
 }
