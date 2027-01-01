@@ -3,9 +3,12 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
+    <DefineConstants>$(DefineConstants);SIGNALSTUBES</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Same folds in a standalone Tubes installation, without a runtime dependency on SignalsLink. -->
+    <Compile Include="../SignalsLink/src/signals/handbook/FoldComponent.cs" Link="src/handbook/FoldComponent.cs" />
     <Reference Include="Newtonsoft.Json">
       <HintPath>..\..\..\..\..\VintageStory\1.22\Lib\Newtonsoft.Json.dll</HintPath>
     </Reference>

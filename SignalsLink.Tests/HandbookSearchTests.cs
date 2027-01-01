@@ -89,10 +89,28 @@ public class HandbookSearchTests
     [InlineData("SignalsLink", "signalslink:block-handbooktext-hosejunction", "keep 5", "hosejunction-example")]
     [InlineData("SignalsLink", "signalslink:block-handbooktext-chunkanchor", "zásobníku", "anchor-sleep")]
     [InlineData("SignalsLink", "signalslink:block-handbooktext-igniter", "firepitReady", "igniter-firepit")]
+    [InlineData("SignalsTubes", "signalstubes:usageinfo-signalstubes-text", "mřížku", "tubes-first")]
+    [InlineData("SignalsTubes", "signalstubes:block-handbooktext-tubecopier", "source 2", "copier-auto")]
+    [InlineData("SignalsMachines", "signalsmachines:block-handbooktext-craftingmachine", "source 10", "machine-transfer")]
+    [InlineData("SignalsMachines", "signalsmachines:block-handbooktext-craftingmachine", "označené A", "machine-controller")]
     [InlineData("SignalsLink.YTT", "signalslinkytt:usageinfo-signalslinkytt-text", "boxcar", "train-cargo")]
+    [InlineData("SignalsLink.YTT", "signalslinkytt:block-handbooktext-signalman", "when 2", "signalman-unload")]
+    [InlineData("SignalsLink.YTT", "signalslinkytt:item-handbooktext-traintaxiticket", "přivolání", "ticket-summon")]
+    [InlineData("SignalsLink.EP", "signalslinkep:block-handbooktext-epmeter", "přebytku", "ep-balance")]
+    [InlineData("SignalsLink.EP", "signalslinkep:usageinfo-signalslinkep-text", "útlumem 11", "ep-charge")]
+    [InlineData("SignalsLink.EP", "signalslinkep:usageinfo-signalslinkep-text", "hamr kovadliny", "ep-first")]
+    [InlineData("SignalsTubes", "signalstubes:block-handbooktext-imprinter", "zamknout kopírování", "imprint-locks")]
+    [InlineData("SignalsTubes", "signalstubes:block-handbooktext-imprinter", "skrýt schéma", "imprint-locks")]
+    [InlineData("SignalsTubes", "signalstubes:block-handbooktext-imprinter", "dvojklikem", "imprint-view")]
+    [InlineData("SignalsMachines", "signalsmachines:block-handbooktext-craftingmachine", "pinu 7 na vstup A", "machine-controller")]
+    [InlineData("SignalsLink", "signalslink:handbooktext-vanilla-bucket", "liquidLitres 10", "bucket-take")]
+    [InlineData("SignalsLink", "signalslink:handbooktext-vanilla-boiler", "target firepit", "boiler-fuel")]
+    [InlineData("SignalsLink", "signalslink:handbooktext-vanilla-condenser", "source 2", "condenser-drain")]
+    [InlineData("SignalsLink", "signalslink:block-handbooktext-yardtile", "uhlí koks", "yard-goods")]
+    [InlineData("SignalsLink", "signalslink:block-handbooktext-managedchute", "hromadu uhlí", "chute-piles")]
     public void ExamplesAreIndexedUnderTheirOwnSection(string mod, string key, string query, string id)
     {
-        var hits = Search(Read(Czech(mod)[key]), HandbookIndexDialog.Norm(query).Split(' '));
+        var hits = Search(Read(Czech(mod)[key], true), HandbookIndexDialog.Norm(query).Split(' '));
         Assert.Contains(hits, hit => hit.Section.Path.LastOrDefault() == id);
     }
 
@@ -210,6 +228,95 @@ public class HandbookSearchTests
     }
 
     [Fact]
+    public void BarrelInstructionsProvideSeparatePapersForChuteAndValve()
+    {
+        var page = Czech("SignalsLink")["signalslink:handbooktext-vanilla-barrel"];
+        var items = Tags(VtmlParser.Tokenize(null, page), "sl-fold")
+            .Single(t => FoldComponent.GetSectionId(t) == "barrel-items");
+        var papers = Tags(VtmlParser.Tokenize(null, FoldComponent.ToVtml(items)), "sl-code")
+            .Select(t => CodeBlockComponent.PlainText(CodeBlockComponent.ExtractLines(t))).ToArray();
+        Assert.Equal(2, papers.Length);
+        Assert.Contains("target 1", papers[0]);
+        Assert.DoesNotContain("water", papers[0]);
+        Assert.Contains("inventoryAny game:log-placed-*", papers[1]);
+        Assert.Empty(BlockBehaviorPaperConditions.FindErrors(papers[0], new src.signals.managedchute.BEManagedChute()));
+        Assert.Empty(BlockBehaviorPaperConditions.FindErrors(papers[1], new src.signals.hose.BlockEntityHoseValve()));
+    }
+
+    [Fact]
+    public void VanillaPatchesAndCzechPagesMatch()
+    {
+        const string prefix = "signalslink:handbooktext-vanilla-";
+        var path = Path.Combine(AppContext.BaseDirectory, "../../../..", "SignalsLink", "assets",
+            "signalslink", "patches", "vanilla_handbook.json");
+        using var patches = JsonDocument.Parse(File.ReadAllText(path));
+        var keys = new HashSet<string>();
+        var targets = new HashSet<(string, string)>();
+        foreach (var patch in patches.RootElement.EnumerateArray())
+        {
+            Assert.True(targets.Add((patch.GetProperty("file").GetString(), patch.GetProperty("path").GetString())));
+            var value = patch.GetProperty("value");
+            if (value.ValueKind == JsonValueKind.Object && value.TryGetProperty("handbook", out var book)) value = book;
+            if (value.ValueKind == JsonValueKind.Object && value.TryGetProperty("extraSections", out var sections)) value = sections;
+            if (value.ValueKind == JsonValueKind.Array) value = value[0];
+            keys.Add(value.GetProperty("text").GetString());
+        }
+        Assert.Equal(Czech("SignalsLink").Keys.Where(k => k.StartsWith(prefix)).Order(), keys.Order());
+    }
+
+    [Fact]
+    public void BucketFiltersWorkOnSeparatePapers()
+    {
+        var page = Czech("SignalsLink")["signalslink:handbooktext-vanilla-bucket"];
+        var take = Tags(VtmlParser.Tokenize(null, page), "sl-fold")
+            .Single(t => FoldComponent.GetSectionId(t) == "bucket-take");
+        var papers = Tags(VtmlParser.Tokenize(null, FoldComponent.ToVtml(take)), "sl-code")
+            .Select(t => CodeBlockComponent.PlainText(CodeBlockComponent.ExtractLines(t))).ToArray();
+        Assert.Equal(4, papers.Length);
+        Assert.Contains("liquidContainerEmpty", papers[0]);
+        Assert.Contains("liquidContainerFilled", papers[1]);
+        Assert.Contains("liquidLitres>=10", papers[2]);
+        Assert.Contains("liquidCode=game:waterportion", papers[3]);
+        foreach (var paper in papers)
+        {
+            Assert.Empty(BlockBehaviorPaperConditions.FindErrors(paper, new src.signals.managedchute.BEManagedChute()));
+            Assert.Empty(BlockBehaviorPaperConditions.FindErrors(paper, new src.signals.sleeve.BlockEntitySleeveDamper()));
+        }
+    }
+
+    [Fact]
+    public void VanillaBlockExamplesKeepTheirEmphasisAndCopyAsPaper()
+    {
+        const string prefix = "signalslink:handbooktext-vanilla-";
+        int count = 0;
+        foreach (var (key, page) in Czech("SignalsLink").Where(p => p.Key.StartsWith(prefix)))
+        {
+            var folds = VtmlParser.Tokenize(null, page).OfType<VtmlTagToken>().Where(t => t.Name == "sl-fold");
+            var examples = folds.SelectMany(t => Tags(VtmlParser.Tokenize(null, FoldComponent.ToVtml(t)), "sl-code"));
+            foreach (var example in examples)
+            {
+                var lines = CodeBlockComponent.ExtractLines(example);
+                Assert.Contains(lines, line => line.Bold);
+                var text = CodeBlockComponent.PlainText(lines);
+                Assert.DoesNotContain("<strong>", text);
+                Assert.NotEmpty(PaperConditionsParser.Parse(text).Blocks);
+                IPaperConditionsHost host = key[prefix.Length..] switch
+                {
+                    "firewood" or "boat" => new src.signals.manageddock.BEManagedDock(),
+                    "cokeoven" => new src.signals.sleeve.BlockEntitySleeveDamper(),
+                    "condenser" => new src.signals.hose.BlockEntityHoseValve(),
+                    "barrel" or "bucket" when text.Contains("game:water-*") => new src.signals.hose.BlockEntityHoseValve(),
+                    _ => new src.signals.managedchute.BEManagedChute()
+                };
+                var errors = BlockBehaviorPaperConditions.FindErrors(text, host);
+                Assert.True(errors.Count == 0, key + "\n" + text + "\n" + string.Join(", ", errors.Select(e => e.Reason)));
+                count++;
+            }
+        }
+        Assert.Equal(58, count);
+    }
+
+    [Fact]
     public void EveryPaperTopicHasHighlightedExamplesThatParseAfterCopy()
     {
         var page = Czech("SignalsLink")["signalslink:usageinfo-paperconditions-text"];
@@ -235,10 +342,89 @@ public class HandbookSearchTests
     }
 
     [Fact]
+    public void StandaloneTubesHidesLinkOnlyExamples()
+    {
+        var page = Czech("SignalsTubes")["signalstubes:block-handbooktext-tubecopier"];
+        var standalone = Read(page).Single(t => t.Path.LastOrDefault() == "copier-auto");
+        Assert.Contains("Start", standalone.Text);
+        Assert.DoesNotContain("target 2", standalone.Text);
+    }
+
+    [Theory]
+    [InlineData("SignalsLink.YTT", 2, 9, "ytt-wiring")]
+    [InlineData("SignalsLink.EP", 2, 0, "ep-wiring")]
+    [InlineData("SignalsTubes", 1, 2, "st-wiring")]
+    [InlineData("SignalsMachines", 3, 6, "st-wiring")]
+    public void CircuitDiagramsAndTransferPapersSurviveFoldRendering(string mod, int diagrams, int papers, string wiringTag)
+    {
+        var contents = Czech(mod).Values.Where(t => t.Contains("<sl-fold"))
+            .SelectMany(t => Tags(VtmlParser.Tokenize(null, t), "sl-fold"))
+            .SelectMany(t => VtmlParser.Tokenize(null, FoldComponent.ToVtml(t))).ToArray();
+        var wiring = Tags(contents, wiringTag).ToArray();
+        Assert.Equal(diagrams, wiring.Length);
+        foreach (var tag in wiring)
+        {
+            var labels = tag.Attributes["labels"].Split('|');
+            Assert.All(labels, label => Assert.NotEmpty(label));
+            Assert.Equal(labels.Length, tag.Attributes["tips"].Split('|').Length);
+            var positions = tag.Attributes["points"].Split('|');
+            Assert.Equal(labels.Length, positions.Distinct().Count());
+            var wires = tag.Attributes["wires"].Split('|');
+            Assert.Equal(wires.Length, tag.Attributes["values"].Split('|').Length);
+            var connected = new HashSet<int>();
+            foreach (var route in wires)
+            {
+                var ends = route.Split(',');
+                Assert.NotEqual(ends[0], ends[1]);
+                foreach (var endpoint in ends.Take(2))
+                {
+                    var i = int.Parse(endpoint);
+                    Assert.InRange(i, 0, labels.Length - 1);
+                    connected.Add(i);
+                }
+            }
+            Assert.Equal(labels.Length, connected.Count);
+            var blocks = tag.Attributes["blocks"].Split('|');
+            Assert.Equal(labels.Length, blocks.Length);
+            Assert.All(blocks, code => Assert.Contains(":", code));
+            Assert.DoesNotContain("signals:blocksource", blocks);
+            if (blocks.Contains("game:anvil-iron"))
+            {
+                Assert.Contains("signals:blocksource-north-down", blocks);
+                Assert.Contains("electricalprogressivebasics:emotor-tier1-stator", blocks);
+            }
+        }
+        var examples = Tags(contents, "sl-code").ToArray();
+        Assert.Equal(papers, examples.Length);
+        foreach (var example in examples)
+        {
+            var lines = CodeBlockComponent.ExtractLines(example);
+            Assert.Contains(lines, line => line.Bold);
+            var text = CodeBlockComponent.PlainText(lines);
+            if (mod == "SignalsLink.YTT")
+            {
+                Assert.Empty(BlockBehaviorPaperConditions.FindErrors(text, new src.signals.manageddock.BEManagedDock()));
+                var finder = new YTT.src.train.TrainCargoHolderFinder();
+                var sections = PaperConditionsParser.Parse(text).Sections;
+                Assert.NotEmpty(sections);
+                foreach (var section in sections)
+                {
+                    var train = Assert.Single(new[] { section.SourceTokens, section.TargetTokens },
+                        tokens => tokens.FirstOrDefault() == finder.Keyword);
+                    Assert.True(finder.TryParseHeader(train.Skip(1).ToArray(), null, out _), text);
+                }
+            }
+            else
+                Assert.Empty(BlockBehaviorPaperConditions.FindErrors(text, new src.signals.managedchute.BEManagedChute()));
+            Assert.NotEmpty(PaperConditionsParser.Parse(text).Blocks);
+        }
+    }
+
+    [Fact]
     public void AllCzechSectionIdsAreUniqueAndParsedByTheGame()
     {
         var ids = new HashSet<string>();
-        foreach (var mod in new[] { "SignalsLink", "SignalsLink.YTT", "SignalsMachines" })
+        foreach (var mod in new[] { "SignalsLink", "SignalsLink.YTT", "SignalsLink.EP", "SignalsMachines", "SignalsTubes" })
         foreach (string text in Czech(mod).Values.Where(t => t.Contains("<sl-fold")))
         {
             var sections = Read(text, true);

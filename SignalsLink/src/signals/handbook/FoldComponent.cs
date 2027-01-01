@@ -7,7 +7,13 @@ using Vintagestory.API.Common;
 using Vintagestory.API.Config;
 using Vintagestory.API.MathTools;
 
+#if SIGNALSTUBES
+namespace SignalsTubes.src.handbook
+#elif SIGNALSLINK_EP
+namespace SignalsLink.EP.src.handbook
+#else
 namespace SignalsLink.src.signals.handbook
+#endif
 {
     /// <summary>
     /// Rich text component for <sl-fold title="...">inner VTML</sl-fold>: a heading line with an
@@ -49,6 +55,9 @@ namespace SignalsLink.src.signals.handbook
         public const string IfTagName = "sl-if";
         readonly bool headerless;
 
+        internal static string GetSectionId(VtmlTagToken tag) =>
+            tag.Attributes.GetValueOrDefault("id") ?? tag.Attributes.GetValueOrDefault("title") ?? "";
+
         public static void Register(ICoreClientAPI api)
         {
             api.RegisterVtmlTagConverter(TagName, (capi, token, fontStack, didClickLink) => new FoldComponent(capi, token, fontStack.Peek()));
@@ -83,7 +92,7 @@ namespace SignalsLink.src.signals.handbook
             }
             token.Attributes.TryGetValue("open", out string openAttr);
             innerVtml = show ? ToVtml(token) : "";
-            SectionId = HandbookSearch.SectionId(token);
+            SectionId = GetSectionId(token);
             stateKey = token.Attributes.ContainsKey("id") ? SectionId : title + "|" + innerVtml.GetHashCode();
             if (headerless) open = show;
             else if (!openState.TryGetValue(stateKey, out open)) open = openAttr == "true";

@@ -37,9 +37,6 @@ namespace SignalsLink.src.signals.handbook
 
         internal record Row(string Text, CairoFont Font, double X, double Y, double Height);
 
-        internal static string SectionId(VtmlTagToken tag) =>
-            tag.Attributes.GetValueOrDefault("id") ?? tag.Attributes.GetValueOrDefault("title") ?? "";
-
         // Each fold owns only its direct content. A conditional is transparent when enabled.
         internal static List<Section> Parse(string page, string title, VtmlToken[] tokens, System.Func<string, bool> enabled)
         {
@@ -63,7 +60,7 @@ namespace SignalsLink.src.signals.handbook
                         {
                             case FoldComponent.TagName:
                                 Visit(tag.ChildElements, heading + " › " + tag.Attributes.GetValueOrDefault("title"),
-                                    [.. path, SectionId(tag)]);
+                                    [.. path, FoldComponent.GetSectionId(tag)]);
                                 body.Append('\n');
                                 break;
                             case FoldComponent.IfTagName:

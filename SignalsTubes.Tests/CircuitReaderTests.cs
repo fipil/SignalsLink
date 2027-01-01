@@ -106,6 +106,40 @@ public class CircuitReaderTests
     }
 
     [Fact]
+    public void HandbookParchmentControllerKeepsDoorAndDriveInputsIndependent()
+    {
+        var w = new World();
+        var machine = w.Put("signalsmachines:craftingmachine-north", 0, 8);
+        var a = w.Put("signals:blockdelay-north-down-3", 1, 2, ("value", "3"));
+        var b = w.Put("signals:blockdelay-north-down-3", 2, 2, ("value", "3"));
+        var resistor = w.Put("signals:blockresistor-13-north-down", 3, 2, ("value", "13"));
+        // Handbook pins are numbered from one. The resistor is part of the imprinted circuit.
+        w.Wire(machine, 6, a, 0).Wire(a, 1, machine, 1).Wire(a, 1, machine, 2)
+            .Wire(a, 1, resistor, 0).Wire(resistor, 1, machine, 3)
+            .Wire(machine, 7, b, 0).Wire(b, 1, machine, 4).Wire(b, 1, machine, 5);
+        var result = CircuitReader.Read(w, machine, reservedPins: Enumerable.Range(0, 6).ToHashSet());
+        Assert.True(result.Ok);
+        var program = CircuitSimplifier.Simplify(result.Program);
+        var sim = new CircuitSimulator(program);
+        Check(0, 15, 0, 0, 0, 15, 15);
+        Check(0, 0, 0, 0, 0, 0, 0);
+        Check(15, 0, 15, 15, 2, 0, 0);
+        Check(0, 0, 0, 0, 0, 0, 0);
+
+        void Check(byte run, byte exchange, params byte[] expected)
+        {
+            sim.SetInput(6, run);
+            sim.SetInput(7, exchange);
+            for (int step = 0; step < 8; step++)
+            {
+                sim.Step();
+                Assert.InRange(sim.GetOutput(3), (byte)0, (byte)2);
+            }
+            Assert.Equal(expected, Enumerable.Range(1, 5).Select(sim.GetOutput));
+        }
+    }
+
+    [Fact]
     public void ResistorsPassThroughsAndSavedDelayStateAreRead()
     {
         var (w, socket) = Socket();

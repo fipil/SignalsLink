@@ -12,6 +12,7 @@
     than crashed into. See manageddock-design.md.
   -->
   <ItemGroup>
+    <Compile Include="../SignalsTubes/src/handbook/WiringComponent.cs" Link="src/handbook/WiringComponent.cs" />
     <Reference Include="cairo-sharp">
       <HintPath>..\..\..\..\..\VintageStory\1.22\Lib\cairo-sharp.dll</HintPath>
       <Private>False</Private>

@@ -42,6 +42,10 @@ namespace SignalsLink.EP.src
 
         public override void StartClientSide(ICoreClientAPI api)
         {
+            // The index needs Link's fold converter. Tubes supplies the standalone fallback when present.
+            if (!api.ModLoader.IsModEnabled("signalslink") && !api.ModLoader.IsModEnabled("signalstubes"))
+                handbook.FoldComponent.Register(api);
+            SignalsHandbook.WiringComponent.Register(api, "ep-wiring");
             this.clientApi = api;
             api.World.Logger.EntryAdded += OnClientLogEntry;
 

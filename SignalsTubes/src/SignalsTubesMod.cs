@@ -17,7 +17,13 @@ namespace SignalsTubes.src
 {
     public class SignalsTubesMod : ModSystem
     {
-        public override void StartClientSide(ICoreClientAPI api) => ImprinterNetwork.StartClient(api);
+        public override void StartClientSide(ICoreClientAPI api)
+        {
+            ImprinterNetwork.StartClient(api);
+            // Link must own the global fold converter when installed so its index can open sections.
+            if (!api.ModLoader.IsModEnabled("signalslink")) handbook.FoldComponent.Register(api);
+            SignalsHandbook.WiringComponent.Register(api, "st-wiring");
+        }
         public override void StartServerSide(ICoreServerAPI api) => ImprinterNetwork.StartServer(api);
 
         public override void Start(ICoreAPI api)

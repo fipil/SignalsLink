@@ -94,6 +94,7 @@ namespace SignalsLink.YTT.src
 
         public override void StartClientSide(ICoreClientAPI api)
         {
+            SignalsHandbook.WiringComponent.Register(api, "ytt-wiring");
             base.StartClientSide(api);
 
             taxiClient = api.Network.RegisterChannel(TaxiChannel)

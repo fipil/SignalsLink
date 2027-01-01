@@ -58,5 +58,395 @@
         "value": { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-beehive" },
         "file": "orekiwoofsbeehives:blocktypes/beehive.json",
         "dependsOn": [{ "modid": "orekiwoofsbeehives" }]
+    },
+    {
+        "op": "addmerge",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-bucket" } ] } },
+        "file": "game:blocktypes/wood/bucket.json"
+    },
+    {
+        "op": "addmerge",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-boiler" } ] } },
+        "file": "game:blocktypes/metal/verticalboiler.json"
+    },
+    {
+        "op": "addmerge",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-condenser" } ] } },
+        "file": "game:blocktypes/metal/condenser.json"
+    },
+    {
+        "op": "addmerge",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-chest" } ] } },
+        "file": "game:blocktypes/wood/chest.json"
+    },
+    {
+        "op": "addmerge",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-chest" } ] } },
+        "file": "game:blocktypes/reed/reedchest.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-crate" } ],
+        "file": "game:blocktypes/wood/woodtyped/crate.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-vessel" } ],
+        "file": "game:blocktypes/clay/fired/storagevessel.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-quern" } ],
+        "file": "game:blocktypes/stone/quern.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-trough" } ],
+        "file": "game:blocktypes/wood/trough-small.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-trough" } ],
+        "file": "game:blocktypes/wood/trough-large.json"
+    },
+    {
+        "op": "addmerge",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-forge" } ] } },
+        "file": "game:blocktypes/stone/generic/forge.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-anvil" } ],
+        "file": "game:blocktypes/metal/anvil.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-hammer" } ],
+        "file": "game:blocktypes/mechanics/helvehammerbase.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-hammer" } ],
+        "file": "game:itemtypes/part/helvehammer.json"
+    },
+    {
+        "op": "addmerge",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-bloom" } ] } },
+        "file": "game:itemtypes/resource/ironbloom.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-door" } ],
+        "file": "game:blocktypes/wood/woodtyped/door.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-door" } ],
+        "file": "game:blocktypes/metal/door.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-door" } ],
+        "file": "game:blocktypes/metal/door-metal.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-trapdoor" } ],
+        "file": "game:blocktypes/wood/woodtyped/trapdoor.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-trapdoor" } ],
+        "file": "game:blocktypes/metal/trapdoor.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-boat" } ],
+        "file": "game:itemtypes/utility/boat.json"
+    },
+    {
+        "op": "addmerge",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-paper" } ] } },
+        "file": "game:itemtypes/lore/paper.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-grain" } ],
+        "file": "game:itemtypes/food/grain.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-bowl" } ],
+        "file": "game:blocktypes/clay/fired/bowl.json"
+    },
+    {
+        "op": "addmerge",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-sealant" } ] } },
+        "file": "game:itemtypes/resource/fat-rendered.json"
+    },
+    {
+        "op": "addmerge",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-sealant" } ] } },
+        "file": "game:itemtypes/resource/beeswax.json"
+    },
+    {
+        "op": "addmerge",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-rot" } ] } },
+        "file": "game:itemtypes/resource/rot.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-mash" } ],
+        "file": "game:itemtypes/resource/pressedmash.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections/-",
+        "value": { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-charcoal" },
+        "file": "game:itemtypes/resource/charcoal.json"
+    },
+    {
+        "op": "addmerge",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-coke" } ] } },
+        "file": "game:itemtypes/resource/coke.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributesByType/*-temporal/handbook",
+        "value": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-temporal" } ] },
+        "file": "game:itemtypes/resource/gear.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-ingots" } ],
+        "file": "game:itemtypes/resource/ingot.json"
+    },
+    {
+        "op": "addmerge",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-firewood" } ] } },
+        "file": "game:itemtypes/resource/firewood.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-wood" } ],
+        "file": "game:itemtypes/resource/plank.json"
+    },
+    {
+        "op": "addmerge",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-wood" } ] } },
+        "file": "game:itemtypes/resource/stick.json"
+    },
+    {
+        "op": "addmerge",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-wood" } ] } },
+        "file": "game:itemtypes/resource/firewood-aged.json"
+    },
+    {
+        "op": "addmerge",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-wood" } ] } },
+        "file": "game:itemtypes/resource/bamboostakes.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-brick" } ],
+        "file": "game:itemtypes/resource/rawbrick.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-brick" } ],
+        "file": "game:itemtypes/resource/burnedbrick.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-brick" } ],
+        "file": "game:itemtypes/resource/refractorybrick.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-brick" } ],
+        "file": "game:itemtypes/resource/stonebrick.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-tiles" } ],
+        "file": "game:itemtypes/resource/tile-clay-raw.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-tiles" } ],
+        "file": "game:itemtypes/resource/tile-clay-fired.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-tiles" } ],
+        "file": "game:itemtypes/resource/tile-stone.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-tiles" } ],
+        "file": "game:itemtypes/resource/shingle.json"
+    },
+    {
+        "op": "addmerge",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-tiles" } ] } },
+        "file": "game:itemtypes/resource/thatch.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-metal" } ],
+        "file": "game:itemtypes/part/bracket.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-metal" } ],
+        "file": "game:itemtypes/part/rod.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-metal" } ],
+        "file": "game:itemtypes/resource/metalplate.json"
+    },
+    {
+        "op": "addmerge",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-fiber" } ] } },
+        "file": "game:itemtypes/resource/flaxfibers.json"
+    },
+    {
+        "op": "addmerge",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-fiber" } ] } },
+        "file": "game:itemtypes/resource/flaxtwine.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-fiber" } ],
+        "file": "game:itemtypes/resource/cloth.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-fiber" } ],
+        "file": "game:itemtypes/resource/leather.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-fiber" } ] } },
+        "file": "game:itemtypes/resource/sail.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-fiber" } ] } },
+        "file": "game:itemtypes/part/sail-large.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-stone" } ],
+        "file": "game:itemtypes/resource/stone.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributes/handbook/extraSections",
+        "value": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-stone" } ],
+        "file": "game:itemtypes/resource/stone-coral.json"
+    },
+    {
+        "op": "addmerge",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-stone" } ] } },
+        "file": "game:blocktypes/soil/peatbrick.json"
+    },
+    {
+        "op": "addmerge",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-animal" } ] } },
+        "file": "game:itemtypes/resource/fat.json"
+    },
+    {
+        "op": "addmerge",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-animal" } ] } },
+        "file": "game:itemtypes/resource/honeycomb.json"
+    },
+    {
+        "op": "addmerge",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-animal" } ] } },
+        "file": "game:itemtypes/resource/bone.json"
+    },
+    {
+        "op": "addmerge",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-plants" } ] } },
+        "file": "game:itemtypes/resource/plantdebris.json"
+    },
+    {
+        "op": "addmerge",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-plants" } ] } },
+        "file": "game:itemtypes/resource/catttailtops.json"
+    },
+    {
+        "op": "addmerge",
+        "path": "/attributes",
+        "value": { "handbook": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-piles-plants" } ] } },
+        "file": "game:itemtypes/resource/papyrustops.json"
+    },
+    {
+        "op": "add",
+        "path": "/attributesByType/*-rusty/handbook",
+        "value": { "extraSections": [ { "title": "signalslink:handbooktitle-automation", "text": "signalslink:handbooktext-vanilla-rusty" } ] },
+        "file": "game:itemtypes/resource/gear.json"
     }
 ]
