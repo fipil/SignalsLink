@@ -78,7 +78,7 @@
     <strong>První měření.</strong> Na x, y a z přiveďte třeba 3, 2 a 3. Je-li některý rozměr nulový, senzor neměří. Na Nastavení výstupu 1 přiveďte 1 a na Výstupu 1 přečtěte počet bytostí. Čísla v nadpisech níže určují režim měření.<br>
     <sl-fold id="entity-count" title="1–2 • Počet a kategorie">
     <strong>1 – Počet</strong> – při 15 a více bytostech hlásí 15.<br>
-    <strong>2 – Kategorie</strong> – spojuje kódy všech přítomných druhů (bitové OR). Hráč má kód 1, zvíře 2, divoké zvíře 3 a stvoření 4. Výsledek 3 může znamenat divoké zvíře i kombinaci hráče a zvířete. Pro rozlišení použijte režim 6.
+    <strong>2 – Kategorie</strong> – spojuje kódy všech přítomných druhů (bitové OR). Hráč má kód 1, zvíře 2, divoké zvíře 3 a stvoření 4. Výsledek 3 může znamenat divoké zvíře i kombinaci hráče a zvířete. Pro rozlišení použijte režim 6. Ochočený los patří mezi zvířata (2).
     </sl-fold>
     <sl-fold id="entity-state" title="3–6 • Život, pohlaví, věk a druh">
     Pokud se hodnoty sledovaných bytostí liší, výstup je 15.<br>
@@ -280,24 +280,23 @@
     game:resin</sl-code>
     Použijete-li <strong>when</strong>, musí být ve všech hlavičkách. Vybraná sekce pracuje trvale. Při 0 se nic nepřenáší. U <a href="handbook://block-signalslink:blocksensor-off-fwd-north-down">senzoru bloků</a> vybírá Vstup režim měření a <strong>when</strong> nelze použít.
     </sl-fold>
-    <sl-fold id="paper-code" title="Kód předmětu, vzory a vyloučení">
+    <sl-fold id="paper-code" title="Kód předmětu, vzory a negace">
     Každý příklad je samostatný pergamen pro <a href="handbook://block-signalslink:managedchute-north-down">trubku</a> mezi truhlami. Na Vstup přiveďte 15.<br>
-    <strong>Přesný kód</strong> – přenášet jen pryskyřici.<br>
+    <strong>Přesný kód</strong> – ze směsi měděných a cínových ingotů přenese trubka jen cínové.<br>
     <sl-code>
-    <strong>game:resin</strong></sl-code>
-    <strong>Hvězdička</strong> nahradí libovolný počet znaků. Přenášet všechny ingoty kromě měděných. Oba řádky patří do jednoho bloku.<br>
+    <strong>game:ingot-tin</strong></sl-code>
+    <strong>Hvězdička</strong> nahradí libovolný počet znaků. Tento pergamen přenáší ingoty všech kovů.<br>
     <sl-code>
-    <strong>game:ingot-*</strong><br>
-    <strong>!game:ingot-copper</strong></sl-code>
+    <strong>game:ingot-*</strong></sl-code>
     <strong>Otazník</strong> nahradí jeden znak. Tento vzor odpovídá například <strong>game:ingot-iron</strong>.<br>
     <sl-code>
     <strong>game:ingot-ir?n</strong></sl-code>
     <strong>Regulární výraz</strong> začíná znakem @. Přenášet jen dubové a javorové klády.<br>
     <sl-code>
     <strong>@^game:log-placed-(oak|maple)-.*$</strong></sl-code>
-    <strong>Vykřičník</strong> obrátí podmínku. Samotné <strong>*</strong> připustí jakýkoli předmět. Tady trubka přenese všechno kromě pryskyřice.<br>
+    <strong>Vykřičník</strong> obrátí podmínku. První řádek vybírá klacky. Druhý povolí přenos jen tehdy, když ve zdrojové truhle není žádná pryskyřice.<br>
     <sl-code>
-    <strong>*</strong><br>
+    <strong>game:stick</strong><br>
     <strong>!game:resin</strong></sl-code>
     </sl-fold>
     <sl-fold id="paper-attributes" title="Atributy předmětu a stohu">
@@ -509,7 +508,8 @@
     game:fruit-*<br>
     <br>
     in target<br>
-    game:fruit-*<br>
+    game:pressedmash-*<br>
+    juiceableLitresLeft&gt;=0.01<br>
     !isPressing<br>
     <strong>do press</strong></sl-code>
     <strong>do release</strong> – na druhou <a href="handbook://block-signalslink:managedchute-north-down">trubku</a> z horní části lisu do truhly dejte tento pergamen. Jakmile zbývá méně než 0,01 litru šťávy, šroub se povolí a trubka může odebrat výlisky.<br>
@@ -802,7 +802,7 @@
     Slot 2 je kapalina. Řádek <strong>target 2 ifEmpty</strong> dovolí nalít 50 litrů jen tehdy, když v sudu ještě žádná kapalina není.<br>
     </sl-fold>
     <sl-fold id="barrel-items" title="Jak vložit předměty">
-    Na tanin potřebujete dvě zařízení a dva pergameny. Na Vstup obou zařízení přiveďte 15.<br>
+    Na 50 litrů slabého taninu připravte do prázdné truhly pět dubových nebo pět akátových klád. Filtr přijímá i jiné dřevo, proto do truhly další klády nedávejte. Na Vstup obou zařízení přiveďte 15.<br>
     <strong>1. Klády.</strong> <a href="handbook://block-signalslink:managedchute-north-down">Trubku</a> namiřte z truhly s kládami do sudu. Tento pergamen je pošle do slotu 1 pro předměty.<br><sl-code>
     game:log-placed-*<br>
     <strong>target 1</strong></sl-code>
@@ -839,10 +839,11 @@
     <sl-fold id="press-squeeze" title="Jak lisovat">
     Na pergamenu <a href="handbook://block-signalslink:managedchute-north-down">trubky</a>, která plní horní část lisu ovocem, nechte za plnicím blokem prázdný řádek a přidejte tento blok.<br><sl-code>
     in target<br>
-    game:fruit-*<br>
+    game:pressedmash-*<br>
+    juiceableLitresLeft&gt;=0.01<br>
     <strong>!isPressing</strong><br>
     <strong>do press</strong></sl-code>
-    Jakmile je v lisu ovoce a šroub není zatažený, zařízení ho zatáhne a lisování začne.<br>
+    Lis vložené ovoce hned změní na drť (<strong>game:pressedmash-*</strong>). Jakmile trubka nemá další ovoce k vložení, zatáhne šroub.<br>
     </sl-fold>
     <sl-fold id="press-release" title="Jak povolit lis a vybrat hmotu">
     Druhá <a href="handbook://block-signalslink:managedchute-north-down">trubka</a> vede z horního bloku lisu do truhly. Papír:<br><sl-code>
@@ -1051,14 +1052,14 @@
     <sl-code>
     game:ingot-copper<br>
     <strong>temperature&gt;800</strong></sl-code>
-    Chcete vyrobit plát? Místo truhly namiřte trubku na <a href="handbook://block-anvil-iron">kovadlinu</a> a přenášejte dva kovatelné ingoty najednou.
+    Chcete vyrobit plát? Z truhly veďte druhou trubku na <a href="handbook://block-anvil-iron">kovadlinu</a> a přenášejte dva kovatelné ingoty najednou.
     </sl-fold>
     </sl-fold>
 </translation>
 
 <translation key="signalslink:handbooktext-vanilla-anvil">
     <sl-fold id="auto-anvil" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
-    Pro měděný plát namiřte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> z <a href="handbook://block-forge">výhně</a> na kovadlinu. Přiložte tento pergamen a na Vstup přiveďte 15. Trubka počká na dva kovatelné ingoty a prázdnou kovadlinu. Recept na plát vybere sama.<br>
+    Pro měděný plát veďte jednu <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> z <a href="handbook://block-forge">výhně</a> do truhly a druhou z truhly na kovadlinu. Na Vstup obou přiveďte 15. Na první dejte <a href="handbook://block-forge">filtr pro horké ingoty</a>, na druhou tento pergamen. Trubka počká na dva kovatelné ingoty a prázdnou kovadlinu. Recept na plát vybere sama.<br>
     <sl-code>
     game:ingot-copper<br>
     <strong>amount 2</strong><br>
@@ -1071,14 +1072,14 @@
 
 <translation key="signalslink:handbooktext-vanilla-hammer">
     <sl-fold id="auto-hammer" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
-    Z <a href="handbook://block-forge">výhně</a> můžete na <a href="handbook://block-anvil-iron">kovadlinu</a> dopravit kov pomocí <a href="handbook://block-signalslink:managedchute-north-down">řízené trubky</a>. Při výrobě plátů musí dorazit dva ingoty najednou. U železné vytaveniny stačí jeden kus.<br>
+    Z <a href="handbook://block-forge">výhně</a> veďte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> do truhly a druhou z truhly na <a href="handbook://block-anvil-iron">kovadlinu</a>. Při výrobě plátů musí dorazit dva ingoty najednou. U železné vytaveniny stačí jeden kus.<br>
     Na kovadlinu namiřte <a href="handbook://block-signalslink:blocksensor-off-fwd-north-down">senzor bloků</a>. Při Vstupu 15 dejte jeho Výstup na kontrolku. Rozsvítí se, když lze kovat. Samotný signál hřídel neroztočí.<sl-if mod="signalslinkep"><br>Elektrický motor bucharu může podle tohoto signálu spínat <a href="handbook://block-signalslinkep:epswitch-off-north-down">EP vypínač</a>. Zapojení najdete v <a href="handbook://signalslinkep:usageinfo-signalslinkep">průvodci SignalsLink.EP</a>.</sl-if>
     </sl-fold>
 </translation>
 
 <translation key="signalslink:handbooktext-vanilla-bloom">
     <sl-fold id="auto-bloom" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
-    Namiřte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> z <a href="handbook://block-forge">výhně</a> na <a href="handbook://block-anvil-iron">kovadlinu</a>. Na pergamen napište následující dva řádky a na Vstup přiveďte 15. Vytavenina musí být dost horká ke kování. Trubka ji položí na kovadlinu a vybere odkování strusky.<br>
+    Jednu <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> veďte z <a href="handbook://block-forge">výhně</a> do truhly a druhou z truhly na <a href="handbook://block-anvil-iron">kovadlinu</a>. Na druhou dejte tento pergamen. Na Vstup obou přiveďte 15, až bude vytavenina dost horká. Trubka ji položí na kovadlinu a vybere odkování strusky.<br>
     <sl-code>
     <strong>game:ironbloom</strong><br>
     amount 1</sl-code>
@@ -1199,7 +1200,7 @@
     <sl-code>
     game:ingot-copper<br>
     <strong>target ground 3</strong></sl-code>
-    Pro výrobu plátů můžete ingoty posílat z <a href="handbook://block-forge">výhně</a> přímo na <a href="handbook://block-anvil-iron">kovadlinu</a>.
+    Pro výrobu plátů posílejte horké ingoty jednou trubkou z <a href="handbook://block-forge">výhně</a> do truhly a druhou na <a href="handbook://block-anvil-iron">kovadlinu</a>.
     </sl-fold>
 </translation>
 
@@ -1295,8 +1296,8 @@
     V truhle jsou špalky. Papír:<br><sl-code>
     game:log-placed-*<br>
     <strong>target 1</strong><br>
-    <strong>keep 4</strong></sl-code>
-    Slot 1 je špalek. <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> v něm udržuje čtyři špalky.<br>
+    <strong>keep 1</strong></sl-code>
+    Slot 1 je špalek. <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> vloží jeden špalek. Další přidá, až bude lože prázdné a hlava nahoře.<br>
     </sl-fold>
     <sl-fold id="chopper-head" title="Jak vyměňovat hlavu">
     V truhle je náhradní hlava. Pod blok se špalky přidejte, oddělený prázdným řádkem:<br><sl-code>

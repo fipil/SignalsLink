@@ -1,0 +1,9 @@
+<RunSettings>
+  <InProcDataCollectionRunSettings>
+    <InProcDataCollectors>
+      <InProcDataCollector friendlyName="AtlasTerminal" enabled="True"
+        assemblyQualifiedName="SignalsLink.Scenarios.TerminalProgress, SignalsLink.Scenarios, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        codebase="SignalsLink.Scenarios.dll" />
+    </InProcDataCollectors>
+  </InProcDataCollectionRunSettings>
+</RunSettings>

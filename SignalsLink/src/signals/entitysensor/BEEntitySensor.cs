@@ -305,7 +305,10 @@ namespace SignalsLink.src.signals.entitysensor
                 },
                 (byte)EntitySensorOutputConfig.LifeState => ent.Alive ? (byte)2 : (byte)1,
                 (byte)EntitySensorOutputConfig.Gender => IsMale(ent.Code) || !(EntityClassifier.IsAnimal(ent) || EntityClassifier.IsWildAnimal(ent)) ? (byte)1 : (byte)2,
-                (byte)EntitySensorOutputConfig.Age => tags.Contains("adult") || !(EntityClassifier.IsAnimal(ent) || EntityClassifier.IsWildAnimal(ent)) ? (byte)2 : (byte)1,
+                // Vanilla elk-tamed.json stores adulthood in the age variant without an adult tag.
+                (byte)EntitySensorOutputConfig.Age => tags.Contains("adult")
+                    || (EntityClassifier.IsTamedElk(ent) && ent.Properties?.Variant?["age"] == "adult")
+                    || !(EntityClassifier.IsAnimal(ent) || EntityClassifier.IsWildAnimal(ent)) ? (byte)2 : (byte)1,
                 (byte)EntitySensorOutputConfig.MaxGeneration or (byte)EntitySensorOutputConfig.MinGeneration => ent.WatchedAttributes.HasAttribute("generation") && (EntityClassifier.IsAnimal(ent) || EntityClassifier.IsWildAnimal(ent)) ? (byte)ent.WatchedAttributes.GetInt("generation") : null,
                 (byte)EntitySensorOutputConfig.MaxWeight or (byte)EntitySensorOutputConfig.MinWeight => GetWeightCategory(ent),
                 (byte)EntitySensorOutputConfig.ReproductiveState or (byte)EntitySensorOutputConfig.ReproductiveStateFlags => GetReproductiveState(ent),

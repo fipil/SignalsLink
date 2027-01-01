@@ -1,0 +1,73 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <VINTAGE_STORY Condition="'$(VINTAGE_STORY)' == ''">C:\VintageStory\1.22</VINTAGE_STORY>
+    <SignalsZip Condition="'$(SignalsZip)' == ''">C:\VintageStory\1.22Data\Mods\signals_v0.3.6-rc2.zip</SignalsZip>
+    <ScenarioMods Condition="'$(ScenarioMods)' == ''">C:\VintageStory\1.22Data\Mods</ScenarioMods>
+    <DefineConstants Condition="'$(ScenarioWood)' == 'true'">$(DefineConstants);SCENARIO_WOOD</DefineConstants>
+    <DefineConstants Condition="'$(ScenarioExtras)' == 'true'">$(DefineConstants);EXTRAS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <PackageReference Include="Pixnop.Atlas.XUnit" Version="0.16.1" />
+    <Reference Include="VintagestoryAPI" HintPath="$(VINTAGE_STORY)\VintagestoryAPI.dll" />
+    <ProjectReference Include="..\SignalsLink\SignalsLink.csproj" AdditionalProperties="SkipPublishCopy=true;SkipModPublish=true" />
+    <ProjectReference Include="..\SignalsTubes\SignalsTubes.csproj" AdditionalProperties="SkipPublishCopy=true;SkipModPublish=true" Condition="'$(ScenarioExtras)' == 'true'" />
+    <ProjectReference Include="..\SignalsMachines\SignalsMachines.csproj" AdditionalProperties="SkipPublishCopy=true;SkipModPublish=true" Condition="'$(ScenarioExtras)' == 'true'" />
+    <ProjectReference Include="..\SignalsLink.YTT\SignalsLink.YTT.csproj" AdditionalProperties="SkipPublishCopy=true;SkipModPublish=true" Condition="'$(ScenarioExtras)' == 'true'" />
+    <Reference Include="signals" HintPath="$(IntermediateOutputPath)signals\signals.dll" />
+    <Reference Include="VintagestoryLib" HintPath="$(VINTAGE_STORY)\VintagestoryLib.dll" />
+    <Reference Include="VSEssentials" HintPath="$(VINTAGE_STORY)\Mods\VSEssentials.dll" />
+    <Reference Include="VSSurvivalMod" HintPath="$(VINTAGE_STORY)\Mods\VSSurvivalMod.dll" />
+    <None Include="$(VINTAGE_STORY)\Lib\libSkiaSharp.dll" Link="libSkiaSharp.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(SignalsZip)" Link="mods\signals.zip" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\SignalsLink\assets\signalslink\lang\cs.json" Link="handbook\signalslink.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\SignalsLink.EP\assets\signalslinkep\lang\cs.json" Link="handbook\signalslinkep.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\SignalsLink.YTT\assets\signalslinkytt\lang\cs.json" Link="handbook\signalslinkytt.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\SignalsTubes\assets\signalstubes\lang\cs.json" Link="handbook\signalstubes.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\SignalsMachines\assets\signalsmachines\lang\cs.json" Link="handbook\signalsmachines.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(ScenarioExtras)' == 'true'">
+    <None Include="$(ScenarioMods)\yangtransport.zip;$(ScenarioMods)\collisionflowfields.zip;$(ScenarioMods)\evilinteractionrangehack.zip;$(ScenarioMods)\integratedmodmanager.zip;$(ScenarioMods)\orekiwoofsbeehives_v2.0.0-v1.21.0.zip" Link="mods\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(ScenarioWood)' == 'true'">
+    <None Include="$(ScenarioMods)\immersivewoodworking_1.3.6.zip" Link="mods\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="ExtractSignals" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(SignalsZip)')" Text="Set SignalsZip to the full path of a Signals mod zip. Missing $(SignalsZip)" />
+    <Unzip SourceFiles="$(SignalsZip)" DestinationFolder="$(IntermediateOutputPath)signals" Include="signals.dll" />
+  </Target>
+  <!-- Only stage the mod itself. Its normal build output also contains game DLLs and signals.dll. -->
+  <Target Name="StageSignalsLink" AfterTargets="Build">
+    <ItemGroup>
+      <ModFiles Include="..\SignalsLink\assets\**\*" />
+    </ItemGroup>
+    <RemoveDir Directories="$(TargetDir)mods\signalslink" />
+    <Copy SourceFiles="$(TargetDir)SignalsLink.dll;..\SignalsLink\modinfo.json" DestinationFolder="$(TargetDir)mods\signalslink" />
+    <Copy SourceFiles="@(ModFiles)" DestinationFiles="@(ModFiles->'$(TargetDir)mods\signalslink\assets\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <ItemGroup Condition="'$(ScenarioExtras)' == 'true'">
+      <SignalsMachinesFiles Include="..\SignalsMachines\assets\**\*" />
+    </ItemGroup>
+    <RemoveDir Condition="'$(ScenarioExtras)' == 'true'" Directories="$(TargetDir)mods\signalsmachines" />
+    <Copy Condition="'$(ScenarioExtras)' == 'true'" SourceFiles="$(TargetDir)SignalsMachines.dll;..\SignalsMachines\modinfo.json" DestinationFolder="$(TargetDir)mods\signalsmachines" />
+    <Copy Condition="'$(ScenarioExtras)' == 'true'" SourceFiles="@(SignalsMachinesFiles)" DestinationFiles="@(SignalsMachinesFiles->'$(TargetDir)mods\signalsmachines\assets\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <ItemGroup Condition="'$(ScenarioExtras)' == 'true'">
+      <SignalsTubesFiles Include="..\SignalsTubes\assets\**\*" />
+    </ItemGroup>
+    <RemoveDir Condition="'$(ScenarioExtras)' == 'true'" Directories="$(TargetDir)mods\signalstubes" />
+    <Copy Condition="'$(ScenarioExtras)' == 'true'" SourceFiles="$(TargetDir)SignalsTubes.dll;..\SignalsTubes\modinfo.json" DestinationFolder="$(TargetDir)mods\signalstubes" />
+    <Copy Condition="'$(ScenarioExtras)' == 'true'" SourceFiles="@(SignalsTubesFiles)" DestinationFiles="@(SignalsTubesFiles->'$(TargetDir)mods\signalstubes\assets\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <ItemGroup Condition="'$(ScenarioExtras)' == 'true'">
+      <SignalsLinkYTTFiles Include="..\SignalsLink.YTT\assets\**\*" />
+    </ItemGroup>
+    <RemoveDir Condition="'$(ScenarioExtras)' == 'true'" Directories="$(TargetDir)mods\signalslinkytt" />
+    <Copy Condition="'$(ScenarioExtras)' == 'true'" SourceFiles="$(TargetDir)SignalsLink.YTT.dll;..\SignalsLink.YTT\modinfo.json" DestinationFolder="$(TargetDir)mods\signalslinkytt" />
+    <Copy Condition="'$(ScenarioExtras)' == 'true'" SourceFiles="@(SignalsLinkYTTFiles)" DestinationFiles="@(SignalsLinkYTTFiles->'$(TargetDir)mods\signalslinkytt\assets\%(RecursiveDir)%(Filename)%(Extension)')" />
+  </Target>
+</Project>

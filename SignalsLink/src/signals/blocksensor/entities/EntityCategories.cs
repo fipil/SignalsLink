@@ -79,11 +79,15 @@ public static class EntityClassifier
         return MatchesPrefix(GetPath(entity), CreaturePrefixes);
     }
 
-    /// <summary>Jakékoliv zvíře (domácí i divoké).</summary>
+    internal static bool IsTamedElk(Entity entity) =>
+        entity is EntityAgent && entity.Code?.Domain == "game"
+        && GetPath(entity).StartsWith("tameddeer-", StringComparison.Ordinal);
+
+    /// <summary>Domácí a ochočená zvířata (kategorie 2).</summary>
     public static bool IsAnimal(Entity entity)
     {
         if (!(entity is EntityAgent)) return false;
-        return MatchesPrefix(GetPath(entity), AnimalPrefixes);
+        return MatchesPrefix(GetPath(entity), AnimalPrefixes) || IsTamedElk(entity);
     }
 
     /// <summary>Divoké zvíře / zvěř.</summary>

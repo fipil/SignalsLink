@@ -180,17 +180,20 @@ Platí to pro běžné podmínky kódu i pro podmínky inventáře.
 
 ## Negace
 
-Podmínku znegujete předponou `!`:
+Předpona `!` obrátí podmínku. Chcete-li ze směsi ingotů přenášet jen cínové, použijte přímo `game:ingot-tin`.
+
+U trubky mezi truhlami podmínka `!game:resin` ověřuje, že ve zdrojové truhle není žádná pryskyřice. Následující pergamen přenáší klacky až po odebrání poslední pryskyřice.
 
 ```text
+game:stick
 !game:resin
 ```
 
-Příklad: přesuň každý vybraný zdrojový předmět kromě pryskyřice.
+V měřicím bloku se kontroluje cílová truhla. Dokud v ní není pryskyřice, trubka vysílá signál 9.
 
 ```text
 !game:resin
-target 2
+output 9
 ```
 
 ## Atributy předmětů a kontextové hodnoty
@@ -357,10 +360,11 @@ in target
 - `in source` je výchozí nastavení. Označuje inventář, z něhož žlab odebírá předměty.
 - `in target` označuje inventář, do něhož žlab předměty vkládá.
 
-Pro běžné podmínky kódu, zástupných znaků, regulárních výrazů, atributů a `inventoryAny` platí:
+Při přenosu mezi inventáři se podmínky vyhodnocují podle zvoleného rozsahu.
 
-- podmínka v rozsahu zdroje filtruje právě vybraný zdrojový předmět;
-- podmínka v rozsahu cíle vyhledává odpovídající předmět nebo obsah kapaliny v cílovém inventáři.
+- Kód nebo vzor jako `game:ingot-*` vybírá ve zdroji právě přenášený předmět. V cíli hledá shodu v inventáři.
+- `inventoryAny` hledá shodu v libovolném slotu zvoleného inventáře.
+- Negovaný kód jako `!game:resin` vyžaduje, aby v celém zvoleném inventáři chyběl odpovídající předmět.
 
 Podmínky množství počítají celý inventář ve zvoleném rozsahu.
 
