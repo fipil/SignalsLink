@@ -5,7 +5,7 @@
     Od toho jsou tu <a href="handbook://item-signalstubes:programtube-fire">programové elektronky</a>. Hotový obvod <a href="handbook://block-signalstubes:imprinter-north">vypálíte</a> do elektronky a z celé té změti součástek a drátů máte najednou jednu součástku s nejvýše osmi kolíky. Zasadíte ji do <a href="handbook://block-signalstubes:tubesocket-north-down">patice</a> a pro další dvě místa si v <a href="handbook://block-signalstubes:tubecopier-north">kopírce</a> pořídíte dvě kopie.<br><br>
     A co když tu elektronku zapojíte do složitějšího obvodu spolu s dalšími elektronkami? I ten můžete celý vypálit do jediné elektronky. Tak si postupně vytvoříte vlastní sadu součástek. Zkuste si nejprve postavit obraceč signálu. Na vstup přivedete 15 a lampa na výstupu zhasne. Vypnete vstup a lampa se rozsvítí.<br><br>
     <sl-fold id="tubes-first" title="První elektronka – obraceč signálu">
-    <strong>Co si připravit</strong> – dvě <a href="handbook://block-signalstubes:tubesocket-north-down">patice</a>, triodu, zdroj signálu 15, dráty, prázdnou <a href="handbook://item-signalstubes:programtube-fire">elektronku</a> a <a href="handbook://block-signalstubes:imprinter-north">vypalovač</a>. Pro zkoušku si připravte ještě druhý zdroj signálu 15, vypínač a lampu.<br>
+    <sl-example>Příklad</sl-example> Zkuste si vyrobit elektronku, která obrátí signál. Pro tento obvod použijeme kolík 1 jako vstup a kolík 4 jako výstup.<br><strong>Co si připravit</strong> – dvě <a href="handbook://block-signalstubes:tubesocket-north-down">patice</a>, triodu, zdroj signálu 15, dráty, prázdnou <a href="handbook://item-signalstubes:programtube-fire">elektronku</a> a <a href="handbook://block-signalstubes:imprinter-north">vypalovač</a>. Pro zkoušku si připravte ještě druhý zdroj signálu 15, vypínač a lampu.<br>
     <strong>1. Zapojte první patici.</strong> Nechte ji prázdnou. Všechny tři dráty vedou k téže triodě. Číslo kolíku zjistíte namířením na něj.<br>
     <st-wiring points="90,205|390,55|90,55" blocks="signalstubes:tubesocket-north-down|signals:blockvalve-off-north-down|signals:blocksource-north-down" labels="Patice|Trioda|Zdroj 15" tips="Kolík 1 je vstup na mřížku, 4 výstup z anody.|Katoda 15. Při 15 na mřížce dává anoda 0.|Výstup 15 připojte na katodu triody." wires="0,1,16|2,1|1,0,-16,return" values="1 → mřížka|15 → katoda|anoda → 4" hint="Najeďte myší pro popis pinů. Kliknutím otevřete stránku bloku."/>
     Z kolíku 1 veďte drát na mřížku, ze zdroje na katodu a z anody zpět na kolík 4.<br>
@@ -87,7 +87,7 @@
     </sl-fold>
     <sl-fold id="imprint-scope" title="Co se do elektronky přenese">
     Kolíky <a href="handbook://block-signalstubes:tubesocket-north-down">patice</a> tvoří hranici obvodu. Jejich čísla se přenesou na <a href="handbook://item-signalstubes:programtube-fire">elektronku</a>. Zdroj, odpory, spoje, triody, tetrody, zpoždění a vypínače se vypálí. Vypínač přepínaný aktivátorem funguje jako paměť.<br>
-    <strong>Vnější ovládání</strong> – senzor připojte přímo na kolík patice. Ze stejného kolíku veďte druhý drát do obvodu. Senzor zůstane venku a po přenesení programu můžete připojit jiný.
+    <sl-example>Příklad</sl-example> <strong>Vnější ovládání</strong> – senzor připojte přímo na kolík patice. Ze stejného kolíku veďte druhý drát do obvodu. Senzor zůstane venku a po přenesení programu můžete připojit jiný.
     </sl-fold>
     <sl-fold id="imprint-errors" title="Chybějící spoj nebo volný kolík">
     <strong>Červeně</strong> se ve schématu označují automaticky vynechané součástky, třeba senzory, tlačítka a nášlapné desky. <strong>Oranžově</strong> ty, které jste vyřadili <a href="handbook://item-signalstubes:imprinterprobe">sondou</a>. S nimi se vynechají i jejich spoje. Před vypálením ověřte, že signál ještě má kudy projít.<br>
@@ -136,12 +136,12 @@
     </sl-fold>
     <sl-fold id="copier-auto" title="Jak vyrábět sérii kopií">
     Předlohu ponechte v zelené patici. Po vložení prázdné <a href="handbook://item-signalstubes:programtube-fire">elektronky</a> změňte signál na kolíku <strong>Start</strong> z 0 na nenulový. Před dalším spuštěním ho vraťte na 0. Nový impulz pošlete až po výměně kopie za prázdnou elektronku.<br>
-    <sl-if mod="signalslink">Pro <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> nebo <a href="handbook://block-signalslink:sleevedamper-north-down">klapku</a> je předloha slot 1 a červená patice slot 2. Předlohu lze odebrat mimo kopírování. Ze slotu 2 lze odebrat jen hotovou kopii.<br>
-    <strong>Přívod</strong> – na trubku z truhly s prázdnými elektronkami do kopírky dejte tento pergamen.<br>
+    <sl-if mod="signalslink">Pro <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> nebo <a href="handbook://block-signalslink:sleevedamper-north-down">klapku</a> je předloha slot 1 a červená patice slot 2. Předlohu lze odebrat mimo kopírování. Ze slotu 2 lze odebrat jen hotovou kopii.<br><br>Jak přivádět prázdné elektronky a odnášet hotové kopie? Použijte dvě trubky. Každá potřebuje vlastní pergamen.<br>
+    <sl-example>Příklad</sl-example> <strong>Přívod</strong> – na trubku z truhly s prázdnými elektronkami do kopírky dejte tento pergamen.<br>
     <sl-code>
     signalstubes:programtube-*<br>
     <strong>target 2</strong></sl-code>
-    <strong>Odběr</strong> – na trubku z kopírky do cílové truhly dejte druhý pergamen. Oběma trubkám přiveďte na Vstup 15.<br>
+    <sl-example>Příklad</sl-example> <strong>Odběr</strong> – na trubku z kopírky do cílové truhly dejte druhý pergamen. Oběma trubkám přiveďte na Vstup 15.<br>
     <sl-code>
     signalstubes:programtube-*<br>
     <strong>source 2</strong></sl-code></sl-if>

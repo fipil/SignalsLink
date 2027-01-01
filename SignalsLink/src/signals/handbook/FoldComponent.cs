@@ -60,6 +60,8 @@ namespace SignalsLink.src.signals.handbook
 
         public static void Register(ICoreClientAPI api)
         {
+            api.RegisterVtmlTagConverter("sl-example", (capi, token, fontStack, _) =>
+                new ExampleComponent(capi, token, fontStack.Peek()));
             api.RegisterVtmlTagConverter(TagName, (capi, token, fontStack, didClickLink) => new FoldComponent(capi, token, fontStack.Peek()));
             api.RegisterVtmlTagConverter(IfTagName, (capi, token, fontStack, didClickLink) =>
             {
@@ -382,6 +384,72 @@ namespace SignalsLink.src.signals.handbook
         {
             base.Dispose();
             inner?.Dispose(); inner = null;
+        }
+    }
+
+    // Shared with standalone Tubes and EP. The label is localized in VTML and stays
+    // searchable. Draw the scroll here so it needs no assets from another mod.
+    internal sealed class ExampleComponent : RichTextComponentBase
+    {
+        readonly ICoreClientAPI client;
+        internal readonly CairoFont Font;
+        internal readonly string Label;
+        internal double TextOffset => GuiElement.scaled(20);
+
+        public ExampleComponent(ICoreClientAPI api, VtmlTagToken token, CairoFont baseFont) : base(api)
+        {
+            client = api;
+            Label = token.ChildElements.Count > 0 && token.ChildElements[0] is VtmlTextToken text
+                ? text.Text : "";
+            Font = baseFont.Clone().WithWeight(FontWeight.Bold);
+            Font.Color = new double[] { 0x7D / 255d, 0xDB / 255d, 0xC5 / 255d, 1 };
+            BoundsPerLine = new LineRectangled[1];
+        }
+
+        public override EnumCalcBoundsResult CalcBounds(TextFlowPath[] flowPath, double currentLineHeight,
+            double offsetX, double lineY, out double nextOffsetX)
+        {
+            var path = GetCurrentFlowPathSection(flowPath, lineY) ?? flowPath[0];
+            double width = TextOffset + Font.GetTextExtents(Label).XAdvance + GuiElement.scaled(3);
+            bool wrap = offsetX > 0 && offsetX + width > path.X2;
+            double x = wrap ? path.X1 : offsetX;
+            BoundsPerLine[0] = new LineRectangled(x, lineY + (wrap ? currentLineHeight : 0),
+                width, client.Gui.Text.GetLineHeight(Font)) { Ascent = Font.GetFontExtents().Ascent };
+            nextOffsetX = x + width;
+            return wrap ? EnumCalcBoundsResult.Nextline : EnumCalcBoundsResult.Continue;
+        }
+
+        public override void ComposeElements(Context ctx, ImageSurface surface)
+        {
+            var b = BoundsPerLine[0];
+            ctx.Save();
+            Font.SetupContext(ctx);
+            client.Gui.Text.DrawTextLine(ctx, Font, Label, b.X + TextOffset, b.Y);
+            ctx.Translate(b.X, b.Y + (b.Height - GuiElement.scaled(16)) / 2);
+            ctx.Scale(GuiElement.scaled(1.0), GuiElement.scaled(1.0));
+            ctx.SetSourceRGBA(Font.Color[0], Font.Color[1], Font.Color[2], 1);
+            ctx.LineWidth = 1.4;
+            ctx.MoveTo(4, 12);
+            ctx.LineTo(4, 3);
+            ctx.CurveTo(4, 1, 1, 1, 1, 3);
+            ctx.LineTo(1, 5);
+            ctx.LineTo(4, 5);
+            ctx.MoveTo(2.5, 1.5);
+            ctx.LineTo(12, 1.5);
+            ctx.CurveTo(14, 1.5, 14, 2.5, 14, 4);
+            ctx.LineTo(14, 13);
+            ctx.CurveTo(14, 15, 11, 15, 11, 13);
+            ctx.LineTo(11, 11.5);
+            ctx.LineTo(2, 11.5);
+            ctx.LineTo(2, 13);
+            ctx.CurveTo(2, 14, 3, 14.5, 4, 14.5);
+            ctx.LineTo(12.5, 14.5);
+            ctx.MoveTo(6, 5);
+            ctx.LineTo(12, 5);
+            ctx.MoveTo(6, 8);
+            ctx.LineTo(10, 8);
+            ctx.Stroke();
+            ctx.Restore();
         }
     }
 }

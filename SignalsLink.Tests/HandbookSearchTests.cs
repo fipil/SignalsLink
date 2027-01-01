@@ -74,12 +74,12 @@ public class HandbookSearchTests
     public void MainGuideOnlyOffersInstalledAddons()
     {
         var guide = Czech("SignalsLink")["signalslink:usageinfo-signalslink-text"];
-        var standalone = Assert.Single(Read(guide));
-        var full = Assert.Single(Read(guide, true));
+        var standalone = Read(guide);
+        var full = Read(guide, true);
         foreach (var name in new[] { "SignalsLink.YTT", "SignalsLink.EP", "Signals Machines", "Signals Tubes" })
         {
-            Assert.DoesNotContain(name, standalone.Text);
-            Assert.Contains(name, full.Text);
+            Assert.DoesNotContain(standalone, section => section.Text.Contains(name));
+            Assert.Contains(full, section => section.Text.Contains(name));
         }
     }
 
@@ -417,6 +417,45 @@ public class HandbookSearchTests
             else
                 Assert.Empty(BlockBehaviorPaperConditions.FindErrors(text, new src.signals.managedchute.BEManagedChute()));
             Assert.NotEmpty(PaperConditionsParser.Parse(text).Blocks);
+        }
+    }
+
+    [Theory]
+    [InlineData("SignalsLink")]
+    [InlineData("SignalsLink.YTT")]
+    [InlineData("SignalsLink.EP")]
+    [InlineData("SignalsMachines")]
+    [InlineData("SignalsTubes")]
+    public void CzechExamplesHaveVisibleLabels(string mod)
+    {
+        foreach (var (key, page) in Czech(mod))
+        {
+            if (!page.Contains("<sl-example") && !page.Contains("<sl-code")) continue;
+            Check(VtmlParser.Tokenize(null, page), key);
+            Assert.Contains(Read(page, true), section => section.Text.Contains("Příklad"));
+        }
+
+        static void Check(IEnumerable<VtmlToken> tokens, string key)
+        {
+            bool labelled = false;
+            foreach (var tag in tokens.OfType<VtmlTagToken>())
+            {
+                if (tag.Name == "sl-example")
+                {
+                    Assert.Equal("Příklad", Assert.IsType<VtmlTextToken>(Assert.Single(tag.ChildElements)).Text);
+                    labelled = true;
+                }
+                else if (tag.Name == "sl-code")
+                {
+                    Assert.True(labelled, key);
+                    labelled = false;
+                }
+                else if (tag.Name is "sl-fold" or "sl-if")
+                {
+                    Check(tag.ChildElements, key);
+                    labelled = false;
+                }
+            }
         }
     }
 

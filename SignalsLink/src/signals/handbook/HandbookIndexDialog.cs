@@ -392,6 +392,11 @@ namespace SignalsLink.src.signals.handbook
                         if (!string.IsNullOrEmpty(line?.Text))
                             yield return new(line.Text, rc.Font, x + line.Bounds.X, y + line.Bounds.Y, line.Bounds.Height);
                 }
+                else if (component is ExampleComponent example)
+                {
+                    var b = example.BoundsPerLine[0];
+                    yield return new(example.Label, example.Font, x + b.X + example.TextOffset, y + b.Y, b.Height);
+                }
                 else if (component is CodeBlockComponent code)
                 {
                     foreach (var row in code.SearchRows(x, y)) yield return row;

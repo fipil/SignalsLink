@@ -107,8 +107,8 @@ Pravidlo je stejné pro všechny, ale **zdroj**, **cíl**, defaultní akce a pod
 ### Senzory (např. BlockSensor)
 
 - **Nic nepřenáší — dává signál na výstup.** „Zdroj" = sledovaný blok / jeho inventář; **cíl ve smyslu přenosu neexistuje**.
-- Defaultní akce: **výstup signálu** (bez `output` vrací výchozí hodnotu — např. úroveň zaplnění nebo číslo slotu).
-- Podporuje `output` (včetně `output .` = číslo shodného slotu).
+- Při shodě bez řádku `output` nebo s `output 15` hlásí senzor bloků při Vstupu 15 číslo prvního odpovídajícího slotu. Při Vstupu 1–13 hlásí při shodě 15.
+- S `output .` při shodě vrátí naměřenou hodnotu jako bez pergamenu. Viz část **Tečka za output**.
 - **Přenosové direktivy (`target` / `amount` / `keep` / `ifEmpty`) ani `do seal` nedávají smysl** — senzor nepřenáší.
 
 ## Co se vyhodnocuje ve výchozím stavu
@@ -591,14 +591,18 @@ output 15
 
 Staré papíry s resetovacím `output 0` nahoře fungují dál, jen v nich ten blok už není potřeba.
 
-### `output .` (jen senzory)
+### Tečka za output
 
-Tečka místo čísla znamená „ohlas hodnotu, kterou blok spočítal" — u senzoru typicky číslo shodného slotu nebo úroveň zaplnění. U přenosových zařízení se zatím nepoužívá.
+U senzoru bloků znamená `output .` „při shodě pošli na Výstup hodnotu, kterou bys naměřil bez pergamenu“. U inventáře je to při Vstupu 1–13 zaplnění vybraného slotu, při Vstupu 15 zaplnění celého inventáře.
+
+**Příklad** Chcete měřit zaplnění truhly, jen když v ní je pryskyřice? Na Vstup senzoru přiveďte 15 a na pergamen napište
 
 ```text
 game:resin
 output .
 ```
+
+Bez pryskyřice je Výstup 0. Jakmile senzor pryskyřici najde, do zaplnění započítá i ostatní předměty. Při polovičním zaplnění vyšle 7. Pokud druhý řádek vynecháte, vyšle číslo prvního slotu s pryskyřicí.
 
 ## `do seal` — akce zapečetění sudu
 

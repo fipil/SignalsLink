@@ -10,7 +10,7 @@
     • <a href="handbook://block-signalslink:chunkanchor-off-north">Kotva chunků</a> – načte stanici před příjezdem vlaku.<br>
     • <a href="handbook://item-signalslinkytt:traintaxiticket">Jízdenka vlakového taxi</a> – vyberete cílovou stanici nebo přivoláte vlastní vlak.<br>
     <sl-fold id="train-cargo" title="První vykládka a doplnění paliva">
-    Postavte <a href="handbook://block-signalslink:manageddock-oak">překladiště</a> do 12 bloků od místa zastavení nejbližšího vozu. Do bedny překladiště dejte dřevěné uhlí a nechte místo pro ingoty.<br>
+    Postavte <a href="handbook://block-signalslink:manageddock-oak">překladiště</a> do 12 bloků od místa zastavení nejbližšího vozu.<br><sl-example>Příklad</sl-example> Chcete při jedné zastávce vyložit ingoty a doplnit palivo do lokomotivy? Do bedny překladiště dejte dřevěné uhlí a nechte místo pro ingoty.<br>
     První řádek každé sekce určuje směr a část vlaku. <strong>unload train boxcar</strong> vykládá skříňové vozy do překladiště. <strong>load train engine</strong> nakládá z jeho bedny do lokomotivy.<br>
     Tento <a href="handbook://item-paper-parchment">pergamen</a> přiložte pravým tlačítkem k překladišti. Za každou hlavičkou i mezi sekcemi nechte prázdný řádek.<br>
     <sl-code>
@@ -28,17 +28,17 @@
     <sl-fold id="train-filter" title="Výběr koleje a vozu">
     Příkaz <strong>load train</strong> nakládá z bedny do vlaku, <strong>unload train</strong> vykládá do bedny. Hvězdička na samostatném řádku dovolí přenos libovolného zboží.<br>
     Za <strong>train</strong> můžete kombinovat směr, pořadí, druh vozu a jméno. Následující příklady patří na <a href="handbook://block-signalslink:manageddock-oak">překladiště</a> se signálem 15.<br>
-    <strong>Kolej</strong> – použijte north, south, east, west nebo zkratky n, s, e, w. Číslo bez mezery udává vzdálenost 1 až 12 bloků. Takto vyložíte náklad z vlaku na koleji pět bloků severně od překladiště.<br>
+    <strong>Kolej</strong> – použijte north, south, east, west nebo zkratky n, s, e, w. Číslo bez mezery udává vzdálenost 1 až 12 bloků.<br><sl-example>Příklad</sl-example> Takto vyložíte náklad z vlaku na koleji pět bloků severně od překladiště.<br>
     <sl-code>
     <strong>unload train north5</strong><br>
     <br>
     *</sl-code>
-    <strong>Pořadí</strong> – samostatné číslo počítá vozidla od čela soupravy včetně lokomotivy. Za druhem vozu počítá jen vozy toho druhu. Tento pergamen nakládá zboží do druhého chladicího vozu na jihu.<br>
+    <strong>Pořadí</strong> – samostatné číslo počítá vozidla od čela soupravy včetně lokomotivy. Za druhem vozu počítá jen vozy toho druhu.<br><sl-example>Příklad</sl-example> Tento pergamen nakládá zboží do druhého chladicího vozu na jihu.<br>
     <sl-code>
     <strong>load train fridge 2 south</strong><br>
     <br>
     *</sl-code>
-    <strong>Druh</strong> – boxcar vybírá skříňové vozy, fridge chladicí vozy a cart důlní vozíky. Do chladicích přihrádek patří <strong>ice</strong>. Máte-li v bedně jen led, doplníte ho takto.<br>
+    <strong>Druh</strong> – boxcar vybírá skříňové vozy, fridge chladicí vozy a cart důlní vozíky. Do chladicích přihrádek patří <strong>ice</strong>.<br><sl-example>Příklad</sl-example> Máte-li v bedně jen led, doplníte ho takto.<br>
     <sl-code>
     <strong>load train ice</strong><br>
     <br>
@@ -46,14 +46,14 @@
     Bez <strong>ice</strong> se led naloží jako běžné zboží. Kombinace <strong>boxcar ice</strong> nebo <strong>engine fridge</strong> jsou chybné.
     </sl-fold>
     <sl-fold id="train-yard" title="Přímo z vozíků na skladovou plochu">
-    Severně od <a href="handbook://block-signalslink:manageddock-oak">překladiště</a> položte alespoň dvě sousední dlaždice pro <a href="handbook://block-signalslink:yardtileplank-oak">skladovou plochu</a>. Do truhly důlního vozíku dejte palivové dříví. Na překladiště vložte tento pergamen a přiveďte 15.<br>
+    <sl-example>Příklad</sl-example> Jak dostat dříví z důlních vozíků rovnou na skladovou plochu? Severně od <a href="handbook://block-signalslink:manageddock-oak">překladiště</a> položte alespoň dvě sousední dlaždice pro <a href="handbook://block-signalslink:yardtileplank-oak">skladovou plochu</a>. Do truhly důlního vozíku dejte palivové dříví. Na překladiště vložte tento pergamen a přiveďte 15.<br>
     <strong>from</strong> označuje zdroj, <strong>to</strong> cíl. Zde jsou zdrojem důlní vozíky (<strong>train cart</strong>) a cílem plocha na severu (<strong>yard north</strong>).<br>
     <sl-code>
     <strong>from train cart to yard north</strong><br>
     <br>
     game:firewood<br>
     height 2</sl-code>
-    Dříví se složí na plochu do výšky nejvýše dvou bloků. Bednou překladiště neprojde. Pro opačný směr nahraďte pergamen tímto.<br>
+    Dříví se složí na plochu do výšky nejvýše dvou bloků. Bednou překladiště neprojde.<br><sl-example>Příklad</sl-example> Chcete dříví z plochy naložit zpět do vozíků? Na překladišti vyměňte pergamen za tento.<br>
     <sl-code>
     <strong>from yard north to train cart</strong><br>
     <br>
@@ -62,7 +62,7 @@
     <sl-fold id="train-name" title="Pojmenování vlaku a mapa">
     V podřepu klepněte stříbrnou tabulkou na lokomotivu standardního rozchodu. Jméno smí mít nejvýše 24 znaků. Použijte písmena, číslice, pomlčku, podtržítko nebo tečku. Mezery vynechte.<br>
     První hráč, který lokomotivu pojmenuje, se stává jejím vlastníkem. Název může změnit nebo smazat jen on nebo správce. Jedno jméno může mít víc lokomotiv téhož hráče. Zůstane jim i po sejmutí z kolejí.<br>
-    <strong>Jen vlak Expres</strong> – na <a href="handbook://block-signalslink:manageddock-oak">překladišti</a> tento pergamen vyloží zboží pouze ze soupravy s lokomotivou jménem Expres.<br>
+    Jméno lokomotivy napište za znak <strong>#</strong>.<br><sl-example>Příklad</sl-example> Na <a href="handbook://block-signalslink:manageddock-oak">překladišti</a> tento pergamen vyloží zboží pouze ze soupravy s lokomotivou jménem Expres.<br>
     <sl-code>
     <strong>unload train #Expres</strong><br>
     <br>
@@ -86,7 +86,7 @@
 <translation key="signalslinkytt:block-handbooktext-stoker">
     Topič udržuje oheň v kotli stojící lokomotivy nebo ho na povel uhasí. Postavte ho čelem ke koleji. Ve výchozím nastavení hlídá druhý blok před sebou. Hasákem přepnete vzdálenost od 1 do 10 bloků.<br>
     <sl-fold id="stoker-fire" title="Jak zatopit a udržet oheň">
-    Klepnutím otevřete zásobník topiče a vložte do něj <a href="handbook://item-firestarter">zapalovač</a> na rozdělání ohně. Do topeniště lokomotivy dejte palivo. Chcete-li zatopit při každém zastavení, nechte na Vstupu signál 1. Získáte ho ze zdroje 15 přes rezistor s útlumem 14.<br>
+    Klepnutím otevřete zásobník topiče a vložte do něj <a href="handbook://item-firestarter">zapalovač</a> na rozdělání ohně. Do topeniště lokomotivy dejte palivo. Chcete-li zatopit při každém zastavení, nechte na Vstupu signál 1.<br><sl-example>Příklad</sl-example> Máte zdroj 15? Připojte ho přes rezistor s útlumem 14. Na Vstup topiče tak dorazí 1.<br>
     <ytt-wiring points="55,120|185,55|315,120|445,55" blocks="signals:blocksource-north-down|signals:blockresistor-14-north-down|signalslinkytt:stoker-off-north-down|signals:blocklightbulb-off-north-down" labels="Zdroj 15|Útlum 14|Topič|Kontrolka" tips="Výstup 15 připojte k rezistoru.|Z 15 zbude 1 pro udržování ohně.|Vstup 1 udržuje oheň. Výstup 1 hlásí hoření.|Vstup 1 rozsvítí kontrolku, 0 ji zhasne." wires="0,1|1,2|2,3" values="15|1|0 / 1" hint="Najeďte myší pro popis pinů. Kliknutím otevřete stránku bloku."/>
     <strong>Vstup 1</strong> – topič znovu zatopí i po doplnění paliva. Jedno použití zapalovače odečte až po úspěšném zapálení.<br>
     <strong>Výstup</strong> – při hořícím kotli hlásí 1, jinak 0. Chcete-li už jen sledovat oheň, přiveďte na Vstup 0.
@@ -96,7 +96,7 @@
     Nula nechá oheň být. Stejně se chovají hodnoty 3 až 15. Pokud topič nereaguje, zkontrolujte jeho popisek. Do jedoucího vlaku ani do lokomotivy objednané <a href="handbook://item-signalslinkytt:traintaxiticket">jízdenkou</a> nezasahuje.
     </sl-fold>
     <sl-fold id="stoker-supply" title="Jak doplňovat vodu a palivo">
-    Topič se stará o oheň. Palivo a vodu doplňuje samostatné překladiště. Vodu a dřevěné uhlí dejte do bedny <a href="handbook://block-signalslink:manageddock-oak">překladiště</a>. Na překladiště vložte tento pergamen a na jeho Vstup přiveďte 15.<br>
+    Topič se stará o oheň. Palivo a vodu doplňuje samostatné překladiště.<br><sl-example>Příklad</sl-example> Vodu a dřevěné uhlí dejte do bedny <a href="handbook://block-signalslink:manageddock-oak">překladiště</a>. Na překladiště vložte tento pergamen a na jeho Vstup přiveďte 15.<br>
     <sl-code>
     <strong>load train engine</strong><br>
     <br>
@@ -104,14 +104,14 @@
     keep 16<br>
     <br>
     <strong>game:water-*</strong></sl-code>
-    Palivo se doplní do 16 kusů. Druhý blok doplní vodu podle místa v kotli a zásoby v bedně. Hlavička <strong>engine</strong> platí i pro parní vozík.
+    Zásobu paliva v tomto příkladu určuje <strong>keep 16</strong>. Druhý blok doplní vodu podle místa v kotli a zásoby v bedně. Hlavička <strong>engine</strong> platí i pro parní vozík.
     </sl-fold>
 </translation>
 
 <translation key="signalslinkytt:block-handbooktext-signalman">
     Hradlař pozná, zda vlak jede nebo stojí, a spočítá cestující. Položte ho na zem k okraji bloku vedle koleje, čelem ke koleji. Sleduje první blok před sebou. Stačí, aby na něm byl kterýkoli vůz soupravy.<br>
     <sl-fold id="signalman-unload" title="Jak spustit vykládku při zastavení">
-    <strong>Výstup</strong> hlásí 0 na volné koleji, 1 při průjezdu a 2 při zastavení. Spojte ho přímo se Vstupem <a href="handbook://block-signalslink:manageddock-oak">překladiště</a>. Druhý výstup <strong>Hráči</strong> hlásí počet sedících hráčů v celé soupravě, nejvýše 15.<br>
+    <strong>Výstup</strong> hlásí 0 na volné koleji, 1 při průjezdu a 2 při zastavení. Druhý výstup <strong>Hráči</strong> hlásí počet sedících hráčů v celé soupravě, nejvýše 15.<br><sl-example>Příklad</sl-example> Chcete vykládat ingoty jen ze stojícího vlaku? Spojte Výstup Hradlaře přímo se Vstupem <a href="handbook://block-signalslink:manageddock-oak">překladiště</a>.
     <ytt-wiring points="115,55|385,190" blocks="signalslinkytt:signalman-both-north-down|signalslink:manageddock-oak" labels="Hradlař|Překladiště" tips="Výstup 0 bez vlaku, 1 za jízdy, 2 po zastavení.|Vstup 2 aktivuje sekci s podmínkou when 2." wires="0,1" values="0 / 1 / 2" hint="Najeďte myší pro popis pinů. Kliknutím otevřete stránku bloku."/>
     Na překladiště dejte tento pergamen. Řádek <strong>unload train boxcar when 2</strong> povolí vykládku skříňových vozů jen při signálu 2 od Hradlaře. Hradlaře postavte tak, aby po zastavení zůstal před ním vůz.<br>
     <sl-code>
@@ -126,7 +126,7 @@
     Mimo dohled hráčů udržujte nádraží načtené <a href="handbook://block-signalslink:chunkanchor-off-north">kotvou chunků</a>.
     </sl-fold>
     <sl-fold id="signalman-power" title="Výkon lokomotivy a houkání">
-    <strong>Vstup 1 až 10</strong> nastavuje cílovou teplotu kotle po desetinách bezpečného maxima. Signál 5 žádá polovinu, 10 celé maximum. Povel dejte už ve stanici, protože ohřev chvíli trvá. Zamčený termostat změnu nedovolí. Nastavení si vlak odveze i mimo načtenou oblast.<br>
+    <strong>Vstup 1 až 10</strong> nastavuje cílovou teplotu kotle po desetinách bezpečného maxima. Povel dejte už ve stanici, protože ohřev chvíli trvá. Zamčený termostat změnu nedovolí. Nastavení si vlak odveze i mimo načtenou oblast.<br><sl-example>Příklad</sl-example> Signál 5 žádá polovinu bezpečného maxima, signál 10 celé maximum.<br>
     <strong>Vstup 15</strong> – nechte ho připojený u přejezdu. Každý přijíždějící vlak jednou zahouká. Pro další povel téže soupravě změňte hodnotu na Vstupu. Signály 0 a 11 až 14 jen ponechají měření.
     </sl-fold>
 </translation>

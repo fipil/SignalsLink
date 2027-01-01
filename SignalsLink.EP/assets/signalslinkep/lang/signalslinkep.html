@@ -6,7 +6,7 @@
     A co když chcete, aby se některé stroje zapínaly jen při přebytku elektřiny? <a href="handbook://block-signalslinkep:epmeter-off-north-down">EP měřič</a> vám prozradí, co se právě děje v síti <a href="handbook://gamemechanicinfo-electricalprogressive">Electrical Progressive</a>.<br>
     <sl-if mod="signalslink">
     <sl-fold id="ep-first" title="Hamr – motor běží, jen když lze kovat">
-    <a href="handbook://block-signalslink:blocksensor-off-fwd-north-down">Senzor bloků</a> postavte vedle kovadliny a namiřte ho na ni. Na jeho Vstup přiveďte <strong>15</strong>. Pergamen nepotřebujete.<br>
+    <sl-example>Příklad</sl-example> Jak spustit motor hamru, až bude na kovadlině co kovat? <a href="handbook://block-signalslink:blocksensor-off-fwd-north-down">Senzor bloků</a> postavte vedle kovadliny a namiřte ho na ni. Na jeho Vstup přiveďte <strong>15</strong>. Pergamen nepotřebujete.<br>
     Výstup senzoru spojte signálním drátem přímo se Vstupem <a href="handbook://block-signalslinkep:epswitch-off-north-down">EP vypínače</a>. Vypínač vložte do elektrického přívodu k motoru, který pohání hamr.<br>
     <ep-wiring points="55,185|185,120|315,185|315,55|445,120" blocks="signals:blocksource-north-down|signalslink:blocksensor-off-fwd-north-down|game:anvil-iron|signalslinkep:epswitch-off-north-down|electricalprogressivebasics:emotor-tier1-stator" labels="Zdroj 15|Senzor bloků|Kovadlina|EP vypínač|Motor" tips="Výstup 15 zapne měření senzoru.|Vstup 15. Výstup 1, když lze kovat, jinak 0.|Sem míří senzor. Zelená čára ukazuje směr měření.|Vstup 1 sepne přívod k motoru, 0 ho rozpojí.|Napájení z EP přes vypínač. Hřídel pohání hamr." wires="0,1|1,2,0,sense|1,3|3,4,0,power" values="15||0 / 1|EP" hint="Najeďte myší pro popis pinů. Kliknutím otevřete stránku bloku."/>
     Zelená přerušovaná čára ukazuje, kam senzor míří. Žlutě jsou signální dráty, červeně elektrické vedení k motoru.<br>
@@ -14,8 +14,8 @@
     </sl-fold>
     </sl-if>
     <sl-fold id="ep-charge" title="Jak spustit stroj až při dostatečném nabití baterií">
-    Připojte <a href="handbook://block-signalslinkep:epmeter-off-north-down">EP měřič</a> k síti s bateriemi. <a href="handbook://block-signalslinkep:epswitch-off-north-down">EP vypínač</a> vložte do přívodu ke stroji tak, aby po vypnutí zůstal měřič připojený k bateriím.<br>
-    Rezistor v obvodu Signals odečte od signálu nastavený útlum. Pokud by vyšlo záporné číslo, na výstupu bude 0. Tady potřebujete dva rezistory, každý k jinému účelu.<br>
+    Připojte <a href="handbook://block-signalslinkep:epmeter-off-north-down">EP měřič</a> k síti s bateriemi. <a href="handbook://block-signalslinkep:epswitch-off-north-down">EP vypínač</a> vložte do přívodu ke stroji tak, aby po vypnutí zůstal měřič připojený k bateriím.<br>Rezistor v obvodu Signals odečte od signálu nastavený útlum. Pokud by vyšlo záporné číslo, na výstupu bude 0. Vypínač sepne, jakmile signál překročí útlum rezistoru před vypínačem.<br>
+    <sl-example>Příklad</sl-example> Chcete stroj zapnout při hodnotě 12 z 15? V tomto zapojení jeden rezistor zvolí režim měřiče a druhý určí mez zapnutí.<br>
     <ep-wiring points="55,120|185,55|315,120|445,185|315,250" blocks="signals:blocksource-north-down|signals:blockresistor-14-north-down|signalslinkep:epmeter-off-north-down|signals:blockresistor-11-north-down|signalslinkep:epswitch-off-north-down" labels="Zdroj 15|Útlum 14|EP měřič|Útlum 11|EP vypínač" tips="Výstup 15 připojte na první rezistor.|Vstup 15 sníží na 1 pro měření nabití.|Vstup 1. Výstup 0 až 15 podle nabití baterií.|Z hodnot 12 až 15 zbude signál 1 až 4.|Nenulový Vstup připojí spotřebič k síti." wires="0,1|1,2|2,3|3,4" values="15|1|0–15|0–4" hint="Najeďte myší pro popis pinů. Kliknutím otevřete stránku bloku."/>
     <strong>Volba měření.</strong> Zdroj 15 připojte přes rezistor s útlumem 14 na Vstup měřiče. Výsledná 1 zvolí měření nabití baterií. Měřič hlásí 0 pro prázdné baterie a 15 pro plné.<br>
     <strong>Mez zapnutí.</strong> Mezi Výstup měřiče a Vstup vypínače vložte rezistor s útlumem 11. Při hodnotě 11 zůstane 0 a stroj stojí. Při 12 už projde 1 a vypínač sepne.<br>
@@ -26,7 +26,7 @@
     EP vypínač připojte do elektrického vedení mezi zdroj a spotřebič. Na <strong>Vstup</strong> přiveďte signál z obvodu <a href="handbook://signals:craftinginfo-signals">Signals</a>. Nula vedení rozpojí, hodnoty 1 až 15 ho sepnou.<br>
     <sl-fold id="ep-switch-test" title="Jak ověřit zapojení">
     Nejdřív přiveďte na Vstup 15. Spotřebič má dostat proud. Změňte signál na 0. Pokud dál běží, zkontrolujte, zda k němu nevede ještě jiná cesta od zdroje nebo baterie.<br>
-    Vypínač sepne při každé nenulové hodnotě. Chcete-li spínat až od určitého nabití baterií, přiveďte signál z <a href="handbook://block-signalslinkep:epmeter-off-north-down">EP měřiče</a>. Na Vstup měřiče přiveďte 1. Mezi jeho Výstup a vypínač vložte rezistor s útlumem 11, aby vypínač sepnul až od hodnoty 12. Měřič nechte na straně zdroje, aby mohl měřit i po rozpojení vedení.
+    Vypínač sepne při každé nenulové hodnotě. Chcete-li spínat až od určitého nabití baterií, přiveďte signál z <a href="handbook://block-signalslinkep:epmeter-off-north-down">EP měřiče</a>. Na Vstup měřiče přiveďte 1. Mezi jeho Výstup a vypínač vložte rezistor. Vypínač sepne, jakmile hodnota z měřiče překročí nastavený útlum. Měřič nechte na straně zdroje, aby mohl měřit i po rozpojení vedení.<br><sl-example>Příklad</sl-example> Chcete spínat od hodnoty 12? Nastavte útlum 11. Z hodnoty 11 zbude 0, z hodnoty 12 už projde 1.
     </sl-fold>
 </translation>
 <translation key="signalslinkep:block-handbooktext-epmeter">
@@ -34,17 +34,17 @@
     <strong>Jak získat správný signál?</strong> Mezi zdroj 15 a Vstup měřiče zapojte rezistor. Útlum 14 dá signál 1 pro baterie, 13 dá 2 pro bilanci sítě a 12 dá 3 pro proud v kabelu.<br>
     <sl-fold id="ep-battery" title="Vstup 1 – nabití baterií">
     Měřič porovná celkovou zásobu energie s kapacitou baterií. Výsledek zaokrouhlí na stupnici od 0 do 15. Bez baterií hlásí 0.<br>
-    <strong>Kontrolka nabití</strong> – zapojte mezi Výstup a signální lampu rezistor s útlumem 11. Rozsvítí se při hodnotách 12 až 15. Stejným způsobem můžete ovládat <a href="handbook://block-signalslinkep:epswitch-off-north-down">EP vypínač</a>.
+    <sl-example>Příklad</sl-example> <strong>Kontrolka nabití</strong> – zapojte mezi Výstup a signální lampu rezistor s útlumem 11. Rozsvítí se při hodnotách 12 až 15. Stejným způsobem můžete ovládat <a href="handbook://block-signalslinkep:epswitch-off-north-down">EP vypínač</a>.
     </sl-fold>
     <sl-fold id="ep-balance" title="Vstup 2 – výroba a spotřeba">
     <strong>0</strong> – síť nic nevyrábí ani nespotřebovává, případně měřič nemá údaje.<br>
     <strong>1 až 7</strong> – spotřeba převyšuje výrobu.<br>
     <strong>8</strong> – výroba právě pokrývá spotřebu.<br>
     <strong>9 až 15</strong> – přebytek. Při výrobě bez odběru je výsledek 15.<br>
-    <strong>Kontrolka přebytku</strong> – veďte Výstup přes rezistor s útlumem 8 do signální lampy. Při rovnováze zhasne. Pokud místo lampy připojíte <a href="handbook://block-signalslinkep:epswitch-off-north-down">EP vypínač</a>, počítejte s tím, že zapnutý spotřebič může přebytek sám vyčerpat a vypínač začne přepínat.
+    <sl-example>Příklad</sl-example> <strong>Kontrolka přebytku</strong> – veďte Výstup přes rezistor s útlumem 8 do signální lampy. Při rovnováze zhasne. Pokud místo lampy připojíte <a href="handbook://block-signalslinkep:epswitch-off-north-down">EP vypínač</a>, počítejte s tím, že zapnutý spotřebič může přebytek sám vyčerpat a vypínač začne přepínat.
     </sl-fold>
     <sl-fold id="ep-current" title="Vstup 3 – zatížení kabelu">
     Připojte měřič ke kabelu, který chcete sledovat. Při nulovém proudu hlásí 0, při polovičním zatížení 6. Hodnota 12 znamená, že se blížíte k meznímu proudu nebo jste ho právě dosáhli. Hodnoty 13 až 15 hlásí přetížení.<br>
-    <strong>Varování před přetížením</strong> – zapojte mezi Výstup a signální lampu rezistor s útlumem 12. Lampa se rozsvítí teprve při překročení mezního proudu.
+    <sl-example>Příklad</sl-example> <strong>Varování před přetížením</strong> – zapojte mezi Výstup a signální lampu rezistor s útlumem 12. Lampa se rozsvítí teprve při překročení mezního proudu.
     </sl-fold>
 </translation>

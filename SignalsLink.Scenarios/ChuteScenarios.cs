@@ -146,6 +146,7 @@ public class ChuteScenarios(ITestOutputHelper log) : ScenarioSite(log)
     [AtlasTheory(DisplayName = "Řízené trubky · Výběr předmětů podle kódu")]
     [InlineData("auto-rot", "game:rot", "game:vegetable-carrot", null)]
     [InlineData("auto-paper", "game:firewood", "game:stick", null)]
+    [InlineData("intro-grain", "game:grain-rye", "game:stick", null)]
     [InlineData("paper-first", "game:firewood", "game:stick", null)]
     [InlineData("paper-parchment", "game:ingot-copper", "game:ingot-tin", null)]
     [InlineData("paper-code", "game:ingot-tin", "game:ingot-copper", 1)]
@@ -154,7 +155,8 @@ public class ChuteScenarios(ITestOutputHelper log) : ScenarioSite(log)
     [InlineData("paper-code", "game:log-placed-maple-ud", "game:log-placed-pine-ud", 4)]
     public async Task Handbook_Filter(string section, string accepted, string rejected, int? number)
     {
-        var page = section.StartsWith("auto-") ? "signalslink:handbooktext-vanilla-" + section[5..]
+        var page = section == "intro-grain" ? "signalslink:usageinfo-signalslink-text"
+            : section.StartsWith("auto-") ? "signalslink:handbooktext-vanilla-" + section[5..]
             : "signalslink:usageinfo-paperconditions-text";
         await Build(Paper(page, section, number));
         Seed(Source, 0, 3, rejected);

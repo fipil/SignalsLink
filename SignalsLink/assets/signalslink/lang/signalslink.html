@@ -6,7 +6,13 @@
     Když chcete ve Vintage Story umlít první hrst mouky, stačí vám otáčet <a href="handbook://block-quern-granite">mlýnským kamenem</a> ručně. Chcete-li, aby za vás mlel vítr, čeká vás stavba větrného mlýna. A když se vám poprvé roztočí, možná vás to potěší víc než ta mouka.<br><br>
     Podobně je to s automatizací. Pfev, autor modu <a href="handbook://signals:craftinginfo-signals">Signals</a>, vám dal do ruky jen několik základních součástek. Proč třeba přidávat hotová hradla NOT a AND, když si je z těch součástek můžete sami sestavit? A právě v tom je ta zábava.<br><br>
     SignalsLink vám k nim přidává třeba <a href="handbook://block-signalslink:blocksensor-off-fwd-north-down">senzor bloků</a> a <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a>. Jak byste je zapojili, aby si mlýn sám doplňoval obilí? A jak zařídit, aby se přísun obilí zastavil, když je truhla s moukou plná, a zase se rozběhl, až si mouku odnesete? Až to vymyslíte, budete mít o práci míň. A možná už budete cestou z mlýna přemýšlet, co dalšího by se dalo zautomatizovat.<br><br>
-    <strong>První pokus.</strong> Dejte do jedné truhly obilí a mezi ni a prázdnou truhlu položte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a>. Šipka má mířit k prázdné truhle. Drátem spojte zdroj signálu 15 s kolíkem <strong>Vstup</strong> na trubce. Trubka teď přenáší všechno, co může. Chcete-li pustit jen obilí, přidejte filtr na pergamenu.<br><br>
+    <sl-example>Příklad</sl-example> <strong>První pokus.</strong> Dejte do jedné truhly obilí a mezi ni a prázdnou truhlu položte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a>. Šipka má mířit k prázdné truhle. Drátem spojte zdroj signálu 15 s kolíkem <strong>Vstup</strong> na trubce. Trubka teď přenáší všechno, co může.<br>
+    <sl-fold id="intro-grain" title="Jak pustit jen obilí">
+    <sl-example>Příklad</sl-example> Chcete přenášet jen obilí? Odpojte na chvíli drát. Napište na <a href="handbook://item-paper-parchment">pergamen</a> tento řádek a klepněte jím pravým tlačítkem na trubku.<br>
+    <sl-code>
+    <strong>game:grain-*</strong></sl-code>
+    Zkuste dát do první truhly žito a klacky. Po připojení signálu 15 se do druhé truhly přesune jen žito. Hvězdička zastupuje název druhu obilí.
+    </sl-fold>
     <a href="handbook://signals:craftinginfo-signals">Signals</a> – zapojení obvodů<br>
     <a href="handbook://signalslink:usageinfo-paperconditions">Podmínky na papíře</a> – filtry, množství a pravidla pro výstupní signál<br><br>
     <font size="20" color="6082B6">Přeprava předmětů</font><br>
@@ -57,12 +63,13 @@
     Vložte do senzoru <a href="handbook://signalslink:usageinfo-paperconditions">podmínky na papíře</a>. Bez shody je Výstup 0.<br>
     • <strong>Vstup 1–13</strong> – senzor zkouší podmínky jen ve vybraném slotu. Při shodě vyšle hodnotu z <strong>output</strong>, bez ní 15.<br>
     • <strong>Vstup 15</strong> – senzor prochází obsazené sloty od prvního. Bez příkazu <strong>output</strong> nebo s <strong>output 15</strong> hlásí číslo prvního odpovídajícího slotu.<br>
-    <strong>Jak zjistit číslo slotu</strong><br>
+    • <strong>output .</strong> – při shodě vyšle senzor zaplnění vybraného slotu (Vstup 1–13) nebo celé truhly (Vstup 15). Tečka zastupuje naměřenou hodnotu.<br>
+    <sl-example>Příklad</sl-example> <strong>Jak zjistit číslo slotu</strong><br>
     Nechte v inventáři jediný předmět, na Vstup přiveďte 15 a na pergamen napište hvězdičku. Číslo slotu přečtete na Výstupu.<br>
     <sl-code><strong>*</strong></sl-code>
     </sl-fold>
     <sl-fold id="sensor-block" title="Dveře, kovadlina, voda a ostatní bloky">
-        Pro dveře i kovadlinu přiveďte na Vstup <strong>15</strong> a nechte senzor bez pergamenu. Výstup můžete připojit přímo ke kontrolce.<br>
+        Pro dveře i kovadlinu přiveďte na Vstup <strong>15</strong> a nechte senzor bez pergamenu. Výstup můžete připojit přímo k <a href="handbook://block-signals:blocklightbulb-off-north-down">žárovce</a>.<br>
     • <strong>Dveře, brány a poklopy</strong> – 1 otevřeno, 0 zavřeno. U dveří a bran sledujte spodní blok na straně pantů.<br>
     • <strong>Kovadlina</strong> – 1, pokud lze výrobek právě kovat, jinak 0.<br>
     • <strong>Ostatní bloky</strong> – 0 vzduch, 1 blok, 2 sladká voda nebo láva, 3 slaná voda.<br>
@@ -73,9 +80,9 @@
     Senzor bytostí sleduje hráče a další bytosti ve vyznačené oblasti. Nabijte ho klepnutím s <a href="handbook://item-gear-temporal">časovým ozubeným kolem</a>. Čím větší oblast sleduje, tím rychleji se vybíjí.<br>
     <font size="20" color="6082B6">Konektory</font><br>
     <sl-icon src="signalslink:icons/pin" size="20"/><strong>Vstupy x, y, z</strong> – rozměry oblasti v blocích.<br>
-    <sl-icon src="signalslink:icons/pin" size="20"/><strong>Nastavení výstupu 1 a 2</strong> – pro každý výstup zvolte režim zvlášť. Můžete například současně sledovat počet zvířat (1) a nejnižší hmotnost (11).<br>
+    <sl-icon src="signalslink:icons/pin" size="20"/><strong>Nastavení výstupu 1 a 2</strong> – pro každý výstup zvolte režim zvlášť.<br><sl-example>Příklad</sl-example> Můžete současně sledovat počet zvířat (1) a nejnižší hmotnost (11).<br>
     <sl-icon src="signalslink:icons/pin" size="20"/><strong>Chyba</strong> – 1, když je senzor vybitý, jinak 0.<br>
-    <strong>První měření.</strong> Na x, y a z přiveďte třeba 3, 2 a 3. Je-li některý rozměr nulový, senzor neměří. Na Nastavení výstupu 1 přiveďte 1 a na Výstupu 1 přečtěte počet bytostí. Čísla v nadpisech níže určují režim měření.<br>
+    Je-li některý rozměr nulový, senzor neměří. Čísla v nadpisech níže určují režim měření.<br><sl-example>Příklad</sl-example> Chcete spočítat bytosti v prostoru 3 × 2 × 3 bloky? Na x, y a z přiveďte 3, 2 a 3. Na Nastavení výstupu 1 přiveďte 1 a na Výstupu 1 přečtěte počet bytostí.<br>
     <sl-fold id="entity-count" title="1–2 • Počet a kategorie">
     <strong>1 – Počet</strong> – při 15 a více bytostech hlásí 15.<br>
     <strong>2 – Kategorie</strong> – spojuje kódy všech přítomných druhů (bitové OR). Hráč má kód 1, zvíře 2, divoké zvíře 3 a stvoření 4. Výsledek 3 může znamenat divoké zvíře i kombinaci hráče a zvířete. Pro rozlišení použijte režim 6. Ochočený los patří mezi zvířata (2).
@@ -102,14 +109,14 @@
     <sl-fold id="chute-input" title="Kolik kusů přenést">
     <sl-icon src="signalslink:icons/pin" size="20"/><strong>Vstup</strong> – signál 15 přenáší trvale. Pro jednu dávku změňte signál na hodnotu od 1 do 7.<br>
     <strong>Signál → počet kusů</strong><br>1 → 1, 2 → 2, 3 → 4, 4 → 8, 5 → 16, 6 → 32, 7 → 64<br>
-    Například pro šest kusů pošlete 3 a potom 2. Pro dvě stejné dávky vraťte mezi nimi signál na 0.<br>
+    Pro dvě stejné dávky vraťte mezi nimi signál na 0.<br><sl-example>Příklad</sl-example> Chcete přenést šest kusů? Pošlete 3 pro čtyři kusy a potom 2 pro další dva.<br>
     Když dojdou předměty nebo místo v cíli, trubka počká. Nula už zadanou dávku nezruší. Pro zrušení přidržte <strong>Shift</strong> a klepněte na trubku pravým tlačítkem s hasákem.<br>
     S hlavičkami <strong>when</strong> vybírá Vstup sekci <a href="handbook://signalslink:usageinfo-paperconditions">pergamenu</a>. Dokud je vybraná, přenos běží trvale. Nula ho zastaví.
     </sl-fold>
     <sl-fold id="chute-slots" title="Výběr předmětů a slotů">
     <sl-icon src="signalslink:icons/pin" size="20"/><strong>Zdroj</strong> – 0 prochází sloty po řadě, 1 až 14 vybírá konkrétní slot a 15 poslední.<br>
     <sl-icon src="signalslink:icons/pin" size="20"/><strong>Cíl</strong> – 0 hledá místo, 1 až 15 vybírá konkrétní slot.<br>
-    Pokyny na <a href="handbook://item-paper-parchment">pergamenu</a> mají přednost před signály pro výběr slotů. Tento příklad bere ze druhého slotu jen palivové dříví a ukládá ho do třetího slotu druhé truhly.<br>
+    Pokyny na <a href="handbook://item-paper-parchment">pergamenu</a> mají přednost před signály pro výběr slotů.<br><sl-example>Příklad</sl-example> Chcete ze druhého slotu brát jen palivové dříví a ukládat ho do třetího slotu druhé truhly? Na trubku dejte tento předpis.<br>
     <sl-code>
     <strong>game:firewood</strong><br>
     <strong>source 2</strong><br>
@@ -117,7 +124,7 @@
     Pravým tlačítkem přiložte popsaný pergamen k trubce. Další filtry najdete v <a href="handbook://signalslink:usageinfo-paperconditions">Podmínkách na papíře</a>.
     </sl-fold>
     <sl-fold id="chute-output" title="Jak poznat, že je cílová truhla prázdná">
-    <sl-icon src="signalslink:icons/pin" size="20"/><strong>Výstup</strong> – bez pravidla <strong>output</strong> vysílá 0. S tímto pergamenem hlásí 15, dokud je cílová truhla prázdná. Samotný měřicí blok nic nepřenáší.<br>
+    <sl-icon src="signalslink:icons/pin" size="20"/><strong>Výstup</strong> – bez pravidla <strong>output</strong> vysílá 0. Samotný měřicí blok nic nepřenáší.<br><sl-example>Příklad</sl-example> Chcete na Výstupu signál 15, dokud je cílová truhla prázdná? Na trubku mířící do truhly dejte tento pergamen.<br>
     <sl-code>
     <strong>inventoryEmpty</strong><br>
     output 15</sl-code>
@@ -128,7 +135,7 @@
     <strong>Cíl 1</strong> – trubka zkusí postavit blok, třeba kus kamenné zdi. Musí se na daném místě dát postavit. Nástroj ani ingot tak nepostavíte.<br>
     <strong>Cíl 2</strong> – trubka postaví třeba <a href="handbook://block-woodbucket">vědro</a> i s obsahem nebo založí hromadu uhlí či koksu. U ingotů tímto signálem doplníte už založenou hromádku. Novou založte pergamenem.<br>
     <strong>target ground</strong> – přednostně zkusí postavit blok, jinak založí hromadu uhlí, koksu nebo hromádku zboží, jako jsou ingoty, prkna a cihly. Samotná možnost ručně odložit předmět na zem nestačí. Železná vytavenina, obilí a nářadí zůstanou ve zdroji. Seznam materiálů pro hromádky uvádí <a href="handbook://block-signalslink:yardtileplank-oak">skladová plocha</a>.<br>
-    <strong>Sloupec ingotů</strong> – tento pergamen nahradí signál na Cíli. Trubka založí hromádku a po naplnění přidá další nad ni. Celý sloupec bude vysoký nejvýše tři bloky. Pod překážkou se zastaví.<br>
+    <sl-example>Příklad</sl-example> <strong>Sloupec ingotů</strong> – chcete skládat ingoty až do výšky tří bloků? Na trubku dejte tento pergamen. Má přednost před signálem na Cíli. Trubka založí hromádku a po naplnění přidá další nad ni. Pod překážkou se zastaví.<br>
     <sl-code>
     game:ingot-copper<br>
     <strong>target ground 3</strong></sl-code>
@@ -138,7 +145,7 @@
     </sl-fold>
     <sl-fold id="chute-anvil" title="Kovadlina">
     Namiřte trubku na kovadlinu. Kov musí mít kovací teplotu. Z ingotů trubka vybere recept na plát, u železné vytaveniny a blistrové oceli odkování strusky. Kování může převzít automatické kladivo.<br>
-    <strong>Měděný plát</strong> – do prázdné kovadliny vložte dva ingoty najednou. Pokud některý chybí, trubka počká.<br>
+    <sl-example>Příklad</sl-example> <strong>Měděný plát</strong> – do prázdné kovadliny vložte dva ingoty najednou. Pokud některý chybí, trubka počká.<br>
     <sl-code>
     game:ingot-copper<br>
     <strong>amount 2</strong><br>
@@ -150,7 +157,7 @@
     Trubka i <a href="handbook://block-signalslink:sleevedamper-north-down">řízená klapka</a> mohou do výhně vkládat kov i palivo. Vybrat lze jen kov.<br>
     <strong>Slot 1 – kov.</strong> Vejdou se až čtyři stejné ingoty, pláty nebo rozpracované výrobky. Ostatní kovatelné předměty, třeba železnou vytaveninu, vkládejte po jednom.<br>
     <strong>Slot 2 – palivo.</strong> Vejde se až pět kusů jednoho druhu paliva, třeba dřevěného uhlí nebo koksu. Výheň s palivem zapálí <a href="handbook://block-signalslink:igniter-fwd-north-down">zapalovač</a>.<br>
-    Tento pergamen na trubce mířící do výhně posílá měděné ingoty do prvního slotu.<br>
+    <sl-example>Příklad</sl-example> Chcete do výhně posílat jen měděné ingoty? Na přívodní trubce vyberte jejich kód a slot 1 pro kov.<br>
     <sl-code>
     game:ingot-copper<br>
     <strong>target 1</strong></sl-code>
@@ -162,7 +169,7 @@
     </sl-fold>
 </translation>
 <translation key="signalslink:block-handbooktext-managedwallchute">
-    Trubku ve zdi použijte třeba mezi sklepem a skladem. Ve výchozím nastavení sklep zůstane uzavřený. Směr přenosu, signály i pergamen nastavíte stejně jako u <a href="handbook://block-signalslink:managedchute-north-down">řízené trubky</a>.<br>
+    Směr přenosu, signály i pergamen nastavíte stejně jako u <a href="handbook://block-signalslink:managedchute-north-down">řízené trubky</a>.<br><sl-example>Příklad</sl-example> Trubku ve zdi můžete vést mezi sklepem a skladem. Ve výchozím nastavení sklep zůstane uzavřený.<br>
     <sl-fold id="wallchute-climate" title="Jak změnit těsnění stěny">
     Podržte <strong>Ctrl</strong> a klepněte pravým tlačítkem s hasákem. Každé klepnutí přepne režim. Aktuální nastavení najdete v informačním okně bloku.<br>
     • <strong>Chladicí stěna</strong> – zachová sklep (výchozí).<br>
@@ -173,10 +180,14 @@
 <translation key="signalslink:usageinfo-paperconditions-text">
     <font size="25"><strong>Podmínky na papíře</strong></font><br>
     <sl-index/> (<hk>signalslinkindex</hk>)<br>
-    Pravidla na pergamenu určují, co zařízení přenese a jaký signál vyšle. <strong>Tučně</strong> je v příkladech vyznačený vysvětlovaný řádek. Klepnutím zkopírujete celý příklad.<br>
-    <strong>Zdroj</strong> je místo, odkud zařízení bere zboží, <strong>cíl</strong> je místo, kam ho ukládá. Jedno políčko v inventáři se nazývá <strong>slot</strong>. Čísluje se od 1.<br>
+    Na <a href="handbook://item-paper-parchment">pergamen</a> píšete vlastní pravidla. Můžete jimi vybrat, co zařízení přenese, i určit, jaký signál pošle dál.<br>
+    Na <a href="handbook://block-signalslink:managedchute-north-down">řízené trubce</a> najdete dva důležité kolíky (piny). Na <strong>Vstup</strong> přivedete drátem signál, který trubku řídí. Z <strong>Výstupu</strong> můžete vést drát k dalšímu zařízení. Příkaz <strong>output</strong> určuje, jaký signál na tomto pinu bude.<br><strong>Zdroj</strong> je místo, odkud zařízení bere zboží, <strong>cíl</strong> je místo, kam ho ukládá. Jedno políčko v inventáři se nazývá <strong>slot</strong>. Čísluje se od 1.<br><strong>Příklady</strong> si můžete upravit. Klepnutím zkopírujete celý předpis. Tučně je v něm vyznačený právě vysvětlovaný řádek.<br>
     <sl-fold id="paper-structure" title="Jak číst pergamen">
-    Na tomto <a href="handbook://item-paper-parchment">pergamenu</a> má <a href="handbook://block-signalslink:managedchute-north-down">řízená trubka</a> mezi truhlami dvě sekce. Řádek <strong>when 1</strong> znamená „tuto část použij při signálu 1 na Vstupu“. Podmínka říká, co musí platit, příkaz určuje, co má trubka udělat.<br>
+    <strong>Podmínka</strong> říká, co musí platit. <strong>Příkaz</strong> říká, co má zařízení udělat.<br>
+    <strong>Blok</strong> je odstavec. Všechny jeho podmínky musí platit současně (<strong>AND</strong>). Samostatné bloky pro přenos představují možnosti (<strong>OR</strong>). Trubka je zkouší shora dolů a provede první možný přenos. Měření vyhodnocuje zvlášť.<br>
+    <strong>Sekce</strong> sdružuje bloky pod jednou hlavičkou. Platí až po další hlavičku nebo konec pergamenu. Bez hlavičky tvoří celý pergamen jednu sekci.<br>
+    Prázdný řádek nechte za hlavičkou a mezi bloky. Uvnitř bloku ho vynechte.<br>
+    <sl-example>Příklad</sl-example> Chcete jednou <a href="handbook://block-signalslink:managedchute-north-down">trubkou</a> mezi truhlami posílat buď pryskyřici a klacky, nebo ingoty? Napište dvě sekce. Číslo za <strong>when</strong> určí, při jakém signálu na Vstupu se daná sekce použije.<br>
     <sl-code diagram="Sekce|hlavička|Blok|podmínka|příkaz|prázdný řádek">
     when 1<br>
     <br>
@@ -191,13 +202,11 @@
     <br>
     <strong>game:ingot-*</strong><br>
     amount 1</sl-code>
-    <strong>Sekce</strong> začíná hlavičkou a končí před další hlavičkou nebo na konci papíru. Bez hlaviček bere trubka celý papír jako jednu sekci.<br>
-    <strong>Prázdný řádek</strong> nechte za hlavičkou i mezi bloky. Uvnitř bloku ho vynechte.<br>
-    <strong>Signál 1</strong> – trubka zkusí první blok. Musí platit obě podmínky současně: jde o pryskyřici a ve stohu je aspoň 8 kusů. Příkaz <strong>amount 4</strong> určuje, kolik jich přenese. Pokud čtyři kusy přenést nemůže, přejde k druhému bloku a zkusí přenést jeden klacek.<br>
-    <strong>Signál 2</strong> – trubka přeskočí oba bloky první sekce a zkusí přenést jeden ingot.
+    <strong>Jak příklad funguje při signálu 1</strong> – trubka zkusí první blok. Musí platit obě podmínky současně: jde o pryskyřici a ve stohu je aspoň 8 kusů. Příkaz <strong>amount 4</strong> určuje, kolik jich přenese. Pokud čtyři kusy přenést nemůže, přejde k druhému bloku a zkusí přenést jeden klacek.<br>
+    <strong>Při signálu 2</strong> – trubka přeskočí oba bloky první sekce a zkusí přenést jeden ingot.
     </sl-fold>
     <sl-fold id="paper-first" title="První filtr pro řízenou trubku">
-    Mezi dvě truhly umístěte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a>. Šipka musí mířit k cílové truhle. Do zdrojové truhly dejte palivové dříví a další předměty.<br>
+    <sl-example>Příklad</sl-example> Mezi dvě truhly umístěte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a>. Šipka musí mířit k cílové truhle. Do zdrojové truhly dejte palivové dříví a další předměty.<br>
     Na <a href="handbook://item-paper-parchment">pergamen</a> napište jediný řádek.<br>
     <sl-code>
     <strong>game:firewood</strong></sl-code>
@@ -210,8 +219,8 @@
     • <strong>Zkopírovat</strong>: klepněte na zařízení prázdným pergamenem. Podmínky se na něj opíší.<br>
     • <strong>Smazat</strong>: přidřepněte (Shift) a klepněte na zařízení prázdným pergamenem. Smazání potvrdíte.<br>
     <font size="20" color="6082B6">Jak zjistit kód a atributy předmětu</font><br>
-    Vezměte předmět do ruky, podržte Ctrl a klepněte jím pravým tlačítkem myši na zařízení, které podmínky podporuje. Do zařízení se zapíše kód předmětu a jeho atributy použitelné v podmínkách. Zkopírujte je na prázdný pergamen a upravte na bloky podmínek.<br>
-    Například u měděného ingotu získáte kód <strong>game:ingot-copper</strong>. Chcete-li <a href="handbook://block-signalslink:managedchute-north-down">trubkou</a> přenášet jen měděné ingoty, na pergamenu ponechte pouze tento řádek.<br>
+    Vezměte předmět do ruky, podržte Ctrl a klepněte jím pravým tlačítkem myši na zařízení, které podmínky podporuje. Do zařízení se zapíše kód předmětu a jeho atributy použitelné v podmínkách. Zkopírujte je na prázdný pergamen a upravte na bloky podmínek.<br>Kód předmětu nebo bloku uvidíte i v jeho popisku, když v nastavení zapnete <strong>Vývojářský režim</strong> a pak <strong>Rozšířené ladící informace</strong>.<br>
+    <sl-example>Příklad</sl-example> U měděného ingotu získáte kód <strong>game:ingot-copper</strong>. Chcete-li <a href="handbook://block-signalslink:managedchute-north-down">trubkou</a> přenášet jen měděné ingoty, na pergamenu ponechte pouze tento řádek.<br>
     <sl-code>
     <strong>game:ingot-copper</strong></sl-code>
     <font size="20" color="6082B6">Chyby v papíru</font><br>
@@ -220,8 +229,8 @@
     Poslední dvě hlášení odhalují papír, který vypadá správně a přitom nic nedělá. <strong>game:planks *</strong> s mezerou nejsou prkna v libovolném množství, ale vzor pro kód s mezerou, a takový kód neexistuje.
     </sl-fold>
     <sl-fold id="paper-blocks" title="Řádky a prázdné řádky">
-    Jeden odstavec na pergamenu je jeden blok pravidel. Všechny podmínky v něm musí platit současně. Prázdný řádek začíná další blok. Řádky začínající <strong>#</strong> nebo <strong>//</strong> jsou poznámky.<br>
-    <strong><a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> mezi dvěma truhlami</strong><br>
+    Jeden odstavec na pergamenu je jeden blok pravidel. Všechny podmínky v něm musí platit současně. Prázdný řádek začíná další blok. Řádky začínající <strong>#</strong> nebo <strong>//</strong> jsou poznámky. Zařízení je při čtení přeskočí.<br>
+    <sl-example>Příklad</sl-example> <strong><a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> mezi dvěma truhlami</strong><br>
     Na Vstup přiveďte 15. První blok přenáší pryskyřici, jen když jí je ve zdrojové truhle 5 až 20 kusů. Když nemůže nic přenést, přijde na řadu dříví.<br>
     <sl-code>
     # Pryskyřice má přednost<br>
@@ -234,8 +243,8 @@
     </sl-fold>
     <sl-fold id="paper-order" title="Pořadí akcí a měření">
     Zařízení čte pergamen shora dolů. V jednom průchodu provede první možnou akci a použije první splněný blok s <strong>output</strong>. Výstup vyhodnocuje i bez přenosu. Každý blok prohledá všechny povolené sloty, než přijde na řadu další blok.<br>
-    <strong><a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> mezi dvěma truhlami</strong><br>
-    Do prázdné cílové truhly pošlete jeden kus dříví signálem 1. Měření pod přenosem už v témže průchodu najde dříví a vyšle 15.<br>
+    <sl-example>Příklad</sl-example> <strong><a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> mezi dvěma truhlami</strong><br>
+    Nechte cílovou truhlu prázdnou a ve zdrojové připravte dříví. Na Vstup přiveďte signál 1. Chcete, aby trubka po přenosu jednoho kusu hned ohlásila, že v cíli už dříví je? Napište měření až za přenos. Trubka tak ještě v témže průchodu vyšle na pin Výstup signál 15.<br>
     <sl-code>
     game:firewood<br>
     <br>
@@ -243,11 +252,11 @@
     <strong>output 15</strong><br>
     <br>
     output 2</sl-code>
-    Přesunete-li měření nad první blok, uvidí ještě prázdnou truhlu. Výstup bude v tomto průchodu 2. Samotné <strong>output 2</strong> platí vždy, proto patří až na konec. Bez něj by při nesplněné podmínce vyšla 0.
+    Zkuste přesunout měření před přenos. Při stejném pokusu najde ještě prázdnou truhlu. Na Vstupu je pořád 1, ale na Výstupu bude v tomto průchodu 2. Poslední blok s <strong>output 2</strong> totiž nemá podmínku, takže se použije, když předchozí měření nevyšlo. Bez něj by na Výstupu byla 0.
     </sl-fold>
     <sl-fold id="paper-when" title="Sekce a when">
-    <strong><a href="handbook://block-signalslink:manageddock-oak">Překladiště</a> mezi lodí a <a href="handbook://block-signalslink:yardtileplank-oak">skladovou plochou</a></strong><br>
-    Hlavička určuje směr přenosu až do další hlavičky. Za každou nechte prázdný řádek. Tady první sekce vyloží dříví z lodi do překladiště, druhá doplňuje zásobu na ploše na severu do 64 kusů.<br>
+    <strong>Sekce</strong> je část pergamenu od hlavičky až po další hlavičku nebo konec papíru. Za hlavičkou nechte prázdný řádek. Na překladišti určuje hlavička směr přenosu.<br><sl-example>Příklad</sl-example> <strong><a href="handbook://block-signalslink:manageddock-oak">Překladiště</a> mezi lodí a <a href="handbook://block-signalslink:yardtileplank-oak">skladovou plochou</a></strong><br>
+    Chcete vyložit dříví z lodi a udržovat na ploše severně od překladiště zásobu 64 kusů? Do první sekce napište, co z lodi vyložit. Do druhé, co z překladiště poslat na plochu.<br>
     <sl-code>
     <strong>unload boat</strong><br>
     <br>
@@ -260,7 +269,7 @@
     <strong>height 2</strong></sl-code>
     Řádek <strong>height 2</strong> omezí výšku sloupce na ploše na dva bloky. Další směry najdete u <a href="handbook://block-signalslink:manageddock-oak">překladiště</a>.<br>
     <strong>Jak vybrat sekci signálem</strong><br>
-    Na <a href="handbook://block-signalslink:manageddock-oak">překladišti</a> připište <strong>when</strong> za směr. Signál 1 nebo 2 vykládá ingoty, hodnoty 4 až 6 nakládají dříví.<br>
+    Použijete-li <strong>when</strong>, musí být ve všech hlavičkách. Vybraná sekce pracuje trvale. Při 0 se nic nepřenáší. U <a href="handbook://block-signalslink:blocksensor-off-fwd-north-down">senzoru bloků</a> vybírá Vstup režim měření a <strong>when</strong> nelze použít.<br>Za <strong>when</strong> napište hodnoty signálu na Vstupu nebo jejich rozsah. Na <a href="handbook://block-signalslink:manageddock-oak">překladišti</a> připište <strong>when</strong> za směr.<br><sl-example>Příklad</sl-example> Chcete při signálu 1 nebo 2 vykládat ingoty a při hodnotách 4 až 6 nakládat dříví? Použijte tyto dvě sekce.<br>
     <sl-code>
     <strong>unload boat when 1 2</strong><br>
     <br>
@@ -269,7 +278,7 @@
     <strong>load boat when 4-6</strong><br>
     <br>
     game:firewood</sl-code>
-    Na <a href="handbook://block-signalslink:managedchute-north-down">trubce</a>, <a href="handbook://block-signalslink:sleevedamper-north-down">klapce</a> nebo <a href="handbook://block-signalslink:hosevalve-north-down">ventilu</a> tvoří <strong>when</strong> celou hlavičku. Trubka mezi truhlami přenáší při signálu 1 dříví, při signálu 2 pryskyřici.<br>
+    Na <a href="handbook://block-signalslink:managedchute-north-down">trubce</a>, <a href="handbook://block-signalslink:sleevedamper-north-down">klapce</a> nebo <a href="handbook://block-signalslink:hosevalve-north-down">ventilu</a> tvoří <strong>when</strong> celou hlavičku.<br><sl-example>Příklad</sl-example> Tímto pergamenem nastavíte, co má posílat trubka mezi truhlami. Při signálu 1 pošle dříví, při signálu 2 pryskyřici.<br>
     <sl-code>
     <strong>when 1</strong><br>
     <br>
@@ -278,23 +287,22 @@
     <strong>when 2</strong><br>
     <br>
     game:resin</sl-code>
-    Použijete-li <strong>when</strong>, musí být ve všech hlavičkách. Vybraná sekce pracuje trvale. Při 0 se nic nepřenáší. U <a href="handbook://block-signalslink:blocksensor-off-fwd-north-down">senzoru bloků</a> vybírá Vstup režim měření a <strong>when</strong> nelze použít.
     </sl-fold>
     <sl-fold id="paper-code" title="Kód předmětu, vzory a negace">
     Každý příklad je samostatný pergamen pro <a href="handbook://block-signalslink:managedchute-north-down">trubku</a> mezi truhlami. Na Vstup přiveďte 15.<br>
-    <strong>Přesný kód</strong> – ze směsi měděných a cínových ingotů přenese trubka jen cínové.<br>
+    <strong>Přesný kód</strong> vybere jen daný předmět.<br><sl-example>Příklad</sl-example> Chcete ze směsi měděných a cínových ingotů posílat jen cínové? Napište jejich kód.<br>
     <sl-code>
     <strong>game:ingot-tin</strong></sl-code>
-    <strong>Hvězdička</strong> nahradí libovolný počet znaků. Tento pergamen přenáší ingoty všech kovů.<br>
+    <strong>Hvězdička</strong> nahradí libovolný počet znaků.<br><sl-example>Příklad</sl-example> Chcete přenášet ingoty všech kovů? Nahraďte název kovu hvězdičkou.<br>
     <sl-code>
     <strong>game:ingot-*</strong></sl-code>
-    <strong>Otazník</strong> nahradí jeden znak. Tento vzor odpovídá například <strong>game:ingot-iron</strong>.<br>
+    <strong>Otazník</strong> nahradí jeden znak.<br><sl-example>Příklad</sl-example> Tento vzor odpovídá kódu <strong>game:ingot-iron</strong>.<br>
     <sl-code>
     <strong>game:ingot-ir?n</strong></sl-code>
-    <strong>Regulární výraz</strong> začíná znakem @. Přenášet jen dubové a javorové klády.<br>
+    <strong>Regulární výraz</strong> začíná znakem @.<br><sl-example>Příklad</sl-example> Pro dubové a javorové klády použijte tento výraz.<br>
     <sl-code>
     <strong>@^game:log-placed-(oak|maple)-.*$</strong></sl-code>
-    <strong>Vykřičník</strong> obrátí podmínku. První řádek vybírá klacky. Druhý povolí přenos jen tehdy, když ve zdrojové truhle není žádná pryskyřice.<br>
+    <strong>Vykřičník</strong> před kódem vyžaduje, aby v celém kontrolovaném inventáři nebyl žádný odpovídající předmět.<br><sl-example>Příklad</sl-example> Chcete, aby trubka začala brát klacky až po odebrání poslední pryskyřice ze zdrojové truhly? Přidejte pod kód klacků druhou podmínku.<br>
     <sl-code>
     <strong>game:stick</strong><br>
     <strong>!game:resin</strong></sl-code>
@@ -302,21 +310,21 @@
     <sl-fold id="paper-attributes" title="Atributy předmětu a stohu">
     Atribut je vlastnost konkrétního předmětu, třeba jeho zbývající odolnost. Na pergamenu pro <a href="handbook://block-signalslink:managedchute-north-down">trubku</a> pište atributy pod kód předmětu. Každý patří na vlastní řádek, bez prázdných řádků mezi nimi. Porovnávat můžete pomocí <strong>&gt; &gt;= &lt; &lt;= = ==</strong>. Desetinná čísla pište s tečkou.<br>
     <strong>Teplota předmětu</strong><br>
-    <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> z výhně odebírá jen ingoty teplejší než 1 100 °C. Měří ingot, nikoli výheň.<br>
+    <strong>temperature</strong> měří teplotu předmětu ve stupních Celsia.<br><sl-example>Příklad</sl-example> <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> s tímto pergamenem vybere z výhně jen ingoty teplejší než 1 100 °C.<br>
     <sl-code>
     game:ingot-*<br>
     <strong>temperature&gt;1100</strong></sl-code>
     <strong>Velikost stohu</strong><br>
-    <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> mezi truhlami smí brát dříví jen ze stohu s alespoň 16 kusy. Dva stohy po osmi nestačí. Velikost přenášené dávky určuje dál Vstup nebo <strong>amount</strong>.<br>
+    <strong>stackSize</strong> počítá kusy v jediném stohu. Velikost přenášené dávky určuje Vstup nebo příkaz <strong>amount</strong>.<br><sl-example>Příklad</sl-example> Chcete brát dříví jen ze stohů s alespoň 16 kusy? Na <a href="handbook://block-signalslink:managedchute-north-down">trubku</a> mezi truhlami dejte tento pergamen. Dva stohy po osmi podmínku nesplní.<br>
     <sl-code>
     game:firewood<br>
     <strong>stackSize&gt;=16</strong></sl-code>
     <strong>Odolnost nástroje</strong><br>
-    Z truhly s nářadím vybírejte sekery, kterým zbývají alespoň tři čtvrtiny odolnosti.<br>
+    <strong>durabilityRatio</strong> udává zbývající podíl odolnosti od 0 do 1.<br><sl-example>Příklad</sl-example> Tímto předpisem vyberete z truhly s nářadím sekery, kterým zbývají alespoň tři čtvrtiny odolnosti.<br>
     <sl-code>
     game:axe-*<br>
     <strong>durabilityRatio&gt;=0.75</strong></sl-code>
-    Chcete-li vybírat podle počtu použití, porovnejte zbývající odolnost (<strong>durability</strong>) a původní maximum (<strong>durabilityMax</strong>). Tady musí mít sekera původně alespoň 200 použití a nyní méně než 20.<br>
+    Chcete-li vybírat podle počtu použití, porovnejte zbývající odolnost (<strong>durability</strong>) a původní maximum (<strong>durabilityMax</strong>).<br><sl-example>Příklad</sl-example> Jak vybrat sekery, které původně vydržely alespoň 200 použití a teď jim zbývá méně než 20?<br>
     <sl-code>
     game:axe-*<br>
     <strong>durabilityMax&gt;=200</strong><br>
@@ -324,21 +332,21 @@
     </sl-fold>
     <sl-fold id="paper-food" title="Čerstvost potravin a obsah nádob">
     <strong>Co brzy ztratí čerstvost</strong><br>
-    <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> ze spíže do kuchyně vybere mrkev, které zbývá nejvýše 24 hodin čerstvosti a která se ještě nekazí.<br>
+    <strong>freshHoursLeft</strong> udává zbývající hodiny čerstvosti. Jakmile se jídlo začne kazit, platí <strong>isSpoiling</strong>. Vykřičník tuto podmínku obrátí.<br><sl-example>Příklad</sl-example> <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> s tímto pergamenem vybere ze spíže pro kuchyni mrkev, které zbývá nejvýše 24 hodin čerstvosti a která se ještě nekazí.<br>
     <sl-code>
     game:vegetable-carrot<br>
     <strong>freshHoursLeft&lt;=24</strong><br>
     <strong>!isSpoiling</strong></sl-code>
-    Na <a href="handbook://block-signalslink:managedchute-north-down">trubku</a> ze spíže do jiné truhly dejte tento pergamen, chcete-li oddělit potraviny, které se už kazí. Samotný název ověřuje, že podmínka platí.<br>
+    <sl-example>Příklad</sl-example> Na <a href="handbook://block-signalslink:managedchute-north-down">trubku</a> ze spíže do jiné truhly dejte tento pergamen, chcete-li oddělit potraviny, které se už kazí.<br>
     <sl-code>
     *<br>
     <strong>isSpoiling</strong></sl-code>
     <strong>Prázdná a plná vědra</strong><br>
-    <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> mezi truhlami přenese jen prázdná dřevěná vědra.<br>
+    <strong>liquidContainerEmpty</strong> vyžaduje prázdnou nádobu, <strong>liquidContainerFilled</strong> nádobu s kapalinou.<br><sl-example>Příklad</sl-example> <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> mezi truhlami s tímto filtrem přenese jen prázdná dřevěná vědra.<br>
     <sl-code>
     game:woodbucket<br>
     <strong>liquidContainerEmpty</strong></sl-code>
-    Tentýž typ trubky může vybírat nádoby s alespoň pěti litry vody. Trubka přenese celou nádobu včetně obsahu. Vynecháte-li řádek s <strong>liquidCode</strong>, připustí i jiné kapaliny.<br>
+    <strong>liquidCode</strong> vybírá druh kapaliny a <strong>liquidLitres</strong> udává objem v litrech. Trubka přenese celou nádobu i s obsahem.<br><sl-example>Příklad</sl-example> Chcete vybírat nádoby s alespoň pěti litry vody? Na trubku dejte tento filtr. Vynecháte-li řádek s <strong>liquidCode</strong>, projdou i jiné kapaliny.<br>
     <sl-code>
     *<br>
     <strong>isLiquidContainer</strong><br>
@@ -347,37 +355,36 @@
     <strong>liquidLitres&gt;=5</strong></sl-code>
     </sl-fold>
     <sl-fold id="paper-state" title="Stav a teplota bloku">
-    <strong><a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> mířící do ohniště</strong><br>
-    Propojte Výstup trubky se Vstupem <a href="handbook://block-signalslink:igniter-fwd-north-down">zapalovače</a>. Signál 1 dostane, když je <a href="handbook://block-firepit-cold">ohniště</a> připravené k zapálení a nehoří.<br>
+    Blok s <strong>output</strong> se ptá na cíl. V akčním bloku rozhoduje <strong>in source</strong> nebo <strong>in target</strong>. Blok bez měřitelné teploty nesplní ani negovanou podmínku teploty.<br><strong><a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> mířící do ohniště</strong><br>
+    <strong>firepitReady</strong> ověřuje, že je ohniště připravené k zapálení. <strong>isBurning</strong> zjišťuje, zda hoří.<br><sl-example>Příklad</sl-example> Propojte Výstup trubky se Vstupem <a href="handbook://block-signalslink:igniter-fwd-north-down">zapalovače</a>. S tímto pergamenem dostane zapalovač signál 1, když je <a href="handbook://block-firepit-cold">ohniště</a> připravené k zapálení a nehoří.<br>
     <sl-code>
     <strong>firepitReady</strong><br>
     <strong>!isBurning</strong><br>
     output 1</sl-code>
     <strong>Jak poznat vyhaslé ohniště</strong><br>
-    Připojte k Výstupu <a href="handbook://block-signalslink:managedchute-north-down">trubky</a> kontrolku. Tento pergamen ji rozsvítí až po poklesu teploty ohniště pod 200 °C. Krátká pauza mezi dvěma poleny nestačí, dokud je ohniště horké.<br>
+    <strong>blockTemperature</strong> měří teplotu bloku ve stupních Celsia.<br><sl-example>Příklad</sl-example> Připojte k Výstupu <a href="handbook://block-signalslink:managedchute-north-down">trubky</a> <a href="handbook://block-signals:blocklightbulb-off-north-down">žárovku</a>. Tento pergamen ji rozsvítí až po poklesu teploty ohniště pod 200 °C. Krátká pauza mezi dvěma poleny nestačí, dokud je ohniště horké.<br>
     <sl-code>
     <strong>!isBurning</strong><br>
     <strong>blockTemperature&lt;200</strong><br>
     output 1</sl-code>
     <strong>Stav lisu</strong><br>
-    <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> mířící do <a href="handbook://block-fruitpress-ns">lisu na ovoce</a> hlásí 1, když je šroub zatažený.<br>
+    <strong>isPressing</strong> platí při zataženém šroubu.<br><sl-example>Příklad</sl-example> <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> mířící do <a href="handbook://block-fruitpress-ns">lisu na ovoce</a> s tímto pergamenem vyšle na Výstup signál 1, když je šroub zatažený.<br>
     <sl-code>
     <strong>isPressing</strong><br>
     output 1</sl-code>
-    Blok s <strong>output</strong> se ptá na cíl. V akčním bloku rozhoduje <strong>in source</strong> nebo <strong>in target</strong>. Blok bez měřitelné teploty nesplní ani negovanou podmínku teploty.
     </sl-fold>
     <sl-fold id="paper-inventory" title="Prázdný inventář a jeho obsah">
-    <strong>inventoryEmpty</strong> – <a href="handbook://block-signalslink:managedchute-north-down">trubka</a> mezi truhlami přenese jeden měděný ingot, jen když je cílová truhla úplně prázdná.<br>
+    <strong>inventoryEmpty</strong> – vyžaduje úplně prázdný inventář.<br><sl-example>Příklad</sl-example> <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> mezi truhlami s tímto filtrem přenese jeden měděný ingot, jen když je cílová truhla úplně prázdná.<br>
     <sl-code>
     game:ingot-copper<br>
     amount 1<br>
     in target<br>
     <strong>inventoryEmpty</strong></sl-code>
-    <strong>inventoryFilled</strong> – <a href="handbook://block-signalslink:managedchute-north-down">trubka</a> mířící do truhly vyšle 1, pokud je v ní alespoň jeden předmět. Nemusí být plná.<br>
+    <strong>inventoryFilled</strong> – stačí jediný předmět v inventáři.<br><sl-example>Příklad</sl-example> <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> má ohlásit první předmět v truhle. Namiřte ji do truhly a tímto předpisem nastavte na Výstupu signál 1 pro obsazenou truhlu.<br>
     <sl-code>
     <strong>inventoryFilled</strong><br>
     output 1</sl-code>
-    <strong>inventoryAny</strong> – <a href="handbook://block-signalslink:hosevalve-north-down">ventil</a> na sudu připojte <a href="handbook://item-signalslink:hose">hadicí</a> ke zdroji vody. Nalévá po pěti litrech, jen když v sudu leží kláda. Podmínka prohledá všechny sloty včetně kapalinových.<br>
+    <strong>inventoryAny</strong> – hledá předmět podle kódu ve všech slotech včetně kapalinových.<br><sl-example>Příklad</sl-example> <a href="handbook://block-signalslink:hosevalve-north-down">Ventil</a> na sudu připojte <a href="handbook://item-signalslink:hose">hadicí</a> ke zdroji vody. Nalévá po pěti litrech, jen když v sudu leží kláda.<br>
     <sl-code>
     game:water-*<br>
     amount 5<br>
@@ -385,8 +392,8 @@
     <strong>inventoryAny game:log-placed-*</strong></sl-code>
     </sl-fold>
     <sl-fold id="paper-quantity" title="Množství v inventáři a ve slotu">
-    <strong>Kolik dříví je v cílové truhle</strong><br>
-    Na <a href="handbook://block-signalslink:managedchute-north-down">trubku</a> mířící do truhly vložte tento pergamen. Při přesně 10 kusech vyšle 1, při větším množství 2 a při menším 3. Při shodě rozhodne první blok.<br>
+    Za kód napište požadované množství. Bez znaménka musí souhlasit přesně. <strong>+</strong> znamená alespoň, <strong>-</strong> nejvýše. Počítají se všechny odpovídající stohy dohromady.<br><strong>Kolik dříví je v cílové truhle</strong><br>
+    <sl-example>Příklad</sl-example> Na <a href="handbook://block-signalslink:managedchute-north-down">trubku</a> mířící do truhly vložte tento pergamen. Při přesně 10 kusech vyšle 1, při větším množství 2 a při menším 3. Při shodě rozhodne první blok.<br>
     <sl-code>
     <strong>game:firewood 10</strong><br>
     output 1<br>
@@ -396,36 +403,35 @@
     <br>
     <strong>game:firewood 10-</strong><br>
     output 3</sl-code>
-    Znak <strong>+</strong> znamená alespoň, <strong>-</strong> nejvýše. Obě hranice zahrnují i 10. Počítají se všechny odpovídající stohy dohromady.<br>
+    Při deseti kusech platí všechny tři podmínky. Na Výstupu je 1, protože první vyhovující blok má přednost.<br>
     <strong>Jak hlídat jediný slot</strong><br>
-    <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> smí přenášet pryskyřici, jen když jsou ve druhém slotu zdrojové truhly alespoň čtyři kusy dříví.<br>
+    Za množství můžete připsat <strong>slot</strong> a číslo políčka. Tím omezíte kontrolu jen na toto políčko. Sloty se počítají od 1.<br><sl-example>Příklad</sl-example> Chcete posílat pryskyřici, ale jen dokud máte ve druhém slotu zdrojové truhly alespoň čtyři kusy dříví? Na <a href="handbook://block-signalslink:managedchute-north-down">trubku</a> mezi truhlami dejte tento pergamen.<br>
     <sl-code>
     game:resin<br>
     <strong>game:firewood 4+ slot 2</strong></sl-code>
-    Řádek se <strong>slot 2</strong> ověřuje zásobu dříví. Pryskyřici může trubka vzít odkudkoli. Neexistující slot se počítá jako prázdný.<br>
+    V tomto příkladu se <strong>slot 2</strong> týká jen kontroly dříví. Pryskyřici může trubka vzít z kteréhokoli povoleného slotu. Neexistující slot se počítá jako prázdný.<br>
     <strong>Kolik kapaliny je v sudu</strong><br>
-    <a href="handbook://block-signalslink:hosevalve-north-down">Ventil</a> přisátý k sudu vyšle 1, pokud sud obsahuje alespoň 12,5 litru vody. Množství kapalin je v litrech, nejvýše na dvě desetinná místa.<br>
+    Množství kapaliny pište v litrech s desetinnou tečkou, nejvýše na dvě desetinná místa.<br><sl-example>Příklad</sl-example> <a href="handbook://block-signalslink:hosevalve-north-down">Ventil</a> s tímto pergamenem vyšle na Výstup signál 1, pokud sud obsahuje alespoň 12,5 litru vody.<br>
     <sl-code>
     <strong>game:water-* 12.5+</strong><br>
     output 1</sl-code>
     </sl-fold>
     <sl-fold id="paper-scope" title="Zdroj, cíl a výběr slotů">
     <strong>Na který inventář se ptám</strong><br>
-    <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> mezi truhlami přenáší pryskyřici, jen pokud v cílové truhle leží dříví. Řádek <strong>in target</strong> přepne na cíl, <strong>in source</strong> zpět na zdroj. Přepnutí platí do další změny nebo do konce bloku.<br>
+    Řádek <strong>in target</strong> přepne na cíl, <strong>in source</strong> zpět na zdroj. Přepnutí platí do další změny nebo do konce bloku.<br>Akční blok začíná u zdroje, takže úvodní <strong>in source</strong> můžete vynechat. Pro běžný přenos předmětů musí být u zdroje kód nebo <strong>*</strong>. Samotná podmínka na cíl předmět nevybere.<br><sl-example>Příklad</sl-example> Chcete posílat pryskyřici, jen když už v cílové truhle leží dříví? Na <a href="handbook://block-signalslink:managedchute-north-down">trubce</a> nejdřív zkontrolujte cíl a pak se vraťte ke zdroji pro pryskyřici.<br>
     <sl-code>
     <strong>in target</strong><br>
     inventoryAny game:firewood<br>
     <strong>in source</strong><br>
     game:resin</sl-code>
-    Akční blok začíná u zdroje, takže úvodní <strong>in source</strong> můžete vynechat. Pro běžný přenos předmětů musí být u zdroje kód nebo <strong>*</strong>. Samotná podmínka na cíl předmět nevybere.<br>
     <strong>Odkud brát a kam ukládat</strong><br>
-    <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> bere klády výhradně z druhého slotu zdrojové truhly a ukládá je do třetího slotu cílové truhly. Sloty se počítají od 1. Řádek <strong>source 2</strong> má přednost před pinem Zdroj.<br>
+    <strong>source</strong> určí slot, ze kterého trubka bere, <strong>target</strong> slot, do kterého ukládá. Sloty se počítají od 1. Příkaz <strong>source</strong> má přednost před pinem Zdroj.<br><sl-example>Příklad</sl-example> Chcete vést klády z druhého slotu zdrojové truhly do třetího slotu cílové? Na <a href="handbook://block-signalslink:managedchute-north-down">trubku</a> vložte tento předpis.<br>
     <sl-code>
     game:log-placed-*<br>
     <strong>source 2</strong><br>
     <strong>target 3</strong></sl-code>
     <strong>Jak plnit prázdné sloty po jednom</strong><br>
-    Na <a href="handbook://block-signalslink:managedchute-north-down">trubku</a> přiveďte 15. Nejdřív vloží jeden ingot do prvního slotu. Když je obsazený, zkusí druhý. Do obsazeného slotu nic nepřidá.<br>
+    <strong>ifEmpty</strong> povolí vložení jen do prázdného slotu.<br><sl-example>Příklad</sl-example> Na <a href="handbook://block-signalslink:managedchute-north-down">trubku</a> dejte tento pergamen a přiveďte signál 15. Nejdřív vloží jeden ingot do prvního slotu. Když je obsazený, zkusí druhý. Do obsazeného slotu nic nepřidá.<br>
     <sl-code>
     game:ingot-*<br>
     amount 1<br>
@@ -439,12 +445,12 @@
     <strong>Co lze položit?</strong> Příkaz <strong>target ground</strong> na <a href="handbook://block-signalslink:managedchute-north-down">trubce</a> nebo <a href="handbook://block-signalslink:sleevedamper-north-down">klapce</a> umí postavit blok, třeba vědro, založit hromadu uhlí či koksu nebo skládat ingoty, dříví a další materiály, které přijímá <a href="handbook://block-signalslink:yardtileplank-oak">skladová plocha</a>. Obilí, mouka a nástroje zůstanou ve zdroji. Pod místem musí být pevná podložka.<br>
     Číslo za <strong>target ground</strong> je horní mez výšky sloupce. Další patro vznikne, jen když plná hromádka unese další a nad ní je volno. Uhlí ani koks takto do vyšších pater neposkládáte. Na <a href="handbook://block-signalslink:manageddock-oak">překladišti</a> používáte místo toho hlavičku <strong>load yard</strong> a příkaz <strong>height</strong>.<br>
     <strong>Jedna hromádka</strong><br>
-    Namiřte <a href="handbook://block-signalslink:managedchute-north-down">trubku</a> na volné místo nad pevnou zemí. Přenášené ingoty položí na zem bez ohledu na signál na pinu Cíl.<br>
+    <sl-example>Příklad</sl-example> Namiřte <a href="handbook://block-signalslink:managedchute-north-down">trubku</a> na volné místo nad pevnou zemí. S tímto pergamenem měděné ingoty položí na zem bez ohledu na signál na pinu Cíl.<br>
     <sl-code>
     game:ingot-copper<br>
     <strong>target ground</strong></sl-code>
     <strong>Sloupec hromádek</strong><br>
-    Nechte nad zemí tři bloky volného místa. <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> skládá po 32 měděných ingotech. Do každé hromádky se vejde 64. Při 192 ingotech vyšle 15, po odebrání zase 0.<br>
+    <sl-example>Příklad</sl-example> Nechte nad zemí tři bloky volného místa. <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> s tímto předpisem skládá po 32 měděných ingotech. Do každé hromádky se vejde 64. Při 192 ingotech vyšle 15, po odebrání zase 0.<br>
     <sl-code>
     game:ingot-copper<br>
     <strong>target ground 3</strong><br>
@@ -454,48 +460,51 @@
     game:ingot-copper 192<br>
     output 15</sl-code>
     <strong>Stavba ohniště</strong><br>
-    Do zdrojové truhly dejte suchou trávu a čtyři kusy dříví. <a href="handbook://block-signalslink:managedchute-north-down">Trubku</a> namiřte na místo pro <a href="handbook://block-firepit-cold">ohniště</a> a přiveďte signál 15. Materiál pro každý krok si vybere sama.<br>
+    <strong>target firepit</strong> slouží ke stavbě ohniště.<br><sl-example>Příklad</sl-example> Do zdrojové truhly dejte suchou trávu a čtyři kusy dříví. <a href="handbook://block-signalslink:managedchute-north-down">Trubku</a> namiřte na místo pro <a href="handbook://block-firepit-cold">ohniště</a> a přiveďte signál 15. Materiál pro každý krok si vybere sama.<br>
     <sl-code>
     *<br>
     <strong>target firepit</strong></sl-code>
     </sl-fold>
     <sl-fold id="paper-transfer" title="Velikost dávky a doplňování zásob">
     První tři pergameny vyzkoušejte na <a href="handbook://block-signalslink:managedchute-north-down">trubce</a> mezi truhlami. Do zdrojové truhly dejte nejprve tři kusy dříví, při druhém pokusu osm. Pokaždé pošlete jeden impulz o síle 1.<br>
-    <strong>amount N</strong> – přesná dávka. Ze tří kusů nepřenese nic, z osmi čtyři. Může je vzít z několika stejných stohů.<br>
+    <strong>amount N</strong> – přesná dávka. Může pocházet z několika stejných stohů.<br><sl-example>Příklad</sl-example> Zadejte přesně čtyři kusy. Ze tří trubka nepřenese nic, z osmi vezme čtyři.<br>
     <sl-code>
     game:firewood<br>
     <strong>amount 4</strong></sl-code>
-    <strong>amount N-</strong> – nejvýše N. Ze tří kusů vezme tři, z osmi čtyři.<br>
+    <strong>amount N-</strong> – nejvýše N.<br><sl-example>Příklad</sl-example> Nastavte horní mez na čtyři kusy. Ze tří trubka vezme tři, z osmi čtyři.<br>
     <sl-code>
     game:firewood<br>
     <strong>amount 4-</strong></sl-code>
-    <strong>amount N+</strong> – alespoň N. Ze tří kusů nevezme nic, z osmi všech osm. Horní hranicí je jeden stoh.<br>
+    <strong>amount N+</strong> – alespoň N, nejvýše jeden stoh.<br><sl-example>Příklad</sl-example> Nastavte dolní mez na čtyři kusy. Ze tří trubka nevezme nic, z osmi všech osm.<br>
     <sl-code>
     game:firewood<br>
     <strong>amount 4+</strong></sl-code>
     U hromádek na zemi může dávka zasáhnout několik pater. Při odběru se začíná nahoře.<br>
-    <strong>keep N</strong> – doplňovat zásobu v cíli. Na Vstup přiveďte 15. <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> doplní ingoty po pěti do celkového počtu 17 bez ohledu na kov. Pokud jich v cíli leží 15, přidá jen dva.<br>
+    <strong>keep N</strong> – doplňovat zásobu v cíli.<br><sl-example>Příklad</sl-example> Chcete mít v cílové truhle 17 ingotů? Na Vstup přiveďte 15. <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> doplní ingoty po pěti do celkového počtu 17 bez ohledu na kov. Pokud jich v cíli leží 15, přidá jen dva.<br>
     <sl-code>
     game:ingot-*<br>
     amount 5<br>
     <strong>keep 17</strong></sl-code>
     Podmínka <strong>game:ingot-* 17-</strong> sama množství přenosu neomezí. Jen ověří, že v inventáři leží nejvýše 17 ingotů.<br>
-    <strong><a href="handbook://block-signalslink:hosevalve-north-down">Ventil</a> na sudu</strong> – množství je v litrech. Doplňujte vodu po pěti litrech do 20 litrů. Ventil může načerpat i menší dávku podle zásoby a volného místa. U <strong>amount N+</strong> je horní hranicí 10 litrů.<br>
+    <strong><a href="handbook://block-signalslink:hosevalve-north-down">Ventil</a> na sudu</strong> – množství je v litrech.<br><sl-example>Příklad</sl-example> Doplňujte vodu po pěti litrech do 20 litrů. Ventil může načerpat i menší dávku podle zásoby a volného místa. U <strong>amount N+</strong> je horní hranicí 10 litrů.<br>
     <sl-code>
     game:water-*<br>
     <strong>amount 5</strong><br>
     <strong>keep 20</strong></sl-code>
     </sl-fold>
     <sl-fold id="paper-output" title="Výstup a akce do">
-    <strong>output N</strong> – <a href="handbook://block-signalslink:managedchute-north-down">trubka</a> mířící do truhly vyšle 15, je-li v ní alespoň 16 ingotů. Bez shody vyšle 0. Blok s <strong>output</strong> měří cíl, takže <strong>in target</strong> můžete vynechat. <strong>in source</strong> do něj nepatří.<br>
+    <strong>output N</strong> – nastaví na pinu Výstup signál N, pokud podmínky platí. Bez shody je na Výstupu 0. Blok s <strong>output</strong> měří cíl. Řádek <strong>in target</strong> můžete vynechat, <strong>in source</strong> do něj nepatří.<br><sl-example>Příklad</sl-example> <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> má ohlásit zásobu alespoň 16 ingotů. Namiřte ji do truhly a tímto předpisem nastavte pro takovou zásobu signál 15.<br>
     <sl-code>
     game:ingot-* 16+<br>
     <strong>output 15</strong></sl-code>
-    <strong>output .</strong> – <a href="handbook://block-signalslink:blocksensor-off-fwd-north-down">senzor bloků</a> se Vstupem 15 hlásí běžné zaplnění celé truhly, jen když najde pryskyřici. Pokud druhý řádek vynecháte, ohlásí číslo prvního slotu s pryskyřicí.<br>
+    <strong>output .</strong> – tečka místo čísla říká senzoru bloků „pošli na Výstup to, co bys naměřil bez pergamenu“. Podmínka určuje, kdy má senzor tuto hodnotu poslat.<br>
+    <sl-example>Příklad</sl-example> Chcete sledovat zaplnění celé truhly, ale jen dokud v ní máte pryskyřici? Namiřte <a href="handbook://block-signalslink:blocksensor-off-fwd-north-down">senzor bloků</a> na truhlu, přiveďte na Vstup 15 a na senzor dejte tento pergamen.<br>
     <sl-code>
     game:resin<br>
     <strong>output .</strong></sl-code>
-    <strong>do seal</strong> – <a href="handbook://block-signalslink:hosevalve-north-down">ventil</a> na <a href="handbook://block-barrel">sudu</a> napustí vodu a po dosažení 50 litrů sud zapečetí. Oba bloky patří na stejný pergamen.<br>
+    Když senzor pryskyřici nenajde, vyšle 0. Když ji najde, započítá do zaplnění i všechny ostatní předměty.<br>
+    Zkuste truhlu zaplnit přesně z poloviny a první pryskyřici dát do čtvrtého slotu. S <strong>output .</strong> dostanete <strong>7</strong> za poloviční zaplnění. Když druhý řádek smažete, dostanete <strong>4</strong> za číslo slotu.<br>
+    <strong>do seal</strong> – zapečetí sud.<br><sl-example>Příklad</sl-example> <a href="handbook://block-signalslink:hosevalve-north-down">Ventil</a> na <a href="handbook://block-barrel">sudu</a> napustí vodu a po dosažení 50 litrů sud zapečetí. Oba bloky patří na stejný pergamen.<br>
     <sl-code>
     game:water-*<br>
     keep 50<br>
@@ -503,7 +512,7 @@
     in target<br>
     game:water-* 50+<br>
     <strong>do seal</strong></sl-code>
-    <strong>do press</strong> – <a href="handbook://block-signalslink:managedchute-north-down">trubka</a> z truhly do horní části <a href="handbook://block-fruitpress-ns">lisu na ovoce</a> vkládá ovoce. Když už další nepřidá, druhý blok zatáhne šroub.<br>
+    <strong>do press</strong> – zatáhne šroub lisu.<br><sl-example>Příklad</sl-example> <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> z truhly do horní části <a href="handbook://block-fruitpress-ns">lisu na ovoce</a> vkládá ovoce. Když už další nepřidá, druhý blok zatáhne šroub.<br>
     <sl-code>
     game:fruit-*<br>
     <br>
@@ -512,25 +521,25 @@
     juiceableLitresLeft&gt;=0.01<br>
     !isPressing<br>
     <strong>do press</strong></sl-code>
-    <strong>do release</strong> – na druhou <a href="handbook://block-signalslink:managedchute-north-down">trubku</a> z horní části lisu do truhly dejte tento pergamen. Jakmile zbývá méně než 0,01 litru šťávy, šroub se povolí a trubka může odebrat výlisky.<br>
+    <strong>do release</strong> – povolí šroub lisu.<br><sl-example>Příklad</sl-example> Na druhou <a href="handbook://block-signalslink:managedchute-north-down">trubku</a> z horní části lisu do truhly dejte tento pergamen. Jakmile zbývá méně než 0,01 litru šťávy, šroub se povolí a trubka může odebrat výlisky.<br>
     <sl-code>
     game:pressedmash-*<br>
     <strong>juiceableLitresLeft&lt;0.01</strong><br>
     <strong>do release</strong></sl-code>
     </sl-fold>
     <sl-fold id="paper-special" title="Porce a recepty">
-    <strong>serve</strong> – <a href="handbook://block-signalslink:managedchute-north-down">trubka</a> vede z truhly s <a href="handbook://block-claypot-blue-fired">hrnci</a> do truhly s miskami nebo mísami. Rozlévá jen polévku. Vynecháte-li druhý řádek, připustí i jiná jídla.<br>
+    <strong>serve</strong> – rozdělí jídlo z hrnce do nádob v cíli.<br><sl-example>Příklad</sl-example> <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> vede z truhly s <a href="handbook://block-claypot-blue-fired">hrnci</a> do truhly s miskami nebo mísami. Rozlévá jen polévku. Vynecháte-li druhý řádek, připustí i jiná jídla.<br>
     <sl-code>
     game:claypot-*-cooked<br>
     <strong>recipeCode=soup</strong><br>
     <strong>serve</strong></sl-code>
-    <strong>do seal</strong> – do cílové truhly dejte vedle mís vyškvařený tuk nebo včelí vosk. Na Vstup přiveďte 15. <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> zapečetí <a href="handbook://block-crock-blue-fired">mísu (crock)</a> v cílové truhle, pokud obsahuje alespoň čtyři porce.<br>
+    <strong>do seal</strong> – zapečetí mísu s jídlem.<br><sl-example>Příklad</sl-example> Do cílové truhly dejte vedle mís vyškvařený tuk nebo včelí vosk. Na Vstup přiveďte 15. <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> zapečetí <a href="handbook://block-crock-blue-fired">mísu (crock)</a> v cílové truhle, pokud obsahuje alespoň čtyři porce.<br>
     <sl-code>
     in target<br>
     game:crock-*<br>
     <strong>quantityServings&gt;=4</strong><br>
     <strong>do seal</strong></sl-code>
-    <sl-if mod="signalsmachines"><strong>recipe</strong> – <a href="handbook://block-signalslink:managedchute-north-down">trubka</a> vede z truhly se surovinami do otevřené komory <a href="handbook://block-signalsmachines:craftingmachine-north">craftovacího stroje</a>. Vstup 1 vybírá recept na pergamen, 2 na palivové dříví. Číslo za kódem určuje počet dávek receptu.<br>
+    <sl-if mod="signalsmachines"><strong>recipe</strong> – vybírá recept. Číslo za kódem určuje počet dávek.<br><sl-example>Příklad</sl-example> <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> vede z truhly se surovinami do otevřené komory <a href="handbook://block-signalsmachines:craftingmachine-north">craftovacího stroje</a>. Vstup 1 vybírá recept na pergamen, 2 na palivové dříví.<br>
     <sl-code>
     when 1<br>
     <br>
@@ -542,32 +551,31 @@
     </sl-if>
     </sl-fold>
     <sl-fold id="paper-sort" title="Třídění do více cílů">
-    <strong><a href="handbook://block-signalslink:sleevedamper-north-down">Řízená klapka</a> na zdrojové truhle</strong><br>
+    <strong>sort</strong> nabídne zboží odbočkám. Každá má svůj filtr. Na papír se <strong>sort</strong> nepište běžné přenosové bloky. Množství a cílové sloty nastavujte na odbočkách.<br><sl-example>Příklad</sl-example> <strong><a href="handbook://block-signalslink:sleevedamper-north-down">Řízená klapka</a> na zdrojové truhle</strong><br>
     Spojte ji <a href="handbook://item-signalslink:sleeve">rukávem</a> s <a href="handbook://block-signalslink:sleevejunction-north-down">třídicími odbočkami</a> na cílových truhlách. Tento pergamen nabídne odbočkám jen ingoty. Pro třídění všeho ponechte samotné <strong>sort</strong>.<br>
     <sl-code>
     game:ingot-*<br>
     <strong>sort</strong></sl-code>
-    <strong><a href="handbook://block-signalslink:sleevejunction-north-down">První odbočka</a></strong><br>
+    <sl-example>Příklad</sl-example> <strong><a href="handbook://block-signalslink:sleevejunction-north-down">První odbočka</a></strong><br>
     Na odbočku u první truhly vložte samostatný pergamen pro měděné ingoty.<br>
     <sl-code>
     <strong>game:ingot-copper</strong></sl-code>
-    <strong><a href="handbook://block-signalslink:sleevejunction-north-down">Druhá odbočka</a></strong><br>
+    <sl-example>Příklad</sl-example> <strong><a href="handbook://block-signalslink:sleevejunction-north-down">Druhá odbočka</a></strong><br>
     Na další odbočku dejte hvězdičku. Dostane vše, co první odbočka nepřijme. Signál přiveďte jen ke klapce.<br>
     <sl-code>
     <strong>*</strong></sl-code>
-    <strong><a href="handbook://block-signalslink:hosevalve-north-down">Řízený ventil</a> na zdrojovém sudu</strong><br>
+    <sl-example>Příklad</sl-example> <strong><a href="handbook://block-signalslink:hosevalve-north-down">Řízený ventil</a> na zdrojovém sudu</strong><br>
     Pro kapaliny spojte ventil <a href="handbook://item-signalslink:hose">hadicí</a> s <a href="handbook://block-signalslink:hosejunction-north-down">hadicovými třídicími odbočkami</a>. Tento pergamen na ventilu nabízí jen vodu.<br>
     <sl-code>
     game:water-*<br>
     <strong>sort</strong></sl-code>
-    Na papír se <strong>sort</strong> nepište běžné přenosové bloky. Množství a cílové sloty nastavujte na odbočkách.
     </sl-fold>
     <sl-fold id="paper-devices" title="Co které zařízení umí">
-    Na <a href="handbook://block-signalslink:managedchute-north-down">trubce</a> či <a href="handbook://block-signalslink:sleevedamper-north-down">klapce</a> udržuje tento pergamen v cílové truhle čtyři kusy dříví.<br>
+    <sl-example>Příklad</sl-example> Na <a href="handbook://block-signalslink:managedchute-north-down">trubce</a> či <a href="handbook://block-signalslink:sleevedamper-north-down">klapce</a> udržuje tento pergamen v cílové truhle čtyři kusy dříví.<br>
     <sl-code>
     game:firewood<br>
     <strong>keep 4</strong></sl-code>
-    Pro čtyři litry vody na <a href="handbook://block-signalslink:hosevalve-north-down">ventilu</a> použijte tento pergamen.<br>
+    <sl-example>Příklad</sl-example> Pro čtyři litry vody na <a href="handbook://block-signalslink:hosevalve-north-down">ventilu</a> použijte tento pergamen.<br>
     <sl-code>
     game:water-*<br>
     <strong>keep 4</strong></sl-code>
@@ -593,19 +601,19 @@
 <translation key="signalslink:block-handbooktext-sleevejunction">
     Třídicí odbočka ukládá vybrané předměty do truhly, na které je upevněná. Další truhly připojte za ni stejným <a href="handbook://item-signalslink:sleeve">rukávem</a>. Signál potřebuje jen <a href="handbook://block-signalslink:sleevedamper-north-down">řízená klapka</a> na začátku vedení.<br>
     <sl-fold id="junction-example" title="Tři cílové truhly – měď, cín a zbytek">
-    Připravte čtyři truhly. Na zdrojovou připevněte <a href="handbook://block-signalslink:sleevedamper-north-down">řízenou klapku</a>, na každou ze tří cílových jednu odbočku. <a href="handbook://item-signalslink:sleeve">Rukávem</a> spojte klapku s první odbočkou, její volnou kotvu s druhou odbočkou a druhou se třetí.<br>
+    <strong>Chcete oddělit měď a cín a zbytek poslat do společné truhly?</strong> Připravte čtyři truhly. Na zdrojovou připevněte <a href="handbook://block-signalslink:sleevedamper-north-down">řízenou klapku</a>, na každou ze tří cílových jednu odbočku. <a href="handbook://item-signalslink:sleeve">Rukávem</a> spojte klapku s první odbočkou, její volnou kotvu s druhou odbočkou a druhou se třetí.<br>
     <sl-sort labels="Zdroj|1. Měď|2. Cín|3. Zbytek"/>
     Na každé zařízení vložte vlastní <a href="handbook://item-paper-parchment">pergamen</a>.<br>
-    <strong>Klapka na zdrojové truhle</strong> – nabídne vše.<br>
+    <sl-example>Příklad</sl-example> <strong>Klapka na zdrojové truhle</strong> – nabídne vše.<br>
     <sl-code>
     <strong>sort</strong></sl-code>
-    <strong>První odbočka</strong> – jen měděné ingoty.<br>
+    <sl-example>Příklad</sl-example> <strong>První odbočka</strong> – jen měděné ingoty.<br>
     <sl-code>
     <strong>game:ingot-copper</strong></sl-code>
-    <strong>Druhá odbočka</strong> – jen cínové ingoty.<br>
+    <sl-example>Příklad</sl-example> <strong>Druhá odbočka</strong> – jen cínové ingoty.<br>
     <sl-code>
     <strong>game:ingot-tin</strong></sl-code>
-    <strong>Třetí odbočka</strong> – všechno, co předchozí dvě nepřijaly.<br>
+    <sl-example>Příklad</sl-example> <strong>Třetí odbočka</strong> – všechno, co předchozí dvě nepřijaly.<br>
     <sl-code>
     <strong>*</strong></sl-code>
     Na Vstup klapky přiveďte 15. Do zdrojové truhly dejte měděný ingot, cínový ingot a kus dříví. Každý skončí v jiné truhle.
@@ -615,7 +623,7 @@
     Má-li poslední odbočka na papíře <strong>*</strong> a truhla na měď je plná, měď skončí v poslední truhle. Chcete-li, aby počkala ve zdroji, vynechte poslední odbočku nebo na ní nastavte vlastní filtr.
     </sl-fold>
     <sl-fold id="junction-target" title="Množství a cílový slot">
-    Na pergamenu odbočky nastavte stejné <a href="handbook://signalslink:usageinfo-paperconditions">podmínky</a> jako při plnění truhly <a href="handbook://block-signalslink:sleevedamper-north-down">klapkou</a>. Tato odbočka udržuje ve třetím slotu čtyři měděné ingoty.<br>
+    Na pergamenu odbočky nastavte stejné <a href="handbook://signalslink:usageinfo-paperconditions">podmínky</a> jako při plnění truhly <a href="handbook://block-signalslink:sleevedamper-north-down">klapkou</a>.<br><sl-example>Příklad</sl-example> Chcete ve třetím slotu udržovat čtyři měděné ingoty? Na odbočku u této truhly dejte tento předpis.<br>
     <sl-code>
     game:ingot-copper<br>
     <strong>target 3</strong><br>
@@ -703,7 +711,7 @@
 <translation key="signalslink:block-handbooktext-refractorydamper">
     Žáruvzdornou klapkou můžete nahradit cihlu v plášti <a href="handbook://block-cokeovendoor-closed-north">koksovací pece</a>. Umístěte ji nad hromadu uhlí ústím dolů. Zvenčí připojte <a href="handbook://item-signalslink:sleeve">rukáv</a> jako u <a href="handbook://block-signalslink:sleevedamper-north-down">řízené klapky</a>.<br>
     <sl-fold id="refractory-fill" title="Plnění pece a kontrola hoření">
-    Druhý konec <a href="handbook://item-signalslink:sleeve">rukávu</a> připojte k <a href="handbook://block-signalslink:sleevedamper-north-down">řízené klapce</a> na truhle s černým uhlím. Na klapku nad pecí vložte tento pergamen a na její Vstup přiveďte 15.<br>
+    <sl-example>Příklad</sl-example> Chcete klapkou nad pecí plnit pec a zároveň hlásit, že uhlí hoří? Druhý konec <a href="handbook://item-signalslink:sleeve">rukávu</a> připojte k <a href="handbook://block-signalslink:sleevedamper-north-down">řízené klapce</a> na truhle s černým uhlím. Na klapku nad pecí vložte tento pergamen a na její Vstup přiveďte 15.<br>
     <sl-code>
     game:ore-bituminouscoal<br>
     <strong>target ground</strong><br>
@@ -720,33 +728,33 @@
     <sl-fold id="firepit" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
     Ohniště můžete nechat automaticky postavit, zapálit a přikládat do něj, sledovat, zda hoří, a vařit v hrnci, který na něm stojí. Palivo a přísady dodává <a href="handbook://block-signalslink:managedchute-north-down">řízená trubka</a> nebo <a href="handbook://block-signalslink:sleevedamper-north-down">řízená klapka</a> namířená na ohniště, podle pravidel na pergamenu. Pro trvalé doplňování přiveďte na Vstup 15. Oheň rozdělá <a href="handbook://block-signalslink:igniter-fwd-north-down">zapalovač</a>.<br>
     <sl-fold id="firepit-build" title="Jak postavit ohniště">
-    Namiřte <a href="handbook://block-signalslink:managedchute-north-down">trubku</a> na volné místo na zemi. Do truhly na jejím druhém konci dejte suchou trávu a palivové dříví. Papír:<br><sl-code>
+    <sl-example>Příklad</sl-example> Chcete postavit ohniště z materiálu v truhle? Namiřte <a href="handbook://block-signalslink:managedchute-north-down">trubku</a> na volné místo na zemi. Do truhly na jejím druhém konci dejte suchou trávu a palivové dříví. Na trubku dejte tento pergamen.<br><sl-code>
     *<br>
     <strong>target firepit</strong></sl-code>
     Trubka položí trávu a pak čtyři polena, stejně jako hráč. Hotové ohniště je obyčejný cíl; tento blok papíru přestane platit a vyhodnocení jde na další blok, třeba na přikládání.<br>
     </sl-fold>
     <sl-fold id="firepit-fuel" title="Jak přikládat na oheň">
-    <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> míří na ohniště, v truhle je dříví. Papír:<br><sl-code>
+    <sl-example>Příklad</sl-example> Chcete mít v ohništi stále čtyři polena? <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> míří na ohniště, v truhle je dříví. Na trubku dejte tento pergamen.<br><sl-code>
     game:firewood<br>
     <strong>target 1</strong><br>
     <strong>keep 4</strong></sl-code>
-    Slot 1 je palivo. Trubka v něm udržuje čtyři polena a dokládá, jak ubývají.<br>
+    Slot 1 je určený pro palivo. V tomto příkladu <strong>keep 4</strong> doplňuje zásobu do čtyř polen.<br>
     </sl-fold>
     <sl-fold id="firepit-ignite" title="Jak zapálit ohniště">
-    Postavte <a href="handbook://block-signalslink:igniter-fwd-north-down">zapalovač</a> vedle ohniště, namiřte ho na ohniště a nabijte časovým ozubeným kolem. Jeho Vstup propojte s Výstupem <a href="handbook://block-signalslink:managedchute-north-down">trubky</a>, která přikládá. Na pergamenu trubky nechte za pravidlem pro přikládání prázdný řádek a přidejte tyto tři řádky.<br><sl-code>
+    <sl-example>Příklad</sl-example> Chcete nechat ohniště po přiložení samo vzplanout? Postavte <a href="handbook://block-signalslink:igniter-fwd-north-down">zapalovač</a> vedle ohniště, namiřte ho na ohniště a nabijte časovým ozubeným kolem. Jeho Vstup propojte s Výstupem <a href="handbook://block-signalslink:managedchute-north-down">trubky</a>, která přikládá. Na pergamenu trubky nechte za pravidlem pro přikládání prázdný řádek a přidejte tyto tři řádky.<br><sl-code>
     <strong>firepitReady</strong><br>
     <strong>!isBurning</strong><br>
     output 1</sl-code>
     Jakmile je v ohništi palivo a nehoří, Výstup trubky dá 1 a zapalovač ohniště zapálí. Po zapálení Výstup spadne na 0.<br>
     </sl-fold>
     <sl-fold id="firepit-burning" title="Jak zjišťovat stav hoření">
-    Na <a href="handbook://block-signalslink:managedchute-north-down">trubku</a> mířící do ohniště dejte tento pergamen. Dokud ohniště hoří, na Výstupu trubky bude 1.<br><sl-code>
+    <sl-example>Příklad</sl-example> Chcete místo zapalování sledovat, zda už oheň hoří? Na <a href="handbook://block-signalslink:managedchute-north-down">trubku</a> mířící do ohniště dejte tento pergamen. Dokud ohniště hoří, na Výstupu trubky bude 1.<br><sl-code>
     <strong>isBurning</strong><br>
     output 1</sl-code>
-    Další podmínky na ohniště: <strong>firepitReady</strong> platí, když je připravené k zapálení, <strong>blockTemperature&gt;300</strong> platí, dokud je horké, tedy i v okamžiku mezi dvěma poleny, kdy <strong>isBurning</strong> na chvíli neplatí.<br>
+    <strong>firepitReady</strong> znamená, že je ohniště připravené k zapálení. <strong>isBurning</strong> může mezi dvěma poleny na chvíli přestat platit.<br><sl-example>Příklad</sl-example> Pokud vás zajímá, zda je ohniště stále teplejší než 300 °C, použijte místo <strong>isBurning</strong> podmínku <strong>blockTemperature&gt;300</strong>.<br>
     </sl-fold>
     <sl-fold id="firepit-cook" title="Jak vařit v hrnci">
-    Hrnec a přísady vkládá <a href="handbook://block-signalslink:managedchute-north-down">trubka</a>, vodu nalévá <a href="handbook://block-signalslink:hosevalve-north-down">Řízený ventil</a> přisátý k ohništi. Slot 2 je hrnec, sloty 4 až 7 jsou místa v hrnci. Papír trubky:<br><sl-code>
+    Hrnec a přísady vkládá <a href="handbook://block-signalslink:managedchute-north-down">trubka</a>, vodu nalévá <a href="handbook://block-signalslink:hosevalve-north-down">Řízený ventil</a> přisátý k ohništi. Slot 2 je hrnec, sloty 4 až 7 jsou místa v hrnci.<br><sl-example>Příklad</sl-example> Pro mrkev a tuřín vyberte sloty 4 a 5. Pokud chcete udržovat po čtyřech kusech od každého, dejte na trubku tento pergamen.<br><sl-code>
     game:claypot-*-fired<br>
     <strong>target 2 ifEmpty</strong><br>
    <br>
@@ -757,7 +765,7 @@
     game:vegetable-turnip<br>
     <strong>target 5</strong><br>
     keep 4</sl-code>
-    Papír ventilu: <strong>game:water-*</strong>. Hotový hrnec se objeví ve slotu 3; vezme ho trubka vedoucí z ohniště pryč s papírem <strong>game:claypot-*-cooked</strong>. Rozlévání porcí popisuje stránka <a href="handbook://block-claypot-blue-fired">hrnce</a>.<br>
+    V tomto příkladu napište na ventil <strong>game:water-*</strong>. Hotový hrnec se objeví ve slotu 3. Vezme ho trubka vedoucí z ohniště pryč s papírem <strong>game:claypot-*-cooked</strong>. Rozlévání porcí popisuje stránka <a href="handbook://block-claypot-blue-fired">hrnce</a>.<br>
     </sl-fold>
     Další direktivy a podmínky najdete v <a href="handbook://signalslink:usageinfo-paperconditions">Podmínkách na papíře</a>.<br>
     </sl-fold>
@@ -766,25 +774,25 @@
     <sl-fold id="cokeoven" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
     Koksovací pec můžete automaticky plnit uhlím, zapálit, sledovat, zda hoří, a po dohoření vyvézt koks.<br>
     <sl-fold id="cokeoven-fill" title="Jak plnit pec uhlím">
-    Místo jedné cihly pláště nad hromadou uhlí dejte <a href="handbook://block-signalslink:refractorydamper-fire-north-down">žáruvzdornou klapku</a> ústím dolů. Hra ji počítá za součást stěny pece. <a href="handbook://item-signalslink:sleeve">Rukávem</a> ji spojte s <a href="handbook://block-signalslink:sleevedamper-north-down">řízenou klapkou</a> na truhle s uhlím. Tento pergamen dejte na klapku nad pecí.<br><sl-code>
+    Místo jedné cihly pláště nad hromadou uhlí dejte <a href="handbook://block-signalslink:refractorydamper-fire-north-down">žáruvzdornou klapku</a> ústím dolů. Hra ji počítá za součást stěny pece. <a href="handbook://item-signalslink:sleeve">Rukávem</a> ji spojte s <a href="handbook://block-signalslink:sleevedamper-north-down">řízenou klapkou</a> na truhle s uhlím.<br><sl-example>Příklad</sl-example> Pro plnění černým uhlím dejte tento pergamen na klapku nad pecí.<br><sl-code>
     game:ore-bituminouscoal<br>
     <strong>target ground</strong></sl-code>
     Se signálem 15 na Vstupu klapka nad pecí sype uhlí na hromadu, dokud není plná.<br>
     </sl-fold>
     <sl-fold id="cokeoven-ignite" title="Jak pec zapálit">
-    Do rohu pece postavte <a href="handbook://block-signalslink:igniter-fwd-north-down">zapalovač</a>, namiřte ho šikmo na hromadu a nabijte časovým ozubeným kolem. Jeho Vstup propojte s Výstupem <a href="handbook://block-signalslink:refractorydamper-fire-north-down">klapky</a>. Pod plnicí blok přidejte, oddělený prázdným řádkem:<br><sl-code>
+    Do rohu pece postavte <a href="handbook://block-signalslink:igniter-fwd-north-down">zapalovač</a>, namiřte ho šikmo na hromadu a nabijte časovým ozubeným kolem. Jeho Vstup propojte s Výstupem <a href="handbook://block-signalslink:refractorydamper-fire-north-down">klapky</a>.<br><sl-example>Příklad</sl-example> Chcete zapalovač spustit, když hromada nehoří? Na pergamenu klapky nechte pod plnicím blokem prázdný řádek a přidejte tento blok.<br><sl-code>
     <strong>!isBurning</strong><br>
     output 1</sl-code>
     Zapalovač hromadu zapálí, jakmile ji hra dovolí zapálit, tedy když je pec uzavřená a hromada hotová.<br>
     </sl-fold>
     <sl-fold id="cokeoven-burning" title="Jak poznat, že pec hoří">
-    Na <a href="handbook://block-signalslink:refractorydamper-fire-north-down">žáruvzdornou klapku</a> nad hromadou dejte tento blok místo pravidla pro zapálení. Výstup bude 1, dokud hromada hoří.<br><sl-code>
+    <sl-example>Příklad</sl-example> Chcete signál při hoření místo signálu pro zapalovač? Na <a href="handbook://block-signalslink:refractorydamper-fire-north-down">žáruvzdornou klapku</a> nad hromadou dejte tento blok místo pravidla pro zapálení. Výstup bude 1, dokud hromada hoří.<br><sl-code>
     <strong>isBurning</strong><br>
     output 1</sl-code>
     Z hořící hromady <a href="handbook://block-signalslink:refractorydamper-fire-north-down">klapka</a> nic nebere a nic na ni nesype.<br>
     </sl-fold>
     <sl-fold id="cokeoven-unload" title="Jak vyvézt koks">
-    Nad hromadu dejte druhou <a href="handbook://block-signalslink:refractorydamper-fire-north-down">žáruvzdornou klapku</a>. Spojte ji <a href="handbook://item-signalslink:sleeve">rukávem</a> s <a href="handbook://block-signalslink:sleevedamper-north-down">řízenou klapkou</a> na prázdné truhle. Pergamen dejte na klapku u truhly a na její Vstup přiveďte 15.<br><sl-code>
+    <sl-example>Příklad</sl-example> Jak dostat hotový koks do samostatné truhly? Nad hromadu dejte druhou <a href="handbook://block-signalslink:refractorydamper-fire-north-down">žáruvzdornou klapku</a>. Spojte ji <a href="handbook://item-signalslink:sleeve">rukávem</a> s <a href="handbook://block-signalslink:sleevedamper-north-down">řízenou klapkou</a> na prázdné truhle. Pergamen dejte na klapku u truhly a na její Vstup přiveďte 15.<br><sl-code>
     <strong>game:coke</strong></sl-code>
     Po dohoření klapka odnese koks do truhly.<br>
     </sl-fold>
@@ -795,18 +803,18 @@
     <sl-fold id="barrel" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
     Sud můžete automaticky plnit kapalinou, vkládat do něj předměty, vyprazdňovat ho a zapečetit. Kapaliny vede <a href="handbook://block-signalslink:hosevalve-north-down">Řízený ventil</a> a hadice, předměty <a href="handbook://block-signalslink:managedchute-north-down">Řízená trubka</a> nebo <a href="handbook://block-signalslink:sleevedamper-north-down">Řízená klapka</a>.<br>
     <sl-fold id="barrel-liquid" title="Jak nalít kapalinu do sudu">
-    <a href="handbook://block-signalslink:hosevalve-north-down">Ventil</a> připevněte na bok sudu. <a href="handbook://item-signalslink:hose">Hadicí</a> ho spojte se <a href="handbook://block-signalslink:hoseintake">sáním</a> ve vodě. Na ventil dejte tento pergamen a přiveďte na Vstup 15.<br><sl-code>
+    <a href="handbook://block-signalslink:hosevalve-north-down">Ventil</a> připevněte na bok sudu. <a href="handbook://item-signalslink:hose">Hadicí</a> ho spojte se <a href="handbook://block-signalslink:hoseintake">sáním</a> ve vodě.<br><sl-example>Příklad</sl-example> Chcete do prázdného sudu nalít najednou 50 litrů vody? Na ventil dejte tento pergamen a přiveďte na Vstup 15.<br><sl-code>
     game:water-*<br>
     <strong>target 2 ifEmpty</strong><br>
     amount 50</sl-code>
-    Slot 2 je kapalina. Řádek <strong>target 2 ifEmpty</strong> dovolí nalít 50 litrů jen tehdy, když v sudu ještě žádná kapalina není.<br>
+    <strong>target 2 ifEmpty</strong> vybere slot pro kapalinu, jen když je prázdný. Velikost dávky v tomto příkladu určuje <strong>amount 50</strong>.<br>
     </sl-fold>
     <sl-fold id="barrel-items" title="Jak vložit předměty">
     Na 50 litrů slabého taninu připravte do prázdné truhly pět dubových nebo pět akátových klád. Filtr přijímá i jiné dřevo, proto do truhly další klády nedávejte. Na Vstup obou zařízení přiveďte 15.<br>
-    <strong>1. Klády.</strong> <a href="handbook://block-signalslink:managedchute-north-down">Trubku</a> namiřte z truhly s kládami do sudu. Tento pergamen je pošle do slotu 1 pro předměty.<br><sl-code>
+    <sl-example>Příklad</sl-example> <strong>1. Klády.</strong> <a href="handbook://block-signalslink:managedchute-north-down">Trubku</a> namiřte z truhly s kládami do sudu. Tento pergamen je pošle do slotu 1 pro předměty.<br><sl-code>
     game:log-placed-*<br>
     <strong>target 1</strong></sl-code>
-    <strong>2. Voda.</strong> Na bok téhož sudu dejte <a href="handbook://block-signalslink:hosevalve-north-down">ventil</a> připojený <a href="handbook://item-signalslink:hose">hadicí</a> k <a href="handbook://block-signalslink:hoseintake">sání</a> ve vodě. Druhý pergamen patří na ventil.<br><sl-code>
+    <sl-example>Příklad</sl-example> <strong>2. Voda.</strong> Na bok téhož sudu dejte <a href="handbook://block-signalslink:hosevalve-north-down">ventil</a> připojený <a href="handbook://item-signalslink:hose">hadicí</a> k <a href="handbook://block-signalslink:hoseintake">sání</a> ve vodě. Druhý pergamen patří na ventil.<br><sl-code>
     game:water-*<br>
     amount 5<br>
     in target<br>
@@ -814,30 +822,30 @@
     Řádek <strong>in target</strong> určuje, že ventil má zkontrolovat obsah sudu. Podmínka <strong>inventoryAny</strong> dovolí nalévat vodu po pěti litrech, až v sudu bude alespoň jedna kláda.<br>
     </sl-fold>
     <sl-fold id="barrel-empty" title="Jak sud vyprázdnit">
-    Signál na Vstupu <a href="handbook://block-signalslink:hosevalve-north-down">ventilu</a> na <strong>druhém</strong> konci <a href="handbook://item-signalslink:hose">hadice</a> čerpá ze sudu pryč. Papír toho ventilu říká, co smí odtéct:<br><sl-code>
+    Signál na Vstupu <a href="handbook://block-signalslink:hosevalve-north-down">ventilu</a> na <strong>druhém</strong> konci <a href="handbook://item-signalslink:hose">hadice</a> čerpá ze sudu pryč. Jeho pergamen určuje, co smí odtéct.<br><sl-example>Příklad</sl-example> Pro odčerpání vody na něj napište tento řádek.<br><sl-code>
     <strong>game:water-*</strong></sl-code>
-    Bez signálu stojí. Hotovou kapalinu vyberete jejím kódem, třeba <strong>*weaktannin*</strong>.<br>
+    Bez signálu stojí. Hotovou kapalinu vyberete jejím kódem.<br><sl-example>Příklad</sl-example> Pro slabý tanin použijte <strong>*weaktannin*</strong>.<br>
     </sl-fold>
     <sl-fold id="barrel-seal" title="Jak sud zapečetit">
-    Na pergamenu <a href="handbook://block-signalslink:hosevalve-north-down">ventilu</a>, který nalévá vodu do sudu, nechte za plnicím blokem prázdný řádek a přidejte tento blok. Řádek <strong>in target</strong> zajistí, že se měří voda v sudu.<br><sl-code>
+    <sl-example>Příklad</sl-example> Chcete zkusit zapečetit sud, až v něm bude 50 litrů vody? Na pergamenu <a href="handbook://block-signalslink:hosevalve-north-down">ventilu</a>, který nalévá vodu do sudu, nechte za plnicím blokem prázdný řádek a přidejte tento blok. Řádek <strong>in target</strong> zajistí, že se měří voda v sudu.<br><sl-code>
     in target<br>
     <strong>game:water-* 50+</strong><br>
     <strong>do seal</strong></sl-code>
     Při alespoň 50 litrech vody se ventil pokusí sud zapečetit. Už zapečetěný sud přeskočí.<br>
     </sl-fold>
-    Kapalinu na papíře vyberete vzorem jejího kódu, třeba <strong>game:water-*</strong> nebo <strong>*weaktannin*</strong>; množství je v litrech. Další direktivy a podmínky najdete v <a href="handbook://signalslink:usageinfo-paperconditions">Podmínkách na papíře</a>.<br>
+    Kapalinu na papíře vyberete vzorem jejího kódu. Množství je v litrech.<br><sl-example>Příklad</sl-example> Vodu vyberete vzorem <strong>game:water-*</strong>, slabý tanin vzorem <strong>*weaktannin*</strong>.<br> Další direktivy a podmínky najdete v <a href="handbook://signalslink:usageinfo-paperconditions">Podmínkách na papíře</a>.<br>
     </sl-fold>
 </translation>
 <translation key="signalslink:handbooktext-vanilla-fruitpress">
     <sl-fold id="press" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
     Lis můžete automaticky plnit ovocem, zatáhnout a povolit šroub, vybrat vylisovanou hmotu a vyměňovat vědro pod ním. Lis má dva bloky: <a href="handbook://block-signalslink:managedchute-north-down">Řízená trubka</a> nebo <a href="handbook://block-signalslink:sleevedamper-north-down">Řízená klapka</a> mířící na horní blok pracuje s náplní, zařízení mířící na spodní blok s vědrem.<br>
     <sl-fold id="press-fill" title="Jak naplnit lis ovocem">
-    <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> míří na horní blok lisu, v truhle je ovoce. Papír:<br><sl-code>
+    <sl-example>Příklad</sl-example> Chcete do lisu posílat jen ovoce? <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> míří na horní blok lisu, v truhle je ovoce. Na trubku dejte tento pergamen.<br><sl-code>
     <strong>game:fruit-*</strong></sl-code>
     Trubka vkládá ovoce, dokud má lis místo. Se zataženým šroubem nejde nic vložit ani vybrat.<br>
     </sl-fold>
     <sl-fold id="press-squeeze" title="Jak lisovat">
-    Na pergamenu <a href="handbook://block-signalslink:managedchute-north-down">trubky</a>, která plní horní část lisu ovocem, nechte za plnicím blokem prázdný řádek a přidejte tento blok.<br><sl-code>
+    <sl-example>Příklad</sl-example> Jak nechat šroub zatáhnout po naplnění lisu? Na pergamenu <a href="handbook://block-signalslink:managedchute-north-down">trubky</a>, která plní horní část lisu ovocem, nechte za plnicím blokem prázdný řádek a přidejte tento blok.<br><sl-code>
     in target<br>
     game:pressedmash-*<br>
     juiceableLitresLeft&gt;=0.01<br>
@@ -846,17 +854,17 @@
     Lis vložené ovoce hned změní na drť (<strong>game:pressedmash-*</strong>). Jakmile trubka nemá další ovoce k vložení, zatáhne šroub.<br>
     </sl-fold>
     <sl-fold id="press-release" title="Jak povolit lis a vybrat hmotu">
-    Druhá <a href="handbook://block-signalslink:managedchute-north-down">trubka</a> vede z horního bloku lisu do truhly. Papír:<br><sl-code>
+    <sl-example>Příklad</sl-example> Chcete před odběrem výlisků nechat dokapat šťávu? Druhá <a href="handbook://block-signalslink:managedchute-north-down">trubka</a> vede z horního bloku lisu do truhly. Na trubku dejte tento pergamen.<br><sl-code>
     game:pressedmash-*<br>
     <strong>juiceableLitresLeft&lt;0.01</strong><br>
     <strong>do release</strong></sl-code>
-    Jakmile z hmoty nic nevytéká, trubka šroub povolí a v dalším tiku suchou hmotu vybere.<br>
+    Jakmile v drti zbývá méně než 0,01 litru šťávy, trubka šroub povolí a v dalším tiku suchou hmotu vybere.<br>
     </sl-fold>
     <sl-fold id="press-bucket" title="Jak vyměňovat vědro">
-    <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> míří na spodní blok lisu, v truhle jsou prázdná vědra. Papír:<br><sl-code>
+    <sl-example>Příklad</sl-example> <strong>Přívod.</strong> Jak vyměnit plné vědro za prázdné? <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> míří na spodní blok lisu, v truhle jsou prázdná vědra. Na trubku dejte tento pergamen.<br><sl-code>
     game:woodbucket<br>
     <strong>liquidContainerEmpty</strong></sl-code>
-    Trubka postaví prázdné <a href="handbook://block-woodbucket">vědro</a> pod lis. Druhou trubku veďte ze spodního bloku do truhly. Na Vstup obou trubek přiveďte 15. Tento pergamen na odběrné trubce počká na deset litrů.<br><sl-code>
+    Trubka postaví prázdné <a href="handbook://block-woodbucket">vědro</a> pod lis.<br><sl-example>Příklad</sl-example> <strong>Odběr.</strong> Druhou trubku veďte ze spodního bloku do truhly. Na Vstup obou trubek přiveďte 15. Tento pergamen na odběrné trubce počká na deset litrů.<br><sl-code>
     game:woodbucket<br>
     <strong>liquidLitres&gt;=10</strong></sl-code>
     Pokud chcete odnést i částečně naplněné vědro, nahraďte druhý řádek podmínkou <strong>liquidContainerFilled</strong>.<br>
@@ -868,21 +876,21 @@
     <sl-fold id="pot" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
     Z uvařeného hrnce můžete automaticky rozlévat porce do misek a mís. Vaření v hrnci a jeho vkládání do ohniště popisuje stránka <a href="handbook://block-firepit-cold">ohniště</a>.<br>
     <sl-fold id="pot-serve" title="Jak rozlít porce">
-    <a href="handbook://block-signalslink:managedchute-north-down">Řízená trubka</a> vede ze spíže s hrnci do truhly s miskami a mísami. Papír:<br><sl-code>
+    <sl-example>Příklad</sl-example> Chcete rozdělit čtyři porce při jednom průchodu? <a href="handbook://block-signalslink:managedchute-north-down">Řízená trubka</a> vede ze spíže s hrnci do truhly s miskami a mísami. Na trubku dejte tento pergamen.<br><sl-code>
     game:claypot-*-cooked<br>
     <strong>serve</strong><br>
     amount 4</sl-code>
-    Trubka nalije čtyři porce za průchod: nejdřív dolije mísu se stejným jídlem, pak plní prázdné nádoby v pořadí slotů; miska bere jednu porci, mísa čtyři. Prázdný hrnec zůstane ve spíži.<br>
+    Příkaz <strong>amount 4</strong> v tomto příkladu určuje čtyři porce na průchod. Trubka nejprve dolije mísu se stejným jídlem, pak plní prázdné nádoby v pořadí slotů. Miska pojme jednu porci, mísa čtyři. Prázdný hrnec zůstane ve spíži.<br>
     </sl-fold>
     <sl-fold id="pot-filter" title="Jak rozlévat jen určité jídlo">
-    Hrnec vyberte podmínkami bloku:<br><sl-code>
+    Podmínky ve stejném bloku jako <strong>serve</strong> vybírají hrnec.<br><sl-example>Příklad</sl-example> Chcete rozlévat jen polévku? Na trubku mezi truhlou s hrnci a truhlou s miskami dejte tento pergamen.<br><sl-code>
     game:claypot-*-cooked<br>
     <strong>recipeCode=soup</strong><br>
     <strong>serve</strong></sl-code>
     Bez podmínek <a href="handbook://block-signalslink:managedchute-north-down">trubka</a> bere první hrnec s jídlem. Bez <strong>amount</strong> nalije jednu porci za průchod.<br>
     </sl-fold>
     <sl-fold id="pot-seal" title="Jak plnou mísu zapečetit">
-    Do cílové truhly s mísami dejte vyškvařený tuk nebo včelí vosk. Na pergamenu <a href="handbook://block-signalslink:managedchute-north-down">trubky</a> nechte za blokem s <strong>serve</strong> prázdný řádek a přidejte tento blok.<br><sl-code>
+    <sl-example>Příklad</sl-example> Chcete po rozlití zapečetit mísy se čtyřmi porcemi? Do cílové truhly s mísami dejte vyškvařený tuk nebo včelí vosk. Na pergamenu <a href="handbook://block-signalslink:managedchute-north-down">trubky</a> nechte za blokem s <strong>serve</strong> prázdný řádek a přidejte tento blok.<br><sl-code>
     in target<br>
     game:crock-*<br>
     <strong>quantityServings&gt;=4</strong><br>
@@ -896,7 +904,7 @@
     <sl-fold id="crock" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
     Mísu s jídlem můžete automaticky zapečetit vyškvařeným tukem nebo včelím voskem. Porce do ní nalévá direktiva <strong>serve</strong>, viz stránka <a href="handbook://block-claypot-blue-fired">hrnce</a>.<br>
     <sl-fold id="crock-seal" title="Jak zapečetit mísu">
-    <a href="handbook://block-signalslink:managedchute-north-down">Řízená trubka</a> nebo <a href="handbook://block-signalslink:sleevedamper-north-down">Řízená klapka</a> míří do truhly, kde leží mísy a kus vyškvařeného tuku nebo včelího vosku. Papír:<br><sl-code>
+    <sl-example>Příklad</sl-example> Chcete pečetit jen mísy s alespoň čtyřmi porcemi? <a href="handbook://block-signalslink:managedchute-north-down">Řízená trubka</a> nebo <a href="handbook://block-signalslink:sleevedamper-north-down">Řízená klapka</a> míří do truhly, kde leží mísy a kus vyškvařeného tuku nebo včelího vosku. Na zvolené zařízení dejte tento pergamen.<br><sl-code>
     in target<br>
     game:crock-*<br>
     <strong>quantityServings&gt;=4</strong><br>
@@ -910,32 +918,32 @@
     <sl-fold id="auto-bucket" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
     Chcete přelít kapalinu, nebo odnést celé vědro? Na kapalinu použijte <a href="handbook://block-signalslink:hosevalve-north-down">řízený ventil</a>. Pro přemístění vědra i s obsahem použijte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> nebo <a href="handbook://block-signalslink:sleevedamper-north-down">řízenou klapku</a>.<br>
     <sl-fold id="bucket-place" title="Jak postavit a naplnit vědro">
-    Z truhly s vědry namiřte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> na volné místo nad pevnou zemí. Přiložte k ní tento pergamen a na Vstup přiveďte 15. Jakmile vědro někdo odnese, trubka postaví další.<br>
+    <sl-example>Příklad</sl-example> Chcete z truhly postavit na zem jen prázdné vědro? Z truhly s vědry namiřte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> na volné místo nad pevnou zemí. Přiložte k ní tento pergamen a na Vstup přiveďte 15. Jakmile vědro někdo odnese, trubka postaví další.<br>
     <sl-code>
     game:woodbucket<br>
     <strong>liquidContainerEmpty</strong><br>
     <strong>target ground</strong></sl-code>
-    Vedle vědra připevněte <a href="handbook://block-signalslink:hosevalve-north-down">řízený ventil</a> tak, aby mířil do vědra. Spojte ho <a href="handbook://item-signalslink:hose">hadicí</a> se <a href="handbook://block-signalslink:hoseintake">sáním</a> ve vodě. Na Vstup ventilu přiveďte 15. Chcete-li ve vědru jen pět litrů, dejte na ventil před zapnutím tento pergamen.<br>
+    Vedle vědra připevněte <a href="handbook://block-signalslink:hosevalve-north-down">řízený ventil</a> tak, aby mířil do vědra. Spojte ho <a href="handbook://item-signalslink:hose">hadicí</a> se <a href="handbook://block-signalslink:hoseintake">sáním</a> ve vodě. Na Vstup ventilu přiveďte 15.<br><sl-example>Příklad</sl-example> Chcete-li ve vědru jen pět litrů, dejte na ventil před zapnutím tento pergamen.<br>
     <sl-code>
     game:water-*<br>
     <strong>keep 5</strong></sl-code>
     </sl-fold>
     <sl-fold id="bucket-take" title="Kdy zvednout vědro ze země">
     Vědro musí stát přímo u vstupního ústí. Namiřte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> od vědra do truhly. U <a href="handbook://block-signalslink:sleevedamper-north-down">klapek</a> propojených <a href="handbook://item-signalslink:sleeve">rukávem</a> dejte pergamen i signál 15 na klapku u truhly. Při pokládání klapky vedle vědra držte Ctrl, aby pracovala s místem před ústím.<br>
-    Na Vstup odběrné trubky přiveďte 15. Vyberte jeden z následujících pergamenů. Stejné filtry fungují i na trubce mezi dvěma truhlami.<br>
-    <strong>Jen prázdné vědro</strong><br>
+    Na Vstup odběrné trubky přiveďte 15. Stejné filtry fungují i na trubce mezi dvěma truhlami.<br>Kdy má trubka vědro odnést? Vyberte jeden ze čtyř pergamenů.<br>
+    <sl-example>Příklad</sl-example> <strong>Jen prázdné vědro</strong><br>
     <sl-code>
     game:woodbucket<br>
     <strong>liquidContainerEmpty</strong></sl-code>
-    <strong>Jakmile je uvnitř jakákoli kapalina</strong> – stačí i jediná kapka.<br>
+    <sl-example>Příklad</sl-example> <strong>Jakmile je uvnitř jakákoli kapalina</strong> – stačí i jediná kapka.<br>
     <sl-code>
     game:woodbucket<br>
     <strong>liquidContainerFilled</strong></sl-code>
-    <strong>Až bude plné</strong> – dřevěné vědro pojme deset litrů.<br>
+    <sl-example>Příklad</sl-example> <strong>Až bude plné</strong> – dřevěné vědro pojme deset litrů.<br>
     <sl-code>
     game:woodbucket<br>
     <strong>liquidLitres&gt;=10</strong></sl-code>
-    <strong>Jen vědro s alespoň pěti litry sladké vody</strong> – kontrolujete kód kapaliny uvnitř vědra.<br>
+    <sl-example>Příklad</sl-example> <strong>Jen vědro s alespoň pěti litry sladké vody</strong> – kontrolujete kód kapaliny uvnitř vědra.<br>
     <sl-code>
     game:woodbucket<br>
     <strong>liquidCode=game:waterportion</strong><br>
@@ -952,7 +960,7 @@
     <sl-fold id="auto-boiler" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
     Kapalinu do kotle přivádí <a href="handbook://block-signalslink:hosevalve-north-down">řízený ventil</a>, o oheň se stará <a href="handbook://block-signalslink:managedchute-north-down">řízená trubka</a> a <a href="handbook://block-signalslink:igniter-fwd-north-down">zapalovač</a>. Destilát zachytíte u <a href="handbook://block-condenser-west">kondenzátoru</a>.<br>
     <sl-fold id="boiler-fuel" title="Jak založit oheň a přikládat">
-    Do truhly vložte suchou trávu a palivové dříví. Namiřte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> z truhly na spodní blok kotle. Přiložte tento pergamen a na Vstup přiveďte 15.<br>
+    <sl-example>Příklad</sl-example> Chcete pod kotlem založit ohniště přímo z truhly? Do truhly vložte suchou trávu a palivové dříví. Namiřte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> z truhly na spodní blok kotle. Přiložte tento pergamen a na Vstup přiveďte 15.<br>
     <sl-code>
     *<br>
     <strong>target firepit</strong></sl-code>
@@ -969,13 +977,13 @@
     <sl-fold id="auto-condenser" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
     Kondenzátor má pro <a href="handbook://block-signalslink:hosevalve-north-down">řízený ventil</a> dva sloty. Slot 1 je chladicí voda a slot 2 kapalina v přistaveném vědru. Bez výběru cíle ventil doplňuje nejprve chladicí vodu.<br>
     <sl-fold id="condenser-water" title="Jak doplňovat jen chladicí vodu">
-    Spojte <a href="handbook://block-signalslink:hosevalve-north-down">řízený ventil</a> u kondenzátoru <a href="handbook://item-signalslink:hose">hadicí</a> se <a href="handbook://block-signalslink:hoseintake">sáním</a> ve vodě. Přiveďte na Vstup ventilu 15. Tento pergamen zabrání tomu, aby po naplnění zásobníku natekla voda i do vědra.<br>
+    <sl-example>Příklad</sl-example> Jak doplňovat chladicí vodu a nepustit ji do vědra? Spojte <a href="handbook://block-signalslink:hosevalve-north-down">řízený ventil</a> u kondenzátoru <a href="handbook://item-signalslink:hose">hadicí</a> se <a href="handbook://block-signalslink:hoseintake">sáním</a> ve vodě. Přiveďte na Vstup ventilu 15. Tento pergamen zabrání tomu, aby po naplnění zásobníku natekla voda i do vědra.<br>
     <sl-code>
     game:water-*<br>
     <strong>target 1</strong></sl-code>
     </sl-fold>
     <sl-fold id="condenser-drain" title="Jak odebírat destilát bez výměny vědra">
-    Přistavte prázdné <a href="handbook://block-woodbucket">vědro</a>. Další dvojici <a href="handbook://block-signalslink:hosevalve-north-down">ventilů</a> spojte <a href="handbook://item-signalslink:hose">hadicí</a> mezi kondenzátorem a sběrným sudem. Pergamen a signál 15 patří na ventil u sudu. Ze zdroje vyberte slot 2, jinak byste mohli odsávat chladicí vodu.<br>
+    <sl-example>Příklad</sl-example> Chcete odvádět destilát do sudu a nechat chladicí vodu na místě? Přistavte prázdné <a href="handbook://block-woodbucket">vědro</a>. Další dvojici <a href="handbook://block-signalslink:hosevalve-north-down">ventilů</a> spojte <a href="handbook://item-signalslink:hose">hadicí</a> mezi kondenzátorem a sběrným sudem. Pergamen a signál 15 patří na ventil u sudu. Ze zdroje vyberte slot 2, jinak byste mohli odsávat chladicí vodu.<br>
     <sl-code>
     *<br>
     <strong>source 2</strong></sl-code>
@@ -985,7 +993,7 @@
 
 <translation key="signalslink:handbooktext-vanilla-chest">
     <sl-fold id="auto-chest" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
-    Chcete mít u ohniště stále osm polen? Namiřte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> ze skladu do této truhly. Dejte na ni pergamen a přiveďte 15 na Vstup. Když odeberete tři polena, trubka přidá právě tři.<br>
+    <sl-example>Příklad</sl-example> Chcete mít u ohniště stále osm polen? Namiřte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> ze skladu do této truhly. Dejte na ni pergamen a přiveďte 15 na Vstup. Když odeberete tři polena, trubka přidá právě tři.<br>
     <sl-code>
     game:firewood<br>
     <strong>keep 8</strong></sl-code>
@@ -997,7 +1005,7 @@
 <translation key="signalslink:handbooktext-vanilla-crate">
     <sl-fold id="auto-crate" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
     Na bednu namiřte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> nebo <a href="handbook://block-signalslink:sleevedamper-north-down">řízenou klapku</a>. Bedna si i při automatickém plnění hlídá, které zboží přijme. Pokud už skladuje jiný druh, filtr na pergamenu její omezení neobejde.<br>
-    <strong>Bedna jen na měděné ingoty.</strong> Na přívodní trubku dejte tento pergamen a přiveďte na Vstup 15. Ostatní zboží zůstane ve zdroji.<br>
+    <sl-example>Příklad</sl-example> <strong>Bedna jen na měděné ingoty.</strong> Na přívodní trubku dejte tento pergamen a přiveďte na Vstup 15. Ostatní zboží zůstane ve zdroji.<br>
     <sl-code>
     <strong>game:ingot-copper</strong></sl-code>
     </sl-fold>
@@ -1005,7 +1013,7 @@
 
 <translation key="signalslink:handbooktext-vanilla-vessel">
     <sl-fold id="auto-vessel" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
-    Jak ze sklepa odebírat nejdřív potraviny, kterým brzy skončí čerstvost? Namiřte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> z nádoby do kuchyňské truhly. Na Vstup přiveďte 15. Tento pergamen vybere mrkev, které zbývá nejvýše 24 hodin čerstvosti a která se ještě nekazí.<br>
+    <sl-example>Příklad</sl-example> Chcete ze sklepa přednostně odebírat mrkev, které brzy skončí čerstvost? Namiřte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> z nádoby do kuchyňské truhly. Na Vstup přiveďte 15. Tento pergamen vybere mrkev, které zbývá nejvýše 24 hodin čerstvosti a která se ještě nekazí.<br>
     <sl-code>
     game:vegetable-carrot<br>
     <strong>freshHoursLeft&lt;=24</strong><br>
@@ -1016,12 +1024,12 @@
 
 <translation key="signalslink:handbooktext-vanilla-quern">
     <sl-fold id="auto-quern" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
-    Pohon mlýna zajistí hřídel. Na přísun obilí a odběr mouky použijte dvě <a href="handbook://block-signalslink:managedchute-north-down">řízené trubky</a>. Na Vstup každé přiveďte 15. Každý příklad patří na vlastní pergamen.<br>
-    <strong>Obilí dovnitř.</strong> První trubku namiřte z truhly se žitem do mlýnského kamene. Slot 1 je vstup pro mletí.<br>
+    Pohon mlýna zajistí hřídel.<br>Chcete mlít žito a mouku ukládat do samostatné truhly? Na přísun obilí a odběr mouky použijte dvě <a href="handbook://block-signalslink:managedchute-north-down">řízené trubky</a>. Na Vstup každé přiveďte 15. Každá trubka dostane vlastní pergamen.<br>
+    <sl-example>Příklad</sl-example> <strong>Obilí dovnitř.</strong> První trubku namiřte z truhly se žitem do mlýnského kamene. Slot 1 je vstup pro mletí.<br>
     <sl-code>
     game:grain-rye<br>
     <strong>target 1</strong></sl-code>
-    <strong>Mouka ven.</strong> Druhá trubka vede z mlýnského kamene do truhly na mouku. Slot 2 je výstup, takže trubka nevezme nezpracované obilí.<br>
+    <sl-example>Příklad</sl-example> <strong>Mouka ven.</strong> Druhá trubka vede z mlýnského kamene do truhly na mouku. Slot 2 je výstup, takže trubka nevezme nezpracované obilí.<br>
     <sl-code>
     game:flour-rye<br>
     <strong>source 2</strong></sl-code>
@@ -1030,7 +1038,7 @@
 
 <translation key="signalslink:handbooktext-vanilla-trough">
     <sl-fold id="auto-trough" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
-    Z truhly s krmivem namiřte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> do koryta. U velkého koryta přijímá krmivo jen jedna polovina. Pokud se nic nepřenáší, přesuňte trubku k druhé polovině. Do prázdného koryta zkuste doplňovat žito. Pergamen dejte na trubku a na její Vstup přiveďte 15.<br>
+    Z truhly s krmivem namiřte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> do koryta. U velkého koryta přijímá krmivo jen jedna polovina. Pokud se nic nepřenáší, přesuňte trubku k druhé polovině.<br><sl-example>Příklad</sl-example> Do prázdného koryta zkuste doplňovat žito. Pergamen dejte na trubku a na její Vstup přiveďte 15.<br>
     <sl-code>
     <strong>game:grain-rye</strong></sl-code>
     Jakmile zvířata uvolní místo, trubka nabídne další žito. Chcete-li krmení řídit podle stavu zvířat, <a href="handbook://block-signalslink:entitysensor-off-north-down">senzor bytostí</a> v režimu 11 hlásí hmotnost nejhubenějšího zvířete, u kterého ji dokáže zjistit.
@@ -1039,7 +1047,7 @@
 
 <translation key="signalslink:handbooktext-vanilla-forge">
     <sl-fold id="auto-forge" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
-    Na kov a na palivo má výheň dva různé sloty. Na <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> z truhly do výhně dejte tento pergamen. Přiveďte na Vstup 15. První blok doplňuje do slotu 2 dřevěné uhlí, druhý posílá do slotu 1 měděné ingoty.<br>
+    Na kov a na palivo má výheň dva různé sloty.<br><sl-example>Příklad</sl-example> Chcete doplňovat dřevěné uhlí i měděné ingoty z jedné truhly? Na <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> z truhly do výhně dejte tento pergamen. Přiveďte na Vstup 15. První blok doplňuje do slotu 2 dřevěné uhlí, druhý posílá do slotu 1 měděné ingoty.<br>
     <sl-code>
     game:charcoal<br>
     <strong>target 2</strong><br>
@@ -1048,7 +1056,7 @@
     <strong>target 1</strong></sl-code>
     Do výhně se vejde nejvýše pět kusů jednoho paliva a čtyři stejné ingoty. Na výheň s palivem namiřte nabitý <a href="handbook://block-signalslink:igniter-fwd-north-down">zapalovač</a> a změňte jeho Vstup z 0 na 1.<br>
     <sl-fold id="forge-hot" title="Jak odebrat jen rozžhavený kov">
-    Druhou <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> veďte z výhně do truhly. Tento pergamen při Vstupu 15 odebere pouze měděné ingoty teplejší než 800 °C. Podmínka měří kov, nikoli výheň. Pro jiný kov změňte kód i teplotu.<br>
+    <sl-example>Příklad</sl-example> Chcete vybrat měď teprve po zahřátí nad 800 °C? Druhou <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> veďte z výhně do truhly. Tento pergamen při Vstupu 15 odebere pouze měděné ingoty teplejší než 800 °C. Podmínka měří kov, nikoli výheň. Pro jiný kov změňte kód i teplotu.<br>
     <sl-code>
     game:ingot-copper<br>
     <strong>temperature&gt;800</strong></sl-code>
@@ -1059,7 +1067,7 @@
 
 <translation key="signalslink:handbooktext-vanilla-anvil">
     <sl-fold id="auto-anvil" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
-    Pro měděný plát veďte jednu <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> z <a href="handbook://block-forge">výhně</a> do truhly a druhou z truhly na kovadlinu. Na Vstup obou přiveďte 15. Na první dejte <a href="handbook://block-forge">filtr pro horké ingoty</a>, na druhou tento pergamen. Trubka počká na dva kovatelné ingoty a prázdnou kovadlinu. Recept na plát vybere sama.<br>
+    <sl-example>Příklad</sl-example> Pro měděný plát veďte jednu <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> z <a href="handbook://block-forge">výhně</a> do truhly a druhou z truhly na kovadlinu. Na Vstup obou přiveďte 15. Na první dejte <a href="handbook://block-forge">filtr pro horké ingoty</a>, na druhou tento pergamen. Trubka počká na dva kovatelné ingoty a prázdnou kovadlinu. Recept na plát vybere sama.<br>
     <sl-code>
     game:ingot-copper<br>
     <strong>amount 2</strong><br>
@@ -1073,13 +1081,13 @@
 <translation key="signalslink:handbooktext-vanilla-hammer">
     <sl-fold id="auto-hammer" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
     Z <a href="handbook://block-forge">výhně</a> veďte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> do truhly a druhou z truhly na <a href="handbook://block-anvil-iron">kovadlinu</a>. Při výrobě plátů musí dorazit dva ingoty najednou. U železné vytaveniny stačí jeden kus.<br>
-    Na kovadlinu namiřte <a href="handbook://block-signalslink:blocksensor-off-fwd-north-down">senzor bloků</a>. Při Vstupu 15 dejte jeho Výstup na kontrolku. Rozsvítí se, když lze kovat. Samotný signál hřídel neroztočí.<sl-if mod="signalslinkep"><br>Elektrický motor bucharu může podle tohoto signálu spínat <a href="handbook://block-signalslinkep:epswitch-off-north-down">EP vypínač</a>. Zapojení najdete v <a href="handbook://signalslinkep:usageinfo-signalslinkep">průvodci SignalsLink.EP</a>.</sl-if>
+    <sl-example>Příklad</sl-example> Na kovadlinu namiřte <a href="handbook://block-signalslink:blocksensor-off-fwd-north-down">senzor bloků</a>. Na Vstup přiveďte 15 a k Výstupu připojte <a href="handbook://block-signals:blocklightbulb-off-north-down">žárovku</a>. Rozsvítí se, když lze kovat. Samotný signál hřídel neroztočí.<sl-if mod="signalslinkep"><br>Elektrický motor bucharu může podle tohoto signálu spínat <a href="handbook://block-signalslinkep:epswitch-off-north-down">EP vypínač</a>. Zapojení najdete v <a href="handbook://signalslinkep:usageinfo-signalslinkep">průvodci SignalsLink.EP</a>.</sl-if>
     </sl-fold>
 </translation>
 
 <translation key="signalslink:handbooktext-vanilla-bloom">
     <sl-fold id="auto-bloom" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
-    Jednu <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> veďte z <a href="handbook://block-forge">výhně</a> do truhly a druhou z truhly na <a href="handbook://block-anvil-iron">kovadlinu</a>. Na druhou dejte tento pergamen. Na Vstup obou přiveďte 15, až bude vytavenina dost horká. Trubka ji položí na kovadlinu a vybere odkování strusky.<br>
+    <sl-example>Příklad</sl-example> Jak posílat na kovadlinu po jedné železné vytavenině? Jednu <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> veďte z <a href="handbook://block-forge">výhně</a> do truhly a druhou z truhly na <a href="handbook://block-anvil-iron">kovadlinu</a>. Na druhou dejte tento pergamen. Na Vstup obou přiveďte 15, až bude vytavenina dost horká. Trubka ji položí na kovadlinu a vybere odkování strusky.<br>
     <sl-code>
     <strong>game:ironbloom</strong><br>
     amount 1</sl-code>
@@ -1088,30 +1096,30 @@
 
 <translation key="signalslink:handbooktext-vanilla-door">
     <sl-fold id="auto-door" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
-    Chcete vědět, jestli někdo nechal otevřený sklep? Namiřte <a href="handbook://block-signalslink:blocksensor-off-fwd-north-down">senzor bloků</a> na spodní blok dveří na straně pantů. Na Vstup přiveďte 15 a Výstup spojte s kontrolkou. Při otevření hlásí 1, při zavření 0. Signál 14 by měřil jen přítomnost bloku.
+    <sl-example>Příklad</sl-example> Chcete vědět, jestli někdo nechal otevřený sklep? Namiřte <a href="handbook://block-signalslink:blocksensor-off-fwd-north-down">senzor bloků</a> na spodní blok dveří na straně pantů. Na Vstup přiveďte 15 a Výstup spojte se <a href="handbook://block-signals:blocklightbulb-off-north-down">žárovkou</a>. Při otevření hlásí 1, při zavření 0. Signál 14 by měřil jen přítomnost bloku.
     </sl-fold>
 </translation>
 
 <translation key="signalslink:handbooktext-vanilla-trapdoor">
     <sl-fold id="auto-trapdoor" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
-    Na poklop namiřte <a href="handbook://block-signalslink:blocksensor-off-fwd-north-down">senzor bloků</a>. Přiveďte 15 na Vstup a na Výstup připojte kontrolku. Otevřený poklop rozsvítí kontrolku signálem 1, zavřený ji zhasne nulou.
+    <sl-example>Příklad</sl-example> Chcete, aby vás na otevřený poklop upozornilo světlo? Na poklop namiřte <a href="handbook://block-signalslink:blocksensor-off-fwd-north-down">senzor bloků</a>. Přiveďte 15 na Vstup a na Výstup připojte <a href="handbook://block-signals:blocklightbulb-off-north-down">žárovku</a>. Otevřený poklop rozsvítí žárovku signálem 1, zavřený ji zhasne nulou.
     </sl-fold>
 </translation>
 
 <translation key="signalslink:handbooktext-vanilla-boat">
     <sl-fold id="auto-boat" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
-    Pro vykládku zastavte loď s nákladem do 12 bloků od <a href="handbook://block-signalslink:manageddock-oak">překladiště</a>. Tento pergamen přiložte k překladišti a přiveďte na jeho Vstup 15. Hvězdička dovolí přeložit do jeho bedny všechno zboží z lodních úložných prostorů.<br>
+    Pro vykládku zastavte loď s nákladem do 12 bloků od <a href="handbook://block-signalslink:manageddock-oak">překladiště</a>.<br><sl-example>Příklad</sl-example> Chcete vyložit celý náklad bez třídění? Tento pergamen přiložte k překladišti a přiveďte na jeho Vstup 15. Hvězdička dovolí přeložit do jeho bedny všechno zboží z lodních úložných prostorů.<br>
     <sl-code>
     <strong>unload boat</strong><br>
     <br>
     *</sl-code>
-    Pro nakládku nahraďte první řádek příkazem <strong>load boat</strong>. U více lodí určete i směr, například <strong>load boat north</strong> pro loď na severu.
+    Pro nakládku nahraďte první řádek příkazem <strong>load boat</strong>. U více lodí určete i směr.<br><sl-example>Příklad</sl-example> Použijte <strong>load boat north</strong> pro loď na severu.
     </sl-fold>
 </translation>
 
 <translation key="signalslink:handbooktext-vanilla-paper">
     <sl-fold id="auto-paper" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
-    Na nepodepsaný pergamen napište pravidla. Pravým tlačítkem ho přiložte například k <a href="handbook://block-signalslink:managedchute-north-down">řízené trubce</a> mezi dvěma truhlami. S tímto filtrem a signálem 15 na Vstupu projde jen palivové dříví.<br>
+    Na nepodepsaný pergamen napište pravidla.<br><sl-example>Příklad</sl-example> Pravým tlačítkem ho přiložte k <a href="handbook://block-signalslink:managedchute-north-down">řízené trubce</a> mezi dvěma truhlami. S tímto filtrem a signálem 15 na Vstupu projde jen palivové dříví.<br>
     <sl-code>
     <strong>game:firewood</strong></sl-code>
     Prázdným pergamenem pravidla ze zařízení zkopírujete. Pokud při tom držíte Shift, pravidla na zařízení smažete. Další příklady najdete v <a href="handbook://signalslink:usageinfo-paperconditions">Podmínkách na papíře</a>.
@@ -1120,19 +1128,19 @@
 
 <translation key="signalslink:handbooktext-vanilla-grain">
     <sl-fold id="auto-grain" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
-    Z truhly s obilím můžete vést dvě <a href="handbook://block-signalslink:managedchute-north-down">řízené trubky</a>. Jednu do <a href="handbook://block-quern-granite">mlýnského kamene</a>, druhou do koryta. Chcete nechat část žita pro zvířata? Na trubku vedoucí do mlýna dejte tento pergamen a přiveďte 15 na Vstup.<br>
+    Z truhly s obilím můžete vést dvě <a href="handbook://block-signalslink:managedchute-north-down">řízené trubky</a>. Jednu do <a href="handbook://block-quern-granite">mlýnského kamene</a>, druhou do koryta.<br><sl-example>Příklad</sl-example> Chcete ve zdrojové truhle nechat posledních 16 kusů žita pro zvířata? Na trubku vedoucí do mlýna dejte tento pergamen a přiveďte 15 na Vstup.<br>
     <sl-code>
     game:grain-rye<br>
     <strong>game:grain-rye 17+</strong><br>
     amount 1<br>
     target 1</sl-code>
-    Trubka při každém průchodu odebere jeden kus, jen pokud je ve zdrojové truhle alespoň 17 kusů žita. Posledních 16 tak do mlýna neodejde.
+    V tomto příkladu <strong>amount 1</strong> omezí dávku na jeden kus. Trubka ho odebere, jen pokud je ve zdrojové truhle alespoň 17 kusů žita. Posledních 16 tak do mlýna neodejde.
     </sl-fold>
 </translation>
 
 <translation key="signalslink:handbooktext-vanilla-bowl">
     <sl-fold id="auto-bowl" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
-    Prázdné misky dejte do cílové truhly. Ze spíže s uvařenými hrnci k ní veďte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a>. Na Vstup přiveďte 15 a na trubku dejte tento pergamen. Příkaz <strong>serve</strong> přenese porci jídla z <a href="handbook://block-claypot-blue-fired">hrnce</a> do misky. Hrnec zůstane ve spíži.<br>
+    <sl-example>Příklad</sl-example> Jak rozdělit jídlo z hrnců do misek? Prázdné misky dejte do cílové truhly. Ze spíže s uvařenými hrnci k ní veďte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a>. Na Vstup přiveďte 15 a na trubku dejte tento pergamen. Příkaz <strong>serve</strong> přenese porci jídla z <a href="handbook://block-claypot-blue-fired">hrnce</a> do misky. Hrnec zůstane ve spíži.<br>
     <sl-code>
     game:claypot-*-cooked<br>
     <strong>serve</strong></sl-code>
@@ -1142,7 +1150,7 @@
 <translation key="signalslink:handbooktext-vanilla-sealant">
     <sl-fold id="auto-sealant" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
     Včelí vosk lze také skládat po 12 kusech na <a href="handbook://block-signalslink:yardtileplank-oak">skladovou plochu</a>. U tuku pozor na rozdíl. Na plochu patří nevyškvařený tuk, k pečetění se používá vyškvařený.<br>
-    <strong>Pečetění mís.</strong> Vyškvařený tuk nebo včelí vosk dejte <strong>do stejné truhly jako mísy s jídlem</strong>. Namiřte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> do této truhly a přiveďte na Vstup 15. Tento pergamen zapečetí jen mísy s alespoň čtyřmi porcemi. Na každou spotřebuje jeden kus tuku nebo vosku.<br>
+    <sl-example>Příklad</sl-example> <strong>Pečetění mís.</strong> Vyškvařený tuk nebo včelí vosk dejte <strong>do stejné truhly jako mísy s jídlem</strong>. Namiřte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> do této truhly a přiveďte na Vstup 15. Tento pergamen zapečetí jen mísy s alespoň čtyřmi porcemi. Na každou spotřebuje jeden kus tuku nebo vosku.<br>
     <sl-code>
     in target<br>
     game:crock-*<br>
@@ -1153,7 +1161,7 @@
 
 <translation key="signalslink:handbooktext-vanilla-rot">
     <sl-fold id="auto-rot" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
-    Chcete hnilobu ze sklepa ukládat zvlášť pro výrobu kompostu? Ze skladu potravin veďte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> do sběrné truhly. Dejte na ni tento pergamen a přiveďte na Vstup 15. Ostatní potraviny zůstanou ve skladu.<br>
+    <sl-example>Příklad</sl-example> Chcete hnilobu ze sklepa ukládat zvlášť pro výrobu kompostu? Ze skladu potravin veďte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> do sběrné truhly. Dejte na ni tento pergamen a přiveďte na Vstup 15. Ostatní potraviny zůstanou ve skladu.<br>
     <sl-code>
     <strong>game:rot</strong></sl-code>
     </sl-fold>
@@ -1161,7 +1169,7 @@
 
 <translation key="signalslink:handbooktext-vanilla-mash">
     <sl-fold id="auto-mash" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
-    Jak při odběru výlisků nepřijít o šťávu? Veďte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> z horního bloku <a href="handbook://block-fruitpress-ns">lisu na ovoce</a> do truhly. Na Vstup přiveďte 15. Tento pergamen počká, až ve výliscích zbude méně než setina litru šťávy, a povolí šroub.<br>
+    <sl-example>Příklad</sl-example> Jak při odběru výlisků nepřijít o šťávu? Veďte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> z horního bloku <a href="handbook://block-fruitpress-ns">lisu na ovoce</a> do truhly. Na Vstup přiveďte 15. Tento pergamen počká, až ve výliscích zbude méně než setina litru šťávy, a povolí šroub.<br>
     <sl-code>
     game:pressedmash-*<br>
     <strong>juiceableLitresLeft&lt;0.01</strong><br>
@@ -1171,7 +1179,7 @@
 
 <translation key="signalslink:handbooktext-vanilla-charcoal">
     <sl-fold id="auto-charcoal" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
-    Dřevěné uhlí můžete odebírat z vychladlého milíře. Namiřte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> od uhlí do truhly a na Vstup přiveďte 15. Pro doplňování <a href="handbook://block-forge">výhně</a> veďte další trubku z truhly do výhně. Na tuto trubku dejte pergamen pro palivový slot 2.<br>
+    Dřevěné uhlí můžete odebírat z vychladlého milíře. Namiřte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> od uhlí do truhly a na Vstup přiveďte 15.<br><sl-example>Příklad</sl-example> Pro doplňování <a href="handbook://block-forge">výhně</a> veďte další trubku z truhly do výhně. Na tuto trubku dejte pergamen pro palivový slot 2.<br>
     <sl-code>
     game:charcoal<br>
     <strong>target 2</strong></sl-code>
@@ -1196,7 +1204,7 @@
 <translation key="signalslink:handbooktext-vanilla-ingots">
     <sl-fold id="auto-ingots" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
     Ingoty můžete vozit na <a href="handbook://block-signalslink:yardtileplank-oak">skladovou plochu</a> nebo skladovat přímo u dílny. Na jedno místo se vejde 64 ingotů v jedné vrstvě.<br>
-    <strong>Sloupec měděných ingotů.</strong> Z truhly namiřte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> na volné místo nad pevnou zemí. Přiložte pergamen a přiveďte 15 na Vstup. Trojka dovolí tři hromádky nad sebou, tedy až 192 ingotů.<br>
+    <sl-example>Příklad</sl-example> <strong>Sloupec měděných ingotů.</strong> Z truhly namiřte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> na volné místo nad pevnou zemí. Přiložte pergamen a přiveďte 15 na Vstup. Trojka dovolí tři hromádky nad sebou, tedy až 192 ingotů.<br>
     <sl-code>
     game:ingot-copper<br>
     <strong>target ground 3</strong></sl-code>
@@ -1207,7 +1215,7 @@
 <translation key="signalslink:handbooktext-vanilla-firewood">
     <sl-fold id="auto-firewood" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
     Palivové dříví můžete poslat do <a href="handbook://block-firepit-cold">ohniště</a>, pod kotel nebo na <a href="handbook://block-signalslink:yardtileplank-oak">skladovou plochu</a>. Na jednu dlaždici se v jedné vrstvě vejde 32 polen.<br>
-    <strong>Zásoba u dílny.</strong> Do bedny <a href="handbook://block-signalslink:manageddock-oak">překladiště</a> dejte dříví a poblíž na stejné úrovni položte alespoň dvě skladové dlaždice vedle sebe. Na překladiště dejte tento pergamen a přiveďte 15 na Vstup. Každý sloupec může mít dvě vrstvy.<br>
+    <sl-example>Příklad</sl-example> <strong>Zásoba u dílny.</strong> Do bedny <a href="handbook://block-signalslink:manageddock-oak">překladiště</a> dejte dříví a poblíž na stejné úrovni položte alespoň dvě skladové dlaždice vedle sebe. Na překladiště dejte tento pergamen a přiveďte 15 na Vstup. Každý sloupec může mít dvě vrstvy.<br>
     <sl-code>
     <strong>load yard</strong><br>
     <br>
@@ -1282,7 +1290,7 @@
 
 <translation key="signalslink:handbooktext-vanilla-rusty">
     <sl-fold id="auto-rusty" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
-    Rezavá ozubená kola můžete uložit na <a href="handbook://block-signalslink:yardtileplank-oak">skladovou plochu</a>. Jedna hromádka pojme 64 kusů. Chcete-li je místo toho ukládat vedle obchodního pultu, namiřte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> z truhly nad pevnou zem a na Vstup přiveďte 15. Časová ozubená kola zůstanou v truhle.<br>
+    Rezavá ozubená kola můžete uložit na <a href="handbook://block-signalslink:yardtileplank-oak">skladovou plochu</a>. Jedna hromádka pojme 64 kusů.<br><sl-example>Příklad</sl-example> Chcete-li je místo toho ukládat vedle obchodního pultu, namiřte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> z truhly nad pevnou zem a na Vstup přiveďte 15. Časová ozubená kola zůstanou v truhle.<br>
     <sl-code>
     game:gear-rusty<br>
     <strong>target ground</strong></sl-code>
@@ -1293,14 +1301,14 @@
     <sl-fold id="chopper" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
     Štípačku můžete automaticky zásobovat špalky a vyměňovat opotřebenou hlavu. Obojí dělá <a href="handbook://block-signalslink:managedchute-north-down">Řízená trubka</a> nebo <a href="handbook://block-signalslink:sleevedamper-north-down">Řízená klapka</a> mířící na štípačku zezadu, přes dvě prostřední buňky středního sloupce.<br>
     <sl-fold id="chopper-logs" title="Jak doplňovat špalky">
-    V truhle jsou špalky. Papír:<br><sl-code>
+    <sl-example>Příklad</sl-example> Chcete další špalek vložit až po rozštípnutí předchozího? Do truhly dejte špalky a na přívod ke štípačce tento pergamen.<br><sl-code>
     game:log-placed-*<br>
     <strong>target 1</strong><br>
     <strong>keep 1</strong></sl-code>
     Slot 1 je špalek. <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> vloží jeden špalek. Další přidá, až bude lože prázdné a hlava nahoře.<br>
     </sl-fold>
     <sl-fold id="chopper-head" title="Jak vyměňovat hlavu">
-    V truhle je náhradní hlava. Pod blok se špalky přidejte, oddělený prázdným řádkem:<br><sl-code>
+    <sl-example>Příklad</sl-example> Chcete ze stejné truhly doplňovat i náhradní hlavu? Vložte ji do truhly. Pod blokem pro špalky nechte prázdný řádek a přidejte tento blok.<br><sl-code>
     immersivewoodworking:chopperhead-*<br>
     <strong>target 2 ifEmpty</strong></sl-code>
     Slot 2 je hlava. Jakmile se stará opotřebuje a rameno je prázdné, <a href="handbook://block-signalslink:managedchute-north-down">trubka</a> nasadí novou. Ze štípačky se nic nevybírá.<br>
@@ -1312,21 +1320,21 @@
     <sl-fold id="beehive" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
     V úlu můžete automaticky vyměňovat desky a hlásit, kolik jich je plných. Pro <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> nebo <a href="handbook://block-signalslink:sleevedamper-north-down">řízenou klapku</a> má úl osm slotů, v každém jednu desku. Na poloze víka nezáleží.<br>
     <sl-fold id="beehive-collect" title="Jak vybírat plné desky">
-    <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> vede z úlu do truhly. Papír:<br><sl-code>
+    <sl-example>Příklad</sl-example> Jak vybírat jen plné desky? <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> vede z úlu do truhly. Na trubku dejte tento pergamen.<br><sl-code>
     <strong>*beehiveframe-filled</strong></sl-code>
     Trubka vybírá plné desky; prázdné a krmné nechá v úlu.<br>
     </sl-fold>
     <sl-fold id="beehive-refill" title="Jak doplňovat prázdné desky">
-    <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> vede z truhly s prázdnými deskami do úlu. Papír:<br><sl-code>
+    <sl-example>Příklad</sl-example> Jak doplnit prázdné desky? <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> vede z truhly s prázdnými deskami do úlu. Na trubku dejte tento pergamen.<br><sl-code>
     <strong>*beehiveframe-empty</strong></sl-code>
     Do prázdného slotu trubka vloží desku, do obsazeného nic.<br>
     </sl-fold>
     <sl-fold id="beehive-full" title="Jak hlásit plný úl">
-    Stav hlaste z <a href="handbook://block-signalslink:managedchute-north-down">trubky</a>, která doplňuje prázdné desky. Jejím cílem je úl. Pod plnicím blokem na pergamenu nechte prázdný řádek a přidejte tento blok.<br><sl-code>
+    <sl-example>Příklad</sl-example> Chcete signál 15 až ve chvíli, kdy je plných všech osm desek? Stav hlaste z <a href="handbook://block-signalslink:managedchute-north-down">trubky</a>, která doplňuje prázdné desky. Jejím cílem je úl. Pod plnicím blokem na pergamenu nechte prázdný řádek a přidejte tento blok.<br><sl-code>
     in target<br>
     <strong>*beehiveframe-filled 8</strong><br>
     output 15</sl-code>
-    Výstup dá 15, když je plných všech osm desek. Stav desky je v jejím kódu: <strong>*beehiveframe-empty</strong>, <strong>*beehiveframe-filled</strong> (plná medu), <strong>*beehiveframe-filled-feed</strong> (krmná).<br>
+    S tímto blokem je na Výstupu signál 15, když je plných všech osm desek. Stav desky je v jejím kódu: <strong>*beehiveframe-empty</strong>, <strong>*beehiveframe-filled</strong> (plná medu), <strong>*beehiveframe-filled-feed</strong> (krmná).<br>
     </sl-fold>
     Další direktivy a podmínky najdete v <a href="handbook://signalslink:usageinfo-paperconditions">Podmínkách na papíře</a>.<br>
     </sl-fold>
@@ -1338,7 +1346,7 @@
     Pro opačný směr přesuňte signál ke druhé klapce. Když ho dostanou obě, střídají se a mohou si náklad posílat zpátky.<br>
     <sl-icon src="signalslink:icons/pin" size="20"/><strong>Vstup</strong> – signály 1 až 7 zadávají dávky od 1 do 64 kusů jako u <a href="handbook://block-signalslink:managedchute-north-down">řízené trubky</a>. Dávku zrušíte přidržením <strong>Shift</strong> a klepnutím pravým tlačítkem s hasákem.<br>
     <sl-icon src="signalslink:icons/pin" size="20"/><strong>Výstup</strong> – hodnotu určuje blok s <a href="handbook://signalslink:usageinfo-paperconditions">příkazem output</a> na pergamenu.<br>
-    Klapka nemá piny Zdroj a Cíl. Tento pergamen dejte na klapku u cílové truhly. Bude brát pryskyřici z prvního slotu vzdálené truhly a ukládat ji do druhého slotu své truhly.<br>
+    Klapka nemá piny Zdroj a Cíl. Sloty vyberete na pergamenu.<br><sl-example>Příklad</sl-example> Chcete přenášet pryskyřici z prvního slotu do druhého? Tento pergamen dejte na klapku u cílové truhly.<br>
     <sl-code>
     game:resin<br>
     <strong>source 1</strong><br>
@@ -1346,7 +1354,7 @@
     </sl-fold>
     <sl-fold id="damper-sort" title="Třídění do více truhel">
     Při třídění se směr obrátí. Klapku se signálem umístěte na <strong>zdrojovou truhlu</strong>. Na cílové truhly dejte <a href="handbook://block-signalslink:sleevejunction-north-down">třídicí odbočky</a> a propojte je za sebou <a href="handbook://item-signalslink:sleeve">rukávem</a>. Na poslední odbočce může vedení končit.<br>
-    Tento pergamen na klapce nabídne odbočkám jen ingoty. Pro třídění všeho vynechte první řádek.<br>
+    <sl-example>Příklad</sl-example> Tento pergamen na klapce nabídne odbočkám jen ingoty. Pro třídění všeho vynechte první řádek.<br>
     <sl-code>
     game:ingot-*<br>
     <strong>sort</strong></sl-code>
@@ -1355,7 +1363,7 @@
     <sl-fold id="damper-ground" title="Jak založit a sbírat hromádku">
     Při pokládání klapky na zem podržte <strong>Ctrl</strong>. Klapka bude pracovat s místem před ústím. Bez Ctrl pracuje s blokem pod sebou, třeba s truhlou.<br>
     Na klapce není pin Cíl. Příkaz <strong>target ground</strong> na pergamenu umí postavit blok nebo vědro, navršit uhlí či koks a založit hromádky zboží, které přijímá <a href="handbook://block-signalslink:yardtileplank-oak">skladová plocha</a>. Z obilí ani nářadí hromádku nevytvoří.<br>
-    Pro hromádku měděných ingotů přiveďte signál ke klapce na zemi a dejte na ni tento pergamen.<br>
+    <sl-example>Příklad</sl-example> Pro hromádku měděných ingotů přiveďte signál ke klapce na zemi a dejte na ni tento pergamen.<br>
     <sl-code>
     game:ingot-copper<br>
     <strong>target ground</strong></sl-code>
@@ -1380,7 +1388,7 @@
     <sl-icon src="signalslink:icons/pin" size="20"/><strong>Výstup</strong> – po úspěšném zapálení hlásí 1, po neúspěšném pokusu nebo při chybějícím náboji 0.
     </sl-fold>
     <sl-fold id="igniter-firepit" title="Automatické zapálení ohniště">
-    Na <a href="handbook://block-firepit-cold">ohniště</a> namiřte zapalovač i <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a>. Výstup trubky spojte se Vstupem zapalovače. Tento pergamen patří na trubku.<br>
+    <sl-example>Příklad</sl-example> Jak spustit zapalovač až ve chvíli, kdy je ohniště připravené? Na <a href="handbook://block-firepit-cold">ohniště</a> namiřte zapalovač i <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a>. Výstup trubky spojte se Vstupem zapalovače. Tento pergamen patří na trubku.<br>
     <sl-code>
     <strong>firepitReady</strong><br>
     <strong>!isBurning</strong><br>
@@ -1404,7 +1412,7 @@
     <sl-fold id="valve-batch" title="Jak načerpat přesné množství">
     <sl-icon src="signalslink:icons/pin" size="20"/><strong>Vstup</strong> – při změně signálu na 1 až 7 přibude dávka. Signál 15 čerpá trvale.<br>
     <strong>Signál → litry</strong><br>1 → 1, 2 → 2, 3 → 4, 4 → 8, 5 → 16, 6 → 32, 7 → 64<br>
-    <strong>Přesně pět litrů vody</strong> – na ventil u cílového <a href="handbook://block-barrel">sudu</a> vložte tento <a href="handbook://item-paper-parchment">pergamen</a>.<br>
+    <sl-example>Příklad</sl-example> <strong>Přesně pět litrů vody</strong> – na ventil u cílového <a href="handbook://block-barrel">sudu</a> vložte tento <a href="handbook://item-paper-parchment">pergamen</a>.<br>
     <sl-code>
     game:water-*<br>
     <strong>amount 5</strong></sl-code>
@@ -1419,18 +1427,18 @@
     </sl-fold>
     <sl-fold id="valve-bucket" title="Vědro u lisu nebo kondenzátoru">
     U <a href="handbook://block-fruitpress-ns">lisu na ovoce</a> připojte ventil ke spodnímu bloku. U lisu i <a href="handbook://block-condenser-west">kondenzátoru</a> je přistavené <a href="handbook://block-woodbucket">vědro</a> ve slotu 2. Kondenzátor má navíc ve slotu 1 chladicí vodu, kterou ventil doplňuje přednostně.<br>
-    <strong>Odsávání z vědra</strong> – na ventil u sběrné nádoby dejte tento pergamen. Slot zdroje patří vzdálenému konci hadice.<br>
+    <sl-example>Příklad</sl-example> <strong>Odsávání z vědra</strong> – na ventil u sběrné nádoby dejte tento pergamen. Slot zdroje patří vzdálenému konci hadice.<br>
     <sl-code>
     *<br>
     <strong>source 2</strong></sl-code>
-    <strong>Plnění prázdného vědra</strong> – tento pergamen dejte naopak na ventil u kondenzátoru. Přiveďte k němu signál 15. Do prázdného vědra načerpá najednou pět litrů vody.<br>
+    <sl-example>Příklad</sl-example> <strong>Plnění prázdného vědra</strong> – tento pergamen dejte naopak na ventil u kondenzátoru. Přiveďte k němu signál 15. Do prázdného vědra načerpá najednou pět litrů vody.<br>
     <sl-code>
     game:water-*<br>
     <strong>target 2 ifEmpty</strong><br>
     amount 5</sl-code>
     </sl-fold>
     <sl-fold id="valve-output" title="Hlášení hladiny a zapečetění sudu">
-    <sl-icon src="signalslink:icons/pin" size="20"/><strong>Výstup</strong> – tento pergamen na ventilu u <a href="handbook://block-barrel">sudu</a> hlásí 15, když je v sudu alespoň 20 litrů vody. Samotné měření vodu nečerpá.<br>
+    <sl-icon src="signalslink:icons/pin" size="20"/><strong>Výstup</strong> – signál nastavíte příkazem <strong>output</strong>. Samotné měření vodu nečerpá.<br><sl-example>Příklad</sl-example> Tento pergamen na ventilu u <a href="handbook://block-barrel">sudu</a> hlásí 15, když je v sudu alespoň 20 litrů vody.<br>
     <sl-code>
     <strong>game:water-* 20+</strong><br>
     output 15</sl-code>
@@ -1438,7 +1446,7 @@
     </sl-fold>
     <sl-fold id="valve-sort" title="Třídění do více sudů">
     Při třídění se směr obrátí. Ventil na zdrojovém sudu posílá kapalinu <a href="handbook://item-signalslink:hose">hadicí</a> k <a href="handbook://block-signalslink:hosejunction-north-down">hadicovým třídicím odbočkám</a>. Signál 15 přiveďte jen k ventilu.<br>
-    Tento pergamen nabídne pouze vodu. Pro všechny kapaliny vynechte první řádek.<br>
+    <sl-example>Příklad</sl-example> Tento pergamen nabídne pouze vodu. Pro všechny kapaliny vynechte první řádek.<br>
     <sl-code>
     game:water-*<br>
     <strong>sort</strong></sl-code>
@@ -1448,18 +1456,18 @@
 <translation key="signalslink:block-handbooktext-hosejunction">
     Hadicová třídicí odbočka plní nádobu, na které je upevněná. Další odbočky zapojte za ni na stejnou <a href="handbook://item-signalslink:hose">hadici</a>. Signál potřebuje jen <a href="handbook://block-signalslink:hosevalve-north-down">řízený ventil</a> u zdroje.<br>
     <sl-fold id="hosejunction-example" title="Pět litrů do prvního sudu, přebytek do druhého">
-    Do zdrojového <a href="handbook://block-barrel">sudu</a> nalijte 12 litrů vody a na bok připevněte <a href="handbook://block-signalslink:hosevalve-north-down">řízený ventil</a>. Na dva prázdné sudy dejte po jedné odbočce. <a href="handbook://item-signalslink:hose">Hadicí</a> spojte ventil s první odbočkou a její volnou kotvu s druhou.<br>
+    Jak nechat prvních pět litrů v rezervě a zbytek poslat dál? Do zdrojového <a href="handbook://block-barrel">sudu</a> nalijte 12 litrů vody a na bok připevněte <a href="handbook://block-signalslink:hosevalve-north-down">řízený ventil</a>. Na dva prázdné sudy dejte po jedné odbočce. <a href="handbook://item-signalslink:hose">Hadicí</a> spojte ventil s první odbočkou a její volnou kotvu s druhou.<br>
     <sl-sort liquid="true" labels="Zdroj|1. Rezerva|2. Přebytek"/>
     Na každé zařízení vložte vlastní <a href="handbook://item-paper-parchment">pergamen</a>.<br>
-    <strong>Ventil u zdroje</strong> nabídne vodu.<br>
+    <sl-example>Příklad</sl-example> <strong>Ventil u zdroje</strong> nabídne vodu.<br>
     <sl-code>
     game:water-*<br>
     <strong>sort</strong></sl-code>
-    <strong>První odbočka</strong> doplňuje vodu do pěti litrů.<br>
+    <sl-example>Příklad</sl-example> <strong>První odbočka</strong> doplňuje vodu do pěti litrů.<br>
     <sl-code>
     game:water-*<br>
     <strong>keep 5</strong></sl-code>
-    <strong>Druhá odbočka</strong> přijme zbytek vody.<br>
+    <sl-example>Příklad</sl-example> <strong>Druhá odbočka</strong> přijme zbytek vody.<br>
     <sl-code>
     <strong>game:water-*</strong></sl-code>
     Na Vstup ventilu přiveďte 15. V prvním sudu bude pět litrů a ve druhém sedm. Odeberete-li vodu z prvního sudu, při dalším čerpání se nejprve doplní.
@@ -1486,7 +1494,7 @@
     </sl-fold>
     <sl-fold id="yard-stacks" title="Jak vysoké budou sloupce">
     <a href="handbook://block-signalslink:manageddock-oak">Překladiště</a> sem ukládá jen zboží, které lze na zemi skládat na hromádky, třeba ingoty, pláty, prkna, palivové dříví nebo cihly. Pro <a href="handbook://signalslink:usageinfo-paperconditions">podmínky na papíře</a> je každý sloupec jeden slot.<br>
-    <strong>Nejvýše dvě hromádky nad sebou</strong> – tento pergamen na překladišti ukládá měděné ingoty z jeho bedny na nejbližší plochu. Na Vstup přiveďte 15.<br>
+    <sl-example>Příklad</sl-example> <strong>Nejvýše dvě hromádky nad sebou</strong> – tento pergamen na překladišti ukládá měděné ingoty z jeho bedny na nejbližší plochu. Na Vstup přiveďte 15.<br>
     <sl-code>
     load yard<br>
     <br>
@@ -1498,7 +1506,7 @@
 <translation key="signalslink:block-handbooktext-yardsign">
     Postavte ceduli na <a href="handbook://block-signalslink:yardtileplank-oak">skladovou plochu</a> a napište jméno dlouhé nejvýše 24 znaků. Klepnutím ho můžete změnit. Inkoust ani brk nepotřebujete.<br>
     <sl-fold id="yardsign-name" title="Jak poslat zboží na pojmenovanou plochu">
-    Plochu severně od <a href="handbook://block-signalslink:manageddock-oak">překladiště</a> pojmenujte <strong>Severní halda</strong>. Na překladiště vložte tento pergamen a přiveďte signál 15. Z bedny se přesune jen palivové dříví.<br>
+    <sl-example>Příklad</sl-example> Chcete posílat dříví jen na jednu z několika ploch? Plochu severně od <a href="handbook://block-signalslink:manageddock-oak">překladiště</a> pojmenujte <strong>Severní halda</strong>. Na překladiště vložte tento pergamen a přiveďte signál 15. Z bedny se přesune jen palivové dříví.<br>
     <sl-code>
     <strong>load yard north Severní halda</strong><br>
     <br>
@@ -1510,7 +1518,7 @@
     Kotva nechá odlehlou dílnu pracovat i po vašem odchodu. Chunk je část světa, kterou hra daleko od hráčů běžně přestane zpracovávat. Na mapě kotvy odpovídá jedno políčko sloupci chunků od podzemí až po oblohu. Klepněte na kotvu, na mapě vyberte sloupce chunků s celou výrobní linkou a vložte <a href="handbook://item-gear-temporal">časové ozubené kolo</a>.<br>
     <sl-fold id="anchor-map" title="Které chunky vybrat">
     Klepnutím na políčko mapy přidáte nebo odeberete celý sloupec chunků. Sloupec s kotvou je vybraný vždy. Mapu přiblížíte kolečkem a posunete tažením.<br>
-    Zahrňte i zásobníky, pohon a vedení mezi stroji. Například u vzdáleného <a href="handbook://block-signalslink:transceiver-off-north-down">vysílače</a> musí zůstat načtený také zdroj jeho signálu.<br>
+    Zahrňte i zásobníky, pohon a vedení mezi stroji.<br><sl-example>Příklad</sl-example> U vzdáleného <a href="handbook://block-signalslink:transceiver-off-north-down">vysílače</a> musí zůstat načtený také zdroj jeho signálu.<br>
     V okně můžete kotvu pojmenovat pro záznamy serveru a vypnout přepínačem <strong>Kotva zapnutá</strong>. Limit sloupců určuje správce, výchozí je 64.
     </sl-fold>
     <sl-fold id="anchor-cost" title="Jak dlouho vydrží jedno kolo">
@@ -1521,14 +1529,14 @@
     </sl-fold>
     <sl-fold id="anchor-charge" title="Záložní kolo a Výstup">
     Klepnutím s <a href="handbook://item-gear-temporal">časovým ozubeným kolem</a> v ruce kotvu nabijete. Do záložního slotu se vejde ještě jedno kolo. Po vybití ho kotva použije automaticky. Bez náboje i zálohy přestane držet chunky.<br>
-    <sl-icon src="signalslink:icons/pin" size="20"/><strong>Výstup</strong> – zbývající náboj od 0 do 15. Pro automatické doplňování namiřte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> z truhly do kotvy. Na trubku dejte tento pergamen a přiveďte 15 na její Vstup.<br>
+    <sl-icon src="signalslink:icons/pin" size="20"/><strong>Výstup</strong> – zbývající náboj od 0 do 15.<br><sl-example>Příklad</sl-example> Pro automatické doplňování namiřte <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> z truhly do kotvy. Na trubku dejte tento pergamen a přiveďte 15 na její Vstup.<br>
     <sl-code>
     <strong>game:gear-temporal</strong></sl-code>
     </sl-fold>
     <sl-fold id="anchor-sleep" title="Usínání a probouzení signálem">
     V nabídce <strong>Probouzení</strong> zvolte nepřetržitý provoz, pravidelné probouzení po 1, 4 či 24 herních hodinách nebo <strong>Probudit jen na podnět</strong>. Doba vzhůru může být 15, 30, 60 nebo 120 herních minut.<br>
     <sl-icon src="signalslink:icons/pin" size="20"/><strong>Vstup</strong> – nenulový signál drží kotvu vzhůru. Spící kotvu probudí po drátě jen zdroj v načteném chunku.<br>
-    <strong>Příklad pro dílnu</strong> – nastavte probouzení každé čtyři hodiny na 30 minut. <a href="handbook://block-signalslink:blocksensor-off-fwd-north-down">Senzor bloků</a> namiřte na zásobník, na jeho Vstup přiveďte 15 a jeho Výstup spojte se Vstupem kotvy. Pokud při probuzení v zásobníku něco je, senzor vyšle nenulový signál. Kotva zůstane vzhůru i po půlhodině, dokud se zásobník nevyprázdní.<br>
+    <sl-example>Příklad</sl-example> <strong>Probouzení dílny</strong> – nastavte probouzení každé čtyři hodiny na 30 minut. <a href="handbook://block-signalslink:blocksensor-off-fwd-north-down">Senzor bloků</a> namiřte na zásobník, na jeho Vstup přiveďte 15 a jeho Výstup spojte se Vstupem kotvy. Pokud při probuzení v zásobníku něco je, senzor vyšle nenulový signál. Kotva zůstane vzhůru i po půlhodině, dokud se zásobník nevyprázdní.<br>
     Při probouzení jen na podnět časovač neběží. Kotvu probudí signál, příchod hráče nebo povolený příjezd vlaku. Volba <strong>Probudit navíc při oživení serveru</strong> ji probudí i po připojení prvního hráče na prázdný server.
     </sl-fold>
     <sl-fold id="anchor-farming" title="Pole a zvířata">
@@ -1537,8 +1545,8 @@
     </sl-fold>
     <sl-fold id="anchor-trains" title="Jak udržet nádraží v provozu">
     Se SignalsLink.YTT zapněte <strong>Probudit, když se blíží vlak</strong>. Kotva se probudí už cestou vlaku do stanice a při stání počká na jeho odjezd.<br>
-    Vyberte sloupce pod celou soupravou. Pro tři vozy obvykle stačí dva, u hranice chunku mohou být potřeba tři. Když se vlak nevejde, může stanicí projet bez vykládky. U stojícího vlaku kotva dočasně drží i chybějící sloupce pod vozy a účtuje je jako ostatní.<br>
-    <strong>Příklad</strong> – pro <a href="handbook://block-signalslink:manageddock-oak">překladiště</a> zásobované vlakem nastavte probouzení jen na podnět, 120 minut vzhůru a probuzení při příjezdu vlaku.<sl-if mod="signalslinkytt"> Nastavení nakládky popisuje <a href="handbook://signalslinkytt:usageinfo-signalslinkytt">SignalsLink.YTT</a>.</sl-if>
+    Vyberte sloupce pod celou soupravou.<br><sl-example>Příklad</sl-example> Pro tři vozy obvykle stačí dva, u hranice chunku mohou být potřeba tři. Když se vlak nevejde, může stanicí projet bez vykládky. U stojícího vlaku kotva dočasně drží i chybějící sloupce pod vozy a účtuje je jako ostatní.<br>
+    <sl-example>Příklad</sl-example> Pro <a href="handbook://block-signalslink:manageddock-oak">překladiště</a> zásobované vlakem nastavte probouzení jen na podnět, 120 minut vzhůru a probuzení při příjezdu vlaku.<sl-if mod="signalslinkytt"> Nastavení nakládky popisuje <a href="handbook://signalslinkytt:usageinfo-signalslinkytt">SignalsLink.YTT</a>.</sl-if>
     </sl-fold>
     <sl-fold id="anchor-server" title="Proč server kotvu vypnul">
     Správce může kotvy zakázat volbou <strong>AnchorsEnabled</strong> v souboru signalslink.json. Také na serveru s Yang's Transport Tycoon musí být nainstalovaný SignalsLink.YTT, jinak se kotvy vypnou. V obou případech zůstane nastavení uložené a náboj se nespotřebovává.
@@ -1547,7 +1555,7 @@
 <translation key="signalslink:block-handbooktext-manageddock">
     Překladiště převáží zboží mezi svou bednou, <a href="handbook://block-signalslink:yardtileplank-oak">skladovou plochou</a>, lodí a ochočeným losem. Umí přeložit náklad i přímo mezi dvěma z nich. <sl-if mod="signalslinkytt">S <a href="handbook://signalslinkytt:usageinfo-signalslinkytt">SignalsLink.YTT</a> obslouží také vlaky.</sl-if><br>
     <sl-fold id="dock-start" title="První vykládka z lodi">
-    Postavte překladiště na břeh do 12 bloků od lodi. Zastavte loď a do její truhly, koše nebo bedny dejte náklad.<br>
+    <sl-example>Příklad</sl-example> Zkuste vyložit celý náklad z jedné lodi. Postavte překladiště na břeh do 12 bloků od lodi. Zastavte loď a do její truhly, koše nebo bedny dejte náklad.<br>
     Na <a href="handbook://item-paper-parchment">pergamen</a> napište hlavičku <strong>unload boat</strong> (vyložit loď do bedny překladiště), nechte prázdný řádek a pod něj dejte hvězdičku pro všechno zboží.<br>
     <sl-code>
     <strong>unload boat</strong><br>
@@ -1557,18 +1565,18 @@
     </sl-fold>
     <sl-fold id="dock-routes" title="Odkud kam: load, unload a from">
     Každá sekce <a href="handbook://signalslink:usageinfo-paperconditions">pergamenu</a> musí začínat hlavičkou. Za ní nechte prázdný řádek. Směr čtěte z pohledu bedny překladiště.<br>
-    <strong>load</strong> – z bedny do cíle. Naložte čtyři kusy palivového dříví do brašen ochočeného losa na jeden přenos.<br>
+    <strong>load</strong> – z bedny do cíle.<br><sl-example>Příklad</sl-example> Naložte čtyři kusy palivového dříví do brašen ochočeného losa na jeden přenos.<br>
     <sl-code>
     <strong>load elk</strong><br>
     <br>
     game:firewood<br>
     amount 4</sl-code>
-    <strong>unload</strong> – ze zdroje do bedny. Svezte měděné ingoty z nejbližší <a href="handbook://block-signalslink:yardtileplank-oak">skladové plochy</a>.<br>
+    <strong>unload</strong> – ze zdroje do bedny.<br><sl-example>Příklad</sl-example> Svezte měděné ingoty z nejbližší <a href="handbook://block-signalslink:yardtileplank-oak">skladové plochy</a>.<br>
     <sl-code>
     <strong>unload yard</strong><br>
     <br>
     game:ingot-copper</sl-code>
-    <strong>from … to …</strong> – přímo ze zdroje do cíle. Z lodi přeložte ingoty na plochu na severu bez ukládání do bedny.<br>
+    <strong>from … to …</strong> – přímo ze zdroje do cíle.<br><sl-example>Příklad</sl-example> Z lodi přeložte ingoty na plochu na severu bez ukládání do bedny.<br>
     <sl-code>
     <strong>from boat to yard north</strong><br>
     <br>
@@ -1576,10 +1584,10 @@
     </sl-fold>
     <sl-fold id="dock-partner" title="Jak vybrat loď, losa nebo skladovou plochu">
     <strong>boat</strong> hledá stojící loď s nákladními kontejnery, <strong>elk</strong> ochočeného losa s brašnami. Dosah je 12 bloků, přednost má nejbližší.<br>
-    Pro výběr směru přidejte <strong>north</strong> (sever), <strong>south</strong> (jih), <strong>east</strong> (východ) nebo <strong>west</strong> (západ). U lodi a losa můžete za směr připsat vzdálenost, třeba <strong>north5</strong> pro pět bloků na sever.<br>
+    Pro výběr směru přidejte <strong>north</strong> (sever), <strong>south</strong> (jih), <strong>east</strong> (východ) nebo <strong>west</strong> (západ). U lodi a losa můžete za směr připsat vzdálenost.<br><sl-example>Příklad</sl-example> Pro pět bloků na sever napište <strong>north5</strong>.<br>
     <strong>Co lze na plochu uložit?</strong> Ingoty, prkna, cihly, dříví a další zboží skládané do hromádek. Uhlí, koks, truhly, nádoby, nářadí ani obilí plocha nepřijme. Seznam najdete u <a href="handbook://block-signalslink:yardtileplank-oak">dlaždice skladové plochy</a>.<br>
     <strong>yard</strong> hledá <a href="handbook://block-signalslink:yardtileplank-oak">skladovou plochu</a> do 10 bloků ve výšce překladiště nebo o blok níž. Pro plochu nad překladištěm použijte <strong>up</strong>, pro plochu pod ním <strong>down</strong>. Bez jména vybere nejbližší plochu v daném směru.<br>
-    <strong>Výběr podle jména</strong> – na <a href="handbook://block-signalslink:yardsign-north">ceduli</a> severní plochy napište <strong>Severní halda</strong>. Tento pergamen tam uloží ingoty do sloupců vysokých až tři bloky.<br>
+    <strong>Výběr podle jména</strong> – za směr připište název plochy.<br><sl-example>Příklad</sl-example> Na <a href="handbook://block-signalslink:yardsign-north">ceduli</a> severní plochy napište <strong>Severní halda</strong>. Tento pergamen tam uloží ingoty do sloupců vysokých až tři bloky.<br>
     <sl-code>
     <strong>load yard north Severní halda</strong><br>
     <br>
@@ -1589,8 +1597,8 @@
     <sl-fold id="dock-input" title="Počet přenosů a přepínání směru">
     <sl-icon src="signalslink:icons/pin" size="20"/><strong>Vstup</strong> – změna signálu na 1 až 7 zadá 1, 2, 4, 8, 16, 32 nebo 64 přenosů. Při 15 překladiště pracuje trvale. Nevyřízené přenosy zrušíte přidržením <strong>Shift</strong> a klepnutím pravým tlačítkem s hasákem.<br>
     Jeden přenos může přesunout celý stoh. Počet kusů určete pomocí <strong>amount</strong>, požadovanou zásobu v cíli pomocí <strong>keep</strong>.<br>
-    V cíli je 15 polen a chcete jich tam mít 17. Podmínka <strong>game:firewood 17-</strong> v části <strong>in target</strong> povolí přenos, ale nezastaví ho u sedmnáctého polena. S <strong>keep 17</strong> překladiště přidá jen dvě.<br>
-    <strong>Přepínání směru</strong> – přidejte <a href="handbook://signalslink:usageinfo-paperconditions">when</a> do všech hlaviček. Signál 1 bude trvale vykládat ingoty z lodi, 2 je bude nakládat zpět. Nula přenos zastaví.<br>
+    <sl-example>Příklad</sl-example> V cíli je 15 polen a chcete jich tam mít 17. Podmínka <strong>game:firewood 17-</strong> v části <strong>in target</strong> povolí přenos, ale nezastaví ho u sedmnáctého polena. S <strong>keep 17</strong> překladiště přidá jen dvě.<br>
+    <strong>Přepínání směru</strong> – přidejte <a href="handbook://signalslink:usageinfo-paperconditions">when</a> do všech hlaviček. Podle signálu na Vstupu se vybere sekce. Nula přenos zastaví.<br><sl-example>Příklad</sl-example> Chcete jedním signálem řídit nakládku i vykládku? S tímto pergamenem bude signál 1 trvale vykládat ingoty z lodi, 2 je bude nakládat zpět.<br>
     <sl-code>
     <strong>unload boat when 1</strong><br>
     <br>
@@ -1602,7 +1610,7 @@
     </sl-fold>
     <sl-fold id="dock-output" title="Jak hlásit, že na ploše došly ingoty">
     <sl-icon src="signalslink:icons/pin" size="20"/><strong>Výstup</strong> – první splněný blok s <strong>output</strong> určí signál. Měří vždy cíl své sekce. Sekci s nedostupnou lodí, losem či plochou překladiště přeskočí.<br>
-    První sekce nakládá ingoty ze <a href="handbook://block-signalslink:yardtileplank-oak">skladové plochy</a> na loď. Jejím cílem je loď, proto pro měření plochy přidejte druhou sekci s cílem <strong>yard</strong>.<br>
+    <sl-example>Příklad</sl-example> Chcete při nakládce lodi hlásit, že na ploše došly ingoty? První sekce nakládá ingoty ze <a href="handbook://block-signalslink:yardtileplank-oak">skladové plochy</a> na loď. Jejím cílem je loď, proto pro měření plochy přidejte druhou sekci s cílem <strong>yard</strong>.<br>
     <sl-code>
     from yard to boat<br>
     <br>
@@ -1616,7 +1624,7 @@
     </sl-fold>
 </translation>
 <translation key="signalslink:block-handbooktext-vat">
-    Do kádě se vejde 50 litrů na každý blok, který zabírá. Káď o rozměrech 2 × 1 × 1 tak pojme 100 litrů. Plňte ji vědrem nebo připojte <a href="handbook://block-signalslink:hosevalve-north-down">řízený ventil</a> z boku či zespodu.<br>
+    Do kádě se vejde 50 litrů na každý blok, který zabírá. Plňte ji vědrem nebo připojte <a href="handbook://block-signalslink:hosevalve-north-down">řízený ventil</a> z boku či zespodu.<br><sl-example>Příklad</sl-example> Káď o rozměrech 2 × 1 × 1 pojme 100 litrů.<br>
     Při stavbě vyberte levý přední roh. Káď zabere místo doprava a směrem od vás. Před rozebráním ji vyprázdněte.
 </translation>
 <translation key="signalslink:block-handbooktext-clock">
@@ -1629,18 +1637,18 @@
     Hodiny zapisují hodnoty 10 až 15 písmeny A až F. Půlnoc je <strong>0:0:0</strong>, poledne <strong>8:0:0</strong> a šest večer <strong>C:0:0</strong>. Na výstupu Fáze je v tu chvíli signál 12.
     </sl-fold>
     <sl-fold id="clock-light" title="Večerní osvětlení">
-    Propojte výstup <strong>Fáze</strong> s lampou přes rezistor s útlumem 11. Od šesti večer dává Fáze 12 až 15, takže k lampě projde signál 1 až 4. O půlnoci klesne na nulu a lampa zhasne.
+    <sl-example>Příklad</sl-example> Chcete svítit od šesti večer do půlnoci? Propojte výstup <strong>Fáze</strong> s lampou přes rezistor s útlumem 11. Od šesti večer dává Fáze 12 až 15, takže k lampě projde signál 1 až 4. O půlnoci klesne na nulu a lampa zhasne.
     </sl-fold>
 </translation>
 <translation key="signalslink:block-handbooktext-transceiver">
     Vysílač zároveň přijímá. Pro bezdrátové spojení použijte dva vysílače se stejným kanálem. Kanál určuje <a href="handbook://item-signalslink:modulatorring-modulator">modulační prstenec</a> při výrobě.<br>
     <sl-fold id="radio-pair" title="Jak přenést signál na dálku">
-    Nabijte oba vysílače klepnutím s <a href="handbook://item-gear-temporal">časovým ozubeným kolem</a>. Na <strong>Vstup</strong> prvního připojte třeba <a href="handbook://block-signalslink:blocksensor-off-fwd-north-down">senzor bloků</a>. Z <strong>Výstupu</strong> druhého veďte signál do lampy. Vstup druhého nechte volný.<br>
+    Nabijte oba vysílače klepnutím s <a href="handbook://item-gear-temporal">časovým ozubeným kolem</a>.<br><sl-example>Příklad</sl-example> Na <strong>Vstup</strong> prvního připojte <a href="handbook://block-signalslink:blocksensor-off-fwd-north-down">senzor bloků</a>. Z <strong>Výstupu</strong> druhého veďte signál do lampy. Vstup druhého nechte volný.<br>
     Dosah není omezený, ale oba vysílače musejí být v načtených chuncích. U vzdálené dílny je může držet <a href="handbook://block-signalslink:chunkanchor-off-north">kotva chunků</a>.<br>
     Vysílač lze připevnit na podlahu, stěnu i strop. Umístění kolíků určíte klepnutím u zvolené hrany. Po rozebrání si ponechá kanál i náboj.
     </sl-fold>
     <sl-fold id="radio-channel" title="Proč přijímám vyšší signál">
-    Každý vysílač hlásí na Výstupu nejvyšší hodnotu na kanálu. Počítá se i jeho vlastní Vstup. Když jeden vysílá 4 a druhý 11, oba přijímají 11. Po vypnutí druhého signálu zůstane 4.<br>
+    Každý vysílač hlásí na Výstupu nejvyšší hodnotu na kanálu. Počítá se i jeho vlastní Vstup.<br><sl-example>Příklad</sl-example> Když jeden vysílá 4 a druhý 11, oba přijímají 11. Po vypnutí druhého signálu zůstane 4.<br>
     Pro nezávislé spojení potřebujete <a href="handbook://item-signalslink:modulatorring-modulator">prstence</a> jiného kanálu.
     </sl-fold>
     <sl-fold id="radio-charge" title="Spotřeba a temporální stabilita">

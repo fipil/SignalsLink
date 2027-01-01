@@ -18,10 +18,10 @@
 </translation>
 
 <translation key="signalsmachines:block-handbooktext-craftingmachine">
-    Craftovací stroj je <strong>stavový stroj</strong>. Sám rozpozná recept na desce a na pinu 1 hlásí svůj stav. Když například ohlásí „recept připraven“, čeká, až mu dáte signál k roztočení desky, spuštění krystalu a nastavení jeho síly.<br><br>
+    Craftovací stroj je <strong>stavový stroj</strong>. Sám rozpozná recept na desce a na pinu 1 hlásí svůj stav.<br><sl-example>Příklad</sl-example> Když ohlásí „recept připraven“, čeká, až mu dáte signál k roztočení desky, spuštění krystalu a nastavení jeho síly.<br><br>
     Pro automatický provoz si ze součástek <a href="handbook://signals:craftinginfo-signals">Signals</a> sestavíte vlastní <strong>řídicí obvod</strong>. Ten čte stav z pinu 1 a přes piny 2 až 6 řídí celý výrobní cyklus. Hotový obvod můžete <a href="handbook://block-signalstubes:imprinter-north">vypálit</a> do <a href="handbook://item-signalstubes:programtube-fire">programové elektronky</a> a tou stroj řídit přímo.<br><br>
     Pro první pokus nechte <a href="handbook://block-signalstubes:tubesocket-north-down">patici</a> prázdnou a ovládejte stroj dráty. Piny jsou očíslované kolíky stroje. Na vstupní piny přivádíte povely, z výstupního pinu 1 čtete odpověď. Začněte s nulovým signálem na všech vstupech.<br>
-    <strong>Pozor na přetížení.</strong> Na pin 4 nikdy nepřiveďte přímo signál 15. Při skoku o 3 nebo více se suroviny mohou spálit. Potřebujete-li sílu 4, nastavte nejprve 2 a teprve potom 4.<br>
+    <strong>Pozor na přetížení.</strong> Na pin 4 nikdy nepřiveďte přímo signál 15. Při skoku o 3 nebo více se suroviny mohou spálit.<br><sl-example>Příklad</sl-example> Potřebujete-li sílu 4, nastavte nejprve 2 a teprve potom 4.<br>
     <sl-fold id="machine-build" title="Kam připojit pohon a nechat místo">
     Nechte volné místo na výšku dvou bloků. Mechanickou hřídel přiveďte zezadu do <a href="handbook://item-signalsmachines:gearbox">převodovky</a> v podstavci. Po obou stranách horní komory nechte přístup ke dveřím pro obsluhu nebo <a href="handbook://block-signalslink:managedchute-north-down">řízené trubky</a>.<br>
     <strong>Kde začít s výrobou dílů</strong> – ze <a href="handbook://item-ingot-hardenedbronze">zpevněného bronzu</a> odlijte <a href="handbook://item-signalsmachines:machinelegs-hardenedbronze">nohy</a>, <a href="handbook://item-signalsmachines:machineframe-hardenedbronze">rámy</a> pro <a href="handbook://item-signalsmachines:chamberwall">stěny komory</a> a <a href="handbook://item-signalsmachines:machinegrid-hardenedbronze">mřížku</a> pro <a href="handbook://item-signalsmachines:craftingplate">pracovní desku</a>. <a href="handbook://item-signalsmachines:groundcrystal">Krystal</a> získáte broušením <a href="handbook://item-signalsmachines:temporalcube">temporální kostky</a>. Pro elektronku slouží <a href="handbook://block-signalstubes:tubesocket-north-down">patice</a>.
@@ -36,42 +36,42 @@
     <strong>7 a 8 – Rezerva</strong> slouží pro spojení <a href="handbook://item-signalstubes:programtube-fire">elektronky</a> s okolím nebo pro nastavení jejího vypínače či zpoždění.
     </sl-fold>
     <sl-fold id="machine-first" title="První výroba – jeden pergamen">
-    <strong>1. Naplňte desku.</strong> Přiveďte 15 na pin 5 a počkejte na úplné otevření dveří. Do jednoho pole vložte čtyři kusy <a href="handbook://item-pulp-linen">dužiny z lněných vláken</a>, do jiného <a href="handbook://block-sieve-linen">síto</a>. Pravým tlačítkem vložíte jeden kus, v podřepu celý stoh. V popisku ověřte, že stroj rozpoznal <a href="handbook://item-paper-parchment">pergamen</a>.<br>
+    <sl-example>Příklad</sl-example> Vyrobte si jeden pergamen. Potřebujete dvě pole desky, proto při výrobě nastavíte sílu 2.<br> <strong>1. Naplňte desku.</strong> Přiveďte 15 na pin 5 a počkejte na úplné otevření dveří. Do jednoho pole vložte čtyři kusy <a href="handbook://item-pulp-linen">dužiny z lněných vláken</a>, do jiného <a href="handbook://block-sieve-linen">síto</a>. Pravým tlačítkem vložíte jeden kus, v podřepu celý stoh. V popisku ověřte, že stroj rozpoznal <a href="handbook://item-paper-parchment">pergamen</a>.<br>
     <strong>2. Zavřete dveře.</strong> Vraťte pin 5 na 0. Po zavření má pin 1 hlásit <strong>1 – recept připraven</strong>.<br>
-    <strong>3. Spusťte výrobu.</strong> Hřídel se musí otáčet. Zapněte spojku na pinu 2, po roztočení desky spusťte krystal pinem 3. Na pin 4 přiveďte <strong>přesně 2</strong>. Počítají se obsazená pole, jedno pro dužinu a druhé pro síto. Ze zdroje 15 získáte 2 přes rezistor s útlumem 13.<br>
+    <strong>3. Spusťte výrobu.</strong> Hřídel se musí otáčet. Zapněte spojku na pinu 2, po roztočení desky spusťte krystal pinem 3. Pro tento recept přiveďte na pin 4 <strong>přesně 2</strong>. Počítají se obsazená pole, jedno pro dužinu a druhé pro síto. Ze zdroje 15 získáte 2 přes rezistor s útlumem 13.<br>
     <st-wiring points="65,135|250,45|435,135" blocks="signals:blocksource-north-down|signals:blockresistor-13-north-down|signalsmachines:craftingmachine-north" labels="Zdroj 15|Útlum 13|Stroj" tips="Připojte postupně spojku, krystal a rezistor.|Z 15 vytvoří signál 2 pro pin 4.|Pin 2 spojka, 3 krystal dolů, 4 síla přesně 2." wires="0,1|1,2|0,2,-13|0,2,13" values="15|4 = 2|2 = 15|3 = 15" hint="Najeďte myší pro popis pinů. Kliknutím otevřete stránku bloku."/>
-    <strong>4. Odeberte výrobek.</strong> Při stavu 3 stroj vyrábí. Po pěti sekundách se stav změní na 4. Vynulujte nejprve sílu, pak zvedněte krystal a rozpojte spojku. Po zastavení otevřete dveře a pravým tlačítkem prázdnou rukou vezměte pergamen ze středu komory.
+    <strong>4. Odeberte výrobek.</strong> Při stavu 3 stroj vyrábí. Výroba jednoho pergamenu zabere pět sekund. Pak pin 1 ohlásí stav 4. Vynulujte nejprve sílu, pak zvedněte krystal a rozpojte spojku. Po zastavení otevřete dveře a pravým tlačítkem prázdnou rukou vezměte pergamen ze středu komory.
     </sl-fold>
     <sl-fold id="machine-transfer" title="Dvě trubky pro přívod a odběr">
-    K horní komoře připojte z protilehlých stran dvě <a href="handbook://block-signalslink:managedchute-north-down">řízené trubky</a>. První míří z truhly se surovinami do dveří, druhá od protějších dveří do truhly na výrobky. Na Vstup obou trubek přiveďte 15.<br>
+    Jak při výrobě pergamenu doplňovat suroviny a odebírat výrobky dvěma trubkami?<br> K horní komoře připojte z protilehlých stran dvě <a href="handbook://block-signalslink:managedchute-north-down">řízené trubky</a>. První míří z truhly se surovinami do dveří, druhá od protějších dveří do truhly na výrobky. Na Vstup obou trubek přiveďte 15.<br>
     Sloty 1 až 9 jsou políčka desky. Slot 10 je vyhrazený pro hotový výrobek. Šipky v nákresu ukazují směr přepravy předmětů.<br>
     <st-wiring points="65,145|250,55|435,145" blocks="signalslink:managedchute-north-down|signalsmachines:craftingmachine-north|signalslink:managedchute-north-down" labels="Přívod|Stroj|Odběr" tips="Vstup 15. Direktiva recipe rozloží suroviny.|Sloty 1 až 9 na desce, hotový výrobek ve slotu 10.|Vstup 15. Direktiva source 10 vybere výrobek." wires="0,1|1,2" values="recipe|source 10" hint="Najeďte myší pro popis pinů. Kliknutím otevřete stránku bloku."/>
-    <strong>Přívodní trubka</strong> – do zdrojové truhly dejte síto a lněnou dužinu. Příkaz <strong>recipe</strong> řekne trubce, podle kterého receptu má rozložit suroviny na desku. Na trubku vložte tento <a href="handbook://signalslink:usageinfo-paperconditions">pergamen</a>.<br>
+    <sl-example>Příklad</sl-example> <strong>Přívodní trubka</strong> – do zdrojové truhly dejte síto a lněnou dužinu. Příkaz <strong>recipe</strong> řekne trubce, podle kterého receptu má rozložit suroviny na desku. Na trubku vložte tento <a href="handbook://signalslink:usageinfo-paperconditions">pergamen</a>.<br>
     <sl-code>
     <strong>recipe game:paper-parchment</strong></sl-code>
-    <strong>Odběrná trubka</strong> – řádek <strong>source 10</strong> omezí odběr na slot s hotovými pergameny. Síto zůstane na desce.<br>
+    <sl-example>Příklad</sl-example> <strong>Odběrná trubka</strong> – řádek <strong>source 10</strong> omezí odběr na slot s hotovými pergameny. Síto zůstane na desce.<br>
     <sl-code>
     game:paper-parchment<br>
     <strong>source 10</strong></sl-code>
     <strong>Výměna dávky</strong> – se zhasnutým krystalem a zastavenou deskou otevřete oboje dveře pomocí pinů 5 a 6. Trubky začnou pracovat až po úplném otevření. Než dveře zavřete, ověřte, že výrobek zmizel a na desce je další recept. Při poklesu signálu dveří se přenos ihned zastaví.
     </sl-fold>
     <sl-fold id="machine-recipe" title="Jak zadat recept a velikost dávky">
-    Za <strong>recipe</strong> napište kód výrobku. Pergamen dejte na <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> nebo <a href="handbook://block-signalslink:sleevedamper-north-down">klapku</a>, která plní komoru. Bez čísla připraví jednu dávku.<br>
-    <strong>Přesně třikrát</strong> – pokud suroviny nestačí na všechny tři dávky, nic se nepřesune.<br>
+    Za <strong>recipe</strong> napište kód výrobku. Pergamen dejte na <a href="handbook://block-signalslink:managedchute-north-down">řízenou trubku</a> nebo <a href="handbook://block-signalslink:sleevedamper-north-down">klapku</a>, která plní komoru. Bez čísla připraví jednu dávku. Samotné číslo určuje přesný počet dávek, znaménko <strong>-</strong> za číslem stanoví horní mez a <strong>+</strong> dolní mez.<br>Chcete vyrobit tři pergameny. Co má trubka udělat, když máte surovin méně nebo více? Na přívod vyberte jeden z těchto předpisů.<br>
+    <sl-example>Příklad</sl-example> <strong>Přesně třikrát</strong> – pokud suroviny nestačí na všechny tři dávky, nic se nepřesune.<br>
     <sl-code>
     <strong>recipe game:paper-parchment 3</strong></sl-code>
-    <strong>Nejvýše třikrát</strong> – při menší zásobě připraví i jednu nebo dvě dávky.<br>
+    <sl-example>Příklad</sl-example> <strong>Nejvýše třikrát</strong> – při menší zásobě připraví i jednu nebo dvě dávky.<br>
     <sl-code>
     <strong>recipe game:paper-parchment 3-</strong></sl-code>
-    <strong>Nejméně třikrát</strong> – připraví co nejvíc dávek podle zásob a místa na desce, ale aspoň tři.<br>
+    <sl-example>Příklad</sl-example> <strong>Nejméně třikrát</strong> – připraví co nejvíc dávek podle zásob a místa na desce, ale aspoň tři.<br>
     <sl-code>
     <strong>recipe game:paper-parchment 3+</strong></sl-code>
-    Pro tři dávky stačí jedno síto a 12 kusů lněné dužiny. Nástroje se nenásobí. Síla zůstává 2, protože jsou obsazená stále jen dvě pole.
+    Pro tři dávky tohoto receptu stačí jedno síto a 12 kusů lněné dužiny. Nástroje se nenásobí. Síla zůstává 2, protože jsou obsazená stále jen dvě pole.
     </sl-fold>
     <sl-fold id="machine-fill" title="Proč se suroviny nedoplnily">
     Nejdřív zkontrolujte otevření správných dveří a zastavení desky. <a href="handbook://block-signalslink:managedchute-north-down">Trubka</a> doplní všechny chybějící suroviny najednou, nebo nic. Správně položený nástroj nechá na místě. Překážející předmět odeberte prázdnou rukou.<br>
     U receptu bez pevného rozložení se doplňují první volná pole. Existuje-li více receptů, použije se první, pro který jsou suroviny. Suroviny vázané na stejnou variantu musí být stejného druhu.<br>
-    <strong>Počkejte na odběr pergamenu</strong> – na přívodní trubce můžete doplňování omezit podmínkou na obsah komory.<br>
+    Doplňování můžete omezit podmínkou na obsah komory.<br><sl-example>Příklad</sl-example> Chcete s další dávkou počkat, až odběrná trubka odnese hotový pergamen? Na přívodní trubku dejte tento předpis.<br>
     <sl-code>
     <strong>in target</strong><br>
     <strong>!game:paper-parchment</strong><br>
@@ -84,12 +84,12 @@
     Pro vnější vstup veďte signál na pin 7 nebo 8 a ze stejného pinu do obvodu. Opačným směrem můžete z rezervního pinu řídit třeba lampu.
     </sl-fold>
     <sl-fold id="machine-controller" title="Příklad elektronky pro výrobu pergamenu">
-        Tento obvod vám nechá dva vypínače. Jedním spustíte výrobu, druhým otevřete dveře pro výměnu surovin a výrobku. Kdy přepnout, rozhodujete podle stavu na pinu 1 sami.<br>
+        <sl-example>Příklad</sl-example> Tento obvod je navržený pro pergamen. Počítá se dvěma obsazenými poli a nechává vám dva vypínače. Jedním spustíte výrobu, druhým otevřete dveře pro výměnu surovin a výrobku. Kdy přepnout, rozhodujete podle stavu na pinu 1 sami.<br>
     Na stroji bez <a href="handbook://item-signalstubes:programtube-fire">elektronky</a> zapojte dva bloky zpoždění. V nákresu jsou označené A a B. Zpoždění předá signál ze vstupu na výstup o něco později. Při zapojování nechte zdroje odpojené.<br>
     <strong>Výroba</strong> – veďte drát z pinu 7 na vstup A. <strong>Výměna</strong> – z pinu 8 na vstup B.<br>
     <st-wiring points="60,160|155,45|250,160|440,160" blocks="signals:blockdelay-north-down-3|signals:blockresistor-13-north-down|signalsmachines:craftingmachine-north|signals:blockdelay-north-down-3" labels="Zpoždění A|Útlum 13|Stroj|Zpoždění B" tips="Vstup z 7. Výstup na 2, 3 a přes rezistor na 4.|Výstup A sníží z 15 na 2 pro pin 4.|7 spouští výrobu přes A, 8 otevírá dveře přes B.|Vstup z 8. Výstup na piny dveří 5 a 6." wires="2,0,15,return|0,2,-15|0,1|1,2|2,3,15,return|3,2,-15" values="7|2 a 3|15|4 = 2|8|5 a 6" hint="Najeďte myší pro popis pinů. Kliknutím otevřete stránku bloku."/>
     Výstup A spojte přímo s piny 2 a 3. K pinu 4 ho připojte <strong>přes rezistor s útlumem 13</strong>. Výstup B spojte s piny 5 a 6 pro oboje dveře. <a href="handbook://block-signalstubes:imprinter-north">Vypalovačem</a> přečtěte obvod přes patici v podstavci stroje. Ověřte, že 7 a 8 jsou vstupy a 2 až 6 výstupy. Vložte prázdnou elektronku, pojmenujte program a zvolte <strong>Vypálit</strong>.<br>
-    <strong>Po zasazení do druhého stroje</strong> připojte na piny 7 a 8 po jednom vypínači se zdrojem 15. Rezistor uvnitř elektronky sníží signál na pinu 4 na 2.<br>
+    <strong>Po zasazení do druhého stroje</strong> připojte na piny 7 a 8 po jednom vypínači se zdrojem 15. Pro dvě obsazená pole sníží rezistor signál z 15 na 2. Pro tři a více polí musíte sílu zvyšovat postupně. Pouhá výměna rezistoru by při zapnutí mohla stroj přetížit.<br>
     <strong>Výměna</strong> – zapněte jen vypínač na pinu 8. Oboje dveře se otevřou. Pokud jste zapojili přívod a odběr, počkejte, až <a href="handbook://block-signalslink:managedchute-north-down">trubky</a> odeberou výrobek a doplní recept. Bez trubek odeberte výrobek a doplňte desku ručně. Vypněte 8 a počkejte, až pin 1 ohlásí 1 (recept připraven).<br>
     <strong>Výroba</strong> – zapněte jen vypínač na pinu 7. Vypněte ho, až pin 1 ohlásí 4 (hotovo) nebo 14 (výstup plný). Než znovu zapnete 8, počkejte na zhasnutí krystalu a zastavení desky. Po každé změně počítejte i se zpožděním obvodu.
     </sl-fold>
@@ -173,5 +173,5 @@
 
 <translation key="signalsmachines:item-handbooktext-ingot-hardenedbronze">
     Zpevněný bronz se lije do forem na <a href="handbook://block-signalsmachines:castmold-fire-fired-legs">nohy</a>, <a href="handbook://block-signalsmachines:castmold-fire-fired-frame">rámy komory</a> a <a href="handbook://block-signalsmachines:castmold-fire-fired-grid">mřížku desky</a> pro <a href="handbook://block-signalsmachines:craftingmachine-north">craftovací stroj</a>. Každý odlitek spotřebuje 100 jednotek.<br>
-    <strong>Směs do kelímku</strong> – 55–65 % mědi, 15–25 % olova, 10–15 % bismutu a 5–10 % stříbra. Například 60 dílů mědi, 20 olova, 10 bismutu a 10 stříbra. Slitina taje při 1 150 °C.
+    <strong>Směs do kelímku</strong> – 55–65 % mědi, 15–25 % olova, 10–15 % bismutu a 5–10 % stříbra. Slitina taje při 1 150 °C.<br><sl-example>Příklad</sl-example> Smíchejte 60 dílů mědi, 20 olova, 10 bismutu a 10 stříbra.
 </translation>
