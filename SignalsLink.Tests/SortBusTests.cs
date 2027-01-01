@@ -112,6 +112,34 @@ public class SortBusTests
         Assert.Equal(12, head[0].StackSize);
     }
 
+    [Fact]
+    public void Liquid_offer_checks_default_liquid_once_and_keeps_explicit_slots_and_actions()
+    {
+        var water = new ItemLiquidPortion
+        {
+            Code = new AssetLocation("game:waterportion"),
+            MatterState = EnumMatterState.Liquid,
+            Attributes = new Vintagestory.API.Datastructures.JsonObject(
+                Newtonsoft.Json.Linq.JToken.Parse("{waterTightContainerProps:{containable:true,itemsPerLitre:100}}"))
+        };
+        var source = Chest(Sticks, 1, water, 100);
+        int checks = 0;
+        var offer = new SortOffer(source, stack => { checks++; return true; }, liquid: true);
+        var paper = new PaperConditionsEvaluator();
+        paper.SetConditionsText("game:milkportion");
+        Assert.False(offer.MayMatch(paper));
+        paper.SetConditionsText("game:water*");
+        Assert.True(offer.MayMatch(paper));
+        Assert.Equal(1, checks);
+        paper.SetConditionsText("game:milkportion\nsource 3");
+        Assert.True(offer.MayMatch(paper));
+        paper.SetConditionsText("game:milkportion\ndo seal");
+        Assert.True(offer.MayMatch(paper));
+        Assert.False(new SortOffer(source, _ => false, liquid: true).Accepts(source[1].Itemstack));
+    }
+
+    private sealed class ItemLiquidPortion : Item { }
+
     // ---------------------------------------------------------------- plumbing
 
     /// <summary>A junction on the line: its own chest, its own paper, the head's chest as source.</summary>

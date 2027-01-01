@@ -331,6 +331,9 @@ namespace SignalsLink.src.signals.link
         /// Branches come in the stable anchor order, for the same reason endpoints do.
         /// </summary>
         public List<LinkStop> GetJunctions(IWorldAccessor world, NodePos startAnchor)
+            => GetJunctions(world, startAnchor, null);
+
+        internal List<LinkStop> GetJunctions(IWorldAccessor world, NodePos startAnchor, List<(BlockPos Pos, Block Block)> path)
         {
             List<LinkStop> stops = new List<LinkStop>();
             HashSet<BlockPos> seen = new HashSet<BlockPos>();
@@ -343,7 +346,7 @@ namespace SignalsLink.src.signals.link
                 WalkToEndpoint(world, startAnchor, con.pos2, pos =>
                 {
                     if (seen.Add(pos)) stops.Add(new LinkStop(pos, con.pos2));
-                });
+                }, path);
             }
 
             return stops;
@@ -355,7 +358,7 @@ namespace SignalsLink.src.signals.link
         /// side. Returns null if the branch dangles or loops. <paramref name="onJunction"/> hears
         /// of every junction passed on the way, in order, whatever the branch ends in.
         /// </summary>
-        private NodePos WalkToEndpoint(IWorldAccessor world, NodePos startAnchor, NodePos firstHop, Action<BlockPos> onJunction = null)
+        private NodePos WalkToEndpoint(IWorldAccessor world, NodePos startAnchor, NodePos firstHop, Action<BlockPos> onJunction = null, List<(BlockPos Pos, Block Block)> path = null)
         {
             HashSet<NodePos> visited = new HashSet<NodePos> { startAnchor };
             NodePos otherAnchor = firstHop;
@@ -364,8 +367,10 @@ namespace SignalsLink.src.signals.link
             {
                 if (!visited.Add(otherAnchor)) return null; // loop guard
 
-                ILinkAnchor block = world.BlockAccessor.GetBlock(otherAnchor.blockPos) as ILinkAnchor;
-                if (block == null) return null;
+                Block current = world.BlockAccessor.GetBlock(otherAnchor.blockPos);
+                // Include a missing endpoint so loading its chunk also invalidates the route.
+                path?.Add((otherAnchor.blockPos.Copy(), current));
+                if (current is not ILinkAnchor block) return null;
 
                 NodePos[] anchors = block.GetLinkAnchors(world, otherAnchor.blockPos);
                 if (anchors.Length <= 1) return otherAnchor; // reached an endpoint (valve/intake)

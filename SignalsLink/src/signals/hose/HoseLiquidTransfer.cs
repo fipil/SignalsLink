@@ -422,7 +422,7 @@ namespace SignalsLink.src.signals.hose
             return slot != null && !slot.Empty && slot.Itemstack.Collectible.IsLiquid() ? slot : null;
         }
 
-        private static ItemSlot FindLiquidSlot(IInventory inv)
+        internal static ItemSlot FindLiquidSlot(IInventory inv)
         {
             for (int i = 0; i < inv.Count; i++)
             {

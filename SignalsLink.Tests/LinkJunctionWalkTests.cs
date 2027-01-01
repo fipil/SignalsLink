@@ -59,6 +59,60 @@ public class LinkJunctionWalkTests
         Assert.Empty(mod.GetJunctions(world.Accessor, Port(0)));
     }
 
+    [Fact]
+    public void Cached_route_tracks_connections_and_missing_or_replaced_blocks()
+    {
+        var world = new World();
+        world.Endpoint(0);
+        world.Junction(2);
+        var mod = Line(world, (0, 0, 1, 0), (1, 1, 2, 0));
+        var route = new SortRoute();
+        IReadOnlyList<LinkStop> Read() => route.Resolve(mod, world.Accessor, Port(0));
+        Assert.Empty(Read());
+        world.Junction(1);
+        var both = Read();
+        Assert.Equal(2, both.Count);
+        Assert.Same(both, Read());
+        world.Coupling(1);
+        Assert.Equal(2, Assert.Single(Read()).Pos.X);
+        Assert.True(mod.TryToRemoveConnection(Port(1, 1), Port(2)));
+        Assert.Empty(Read());
+    }
+
+    [Fact]
+    public void Hundred_stops_check_each_stack_once_and_only_open_the_matching_target()
+    {
+        var world = new World();
+        world.Endpoint(0);
+        for (int i = 1; i <= 100; i++)
+        {
+            world.Junction(i);
+            world.Papers[i] = new BELinkJunction();
+            world.Papers[i].Conditions.SetConditionsText(i == 100 ? "game:log-*" : "game:stick");
+        }
+        var mod = Line(world, Enumerable.Range(1, 100).Select(i => (i - 1, i == 1 ? 0 : 1, i, 0)).ToArray());
+        var route = new SortRoute();
+        var stops = route.Resolve(mod, world.Accessor, Port(0));
+        Assert.False(SortRoute.NeedsEmptyPass(world.Accessor.BlockAccessor, stops));
+        var head = new SortBusTests.QuietInventory(32);
+        var item = new Item { Code = new AssetLocation("game:log-oak") };
+        for (int i = 0; i < head.Count; i++) head[i].Itemstack = new ItemStack(item, 10);
+        int checks = 0, transfers = 0;
+        var offer = new SortOffer(head, stack => { checks++; return true; });
+        int taken = SortBus.Dispatch(world.Accessor, stops, offer, (stop, target, paper) =>
+        {
+            transfers++;
+            Assert.Equal(100, target.X);
+            Assert.True(offer.Accepts(head[0].Itemstack));
+            return SignalsLink.src.signals.managedchute.transporting.TransferOperationResult.ActionOnly;
+        }, out _);
+        Assert.Equal(99, taken);
+        Assert.Equal(32, checks);
+        Assert.Equal(1, transfers);
+        world.Papers[1].Conditions.SetConditionsText("do seal");
+        Assert.True(SortRoute.NeedsEmptyPass(world.Accessor.BlockAccessor, stops));
+    }
+
     // ---------------------------------------------------------------- plumbing
 
     static NodePos Port(int x, int index = 0) => new(new BlockPos(x, 0, 0), index);
@@ -75,6 +129,7 @@ public class LinkJunctionWalkTests
 
     sealed class World
     {
+        public readonly Dictionary<int, BELinkJunction> Papers = new();
         readonly Dictionary<int, Block> blocks = new();
         public readonly IWorldAccessor Accessor;
 
@@ -82,6 +137,8 @@ public class LinkJunctionWalkTests
         {
             Accessor = AnchorLifecycleTests.Proxy.Make<IWorldAccessor>((m, a) =>
             {
+                if (m.Name == "GetBlockEntity" && a[0] is BlockPos pos)
+                    return Papers.GetValueOrDefault(pos.X);
                 if (m.Name == "GetBlock" && a.Length == 1 && a[0] is BlockPos p)
                 {
                     return blocks.TryGetValue(p.X, out Block b) ? b : new Block();

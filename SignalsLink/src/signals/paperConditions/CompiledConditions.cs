@@ -143,6 +143,12 @@ namespace SignalsLink.src.signals.paperConditions
         public PaperConditionDirectives Directives { get; }
         public IReadOnlyList<IConditionAction> Actions => actions;
         public bool HasActions => actions.Count > 0;
+
+        // Only a necessary condition. The actual transfer still checks slots, amounts and target.
+        internal CodeGlobCondition SimpleSourceGlob =>
+            !HasActions && !HasExplicitOutput && !Directives.HasRecipe && !Directives.Serve &&
+            conditions.Count == 1 && conditions[0].Scope == InventoryConditionScope.Source
+                ? conditions[0].Condition as CodeGlobCondition : null;
         // A block needs something that says WHAT to carry. A condition naming a slot only says
         // when, so it does not qualify - a block gated on slot 5 and nothing else would otherwise
         // quietly carry anything at all.

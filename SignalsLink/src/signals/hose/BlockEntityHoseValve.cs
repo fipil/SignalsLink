@@ -412,7 +412,7 @@ namespace SignalsLink.src.signals.hose
             IInventory own = GetHostInventory(out BlockPos ownPos);
             if (own == null) return 1;
 
-            List<LinkStop> stops = linkMod.GetJunctions(Api.World, myAnchor);
+            var stops = sortRoute.Resolve(linkMod, Api.World, myAnchor);
             if (stops.Count == 0) return 1;
 
             bool free = unlimited || conditionsEvaluator.IsGated;
@@ -420,13 +420,22 @@ namespace SignalsLink.src.signals.hose
             if (litres <= 0) return 1;
             decimal bufferCap = free ? decimal.MaxValue : remaining;
 
-            System.Func<ItemStack, bool> offered = stack =>
-                conditionsEvaluator.SortAccepts(stack, ConditionContext.Build(Api, stack, own, ownPos));
+            if (own.Empty && !SortRoute.NeedsEmptyPass(Api.World.BlockAccessor, stops)) return 1;
+            var offer = new SortOffer(own, stack =>
+                conditionsEvaluator.SortAccepts(stack, ConditionContext.Build(Api, stack, own, ownPos)), liquid: true);
 
-            List<ISortStop> attempts = new List<ISortStop>(stops.Count);
-            foreach (LinkStop stop in stops) attempts.Add(new JunctionStop(this, stop, own, ownPos, offered, litres, bufferCap));
+            TransferOperationResult Move(LinkStop stop, BlockPos target, PaperConditionsEvaluator paper)
+            {
+                var inventory = HoseLiquidTransfer.HostInventoryAt(Api, target, stop.Pos, out BlockPos hostPos);
+                if (inventory == null) return TransferOperationResult.None;
+                var transfer = new HoseLiquidTransfer(Api, inventory, hostPos, own, ownPos, paper, bufferCap)
+                {
+                    SourceFilter = offer.Accepts,
+                };
+                return transfer.TryMove(litres).Transfer;
+            }
 
-            int taken = SortBus.Dispatch(attempts, out TransferOperationResult result);
+            int taken = SortBus.Dispatch(Api.World, stops, offer, Move, out TransferOperationResult result);
             if (taken < 0) return 1;
 
             if (!free)
@@ -447,46 +456,7 @@ namespace SignalsLink.src.signals.hose
             return 0;
         }
 
-        /// <summary>One junction as the head tries it: resolved once per tick, moved at most once.</summary>
-        private sealed class JunctionStop : ISortStop
-        {
-            private readonly BlockEntityHoseValve head;
-            private readonly IInventory ownInv;
-            private readonly BlockPos ownPos;
-            private readonly System.Func<ItemStack, bool> offered;
-            private readonly decimal litres;
-            private readonly decimal bufferCap;
-            private readonly ILinkJunctionHost junction;
-            private readonly IInventory hostInv;
-            private readonly BlockPos hostPos;
-
-            public JunctionStop(BlockEntityHoseValve head, LinkStop stop, IInventory ownInv, BlockPos ownPos, System.Func<ItemStack, bool> offered, decimal litres, decimal bufferCap)
-            {
-                this.head = head;
-                this.ownInv = ownInv;
-                this.ownPos = ownPos;
-                this.offered = offered;
-                this.litres = litres;
-                this.bufferCap = bufferCap;
-
-                IBlockAccessor ba = head.Api.World.BlockAccessor;
-                junction = ba.GetBlockEntity(stop.Pos) as ILinkJunctionHost;
-
-                BlockPos mountPos = (ba.GetBlock(stop.Pos) as ILinkJunction)?.GetCargoPos(head.Api.World, stop.Pos);
-                hostInv = mountPos == null ? null : HoseLiquidTransfer.HostInventoryAt(head.Api, mountPos, stop.Pos, out hostPos);
-            }
-
-            public bool Ready => junction != null && junction.HasPaper && hostInv != null;
-
-            public TransferOperationResult TryMove()
-            {
-                var transfer = new HoseLiquidTransfer(head.Api, hostInv, hostPos, ownInv, ownPos, junction.Conditions, bufferCap)
-                {
-                    SourceFilter = offered,
-                };
-                return transfer.TryMove(litres).Transfer;
-            }
-        }
+        private readonly SortRoute sortRoute = new();
 
         #endregion
 

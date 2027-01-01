@@ -20,7 +20,7 @@ namespace SignalsLink.src.signals.paperConditions
 
         // One remembered star, never a recursive/exponential regex search. At worst each
         // position in the short item code retries the remaining literal part of the glob.
-        private bool Matches(string code)
+        internal bool Matches(string code)
         {
             int pattern = 0, input = 0, star = -1, retry = 0;
             while (input < code.Length)

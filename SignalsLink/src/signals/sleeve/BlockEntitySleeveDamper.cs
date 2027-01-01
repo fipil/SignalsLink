@@ -544,16 +544,27 @@ namespace SignalsLink.src.signals.sleeve
             IInventory own = (AutomationAccess.EntityAt(Api.World.BlockAccessor, myCargoPos) as IBlockEntityContainer)?.Inventory;
             if (own == null) return 1;
 
-            List<LinkStop> stops = linkMod.GetJunctions(Api.World, myAnchor);
+            var stops = sortRoute.Resolve(linkMod, Api.World, myAnchor);
             if (stops.Count == 0) return 1;
 
-            System.Func<ItemStack, bool> offered = stack =>
-                ConditionsEvaluator.SortAccepts(stack, ConditionContext.Build(Api, stack, own, myCargoPos));
+            var ba = Api.World.BlockAccessor;
+            if (!AutomationAccess.Allows(ba, myCargoPos, Pos)) return 1;
+            bool plain = TransferEndRegistry.Find(Api, myCargoPos, Pos) == null
+                && BucketSlotEnds.At(ba, myCargoPos) == null && FruitPressAccess.TopAt(ba, myCargoPos) == null;
+            if (plain && own.Empty && !SortRoute.NeedsEmptyPass(ba, stops)) return 1;
+            var offer = new SortOffer(plain ? own : null, stack =>
+                ConditionsEvaluator.SortAccepts(stack, ConditionContext.Build(Api, stack, own, myCargoPos)));
 
-            List<ISortStop> attempts = new List<ISortStop>(stops.Count);
-            foreach (LinkStop stop in stops) attempts.Add(new JunctionStop(this, stop, myCargoPos, offered));
+            TransferOperationResult Move(LinkStop stop, BlockPos target, PaperConditionsEvaluator paper)
+            {
+                if (!AutomationAccess.Allows(ba, target, stop.Pos)) return TransferOperationResult.None;
+                var transfer = ItemTransferFactory.CreateTransfer(Api, myCargoPos, target, 0, 0, paper, null, Pos, offer.Accepts);
+                if (transfer == null) return TransferOperationResult.None;
+                return transfer.TryMove(new ItemStackMoveOperation(
+                    Api.World, EnumMouseButton.Left, 0, EnumMergePriority.DirectMerge, 1));
+            }
 
-            int taken = SortBus.Dispatch(attempts, out TransferOperationResult result);
+            int taken = SortBus.Dispatch(Api.World, stops, offer, Move, out TransferOperationResult result);
             if (taken < 0) return 1;
 
             if (!free)
@@ -575,47 +586,7 @@ namespace SignalsLink.src.signals.sleeve
             return 0;
         }
 
-        /// <summary>One junction as the head tries it: resolved once per tick, moved at most once.</summary>
-        private sealed class JunctionStop : ISortStop
-        {
-            private readonly BlockEntitySleeveDamper head;
-            private readonly LinkStop stop;
-            private readonly BlockPos headCargoPos;
-            private readonly System.Func<ItemStack, bool> offered;
-            private readonly ILinkJunctionHost junction;
-            private readonly BlockPos cargoPos;
-
-            public JunctionStop(BlockEntitySleeveDamper head, LinkStop stop, BlockPos headCargoPos, System.Func<ItemStack, bool> offered)
-            {
-                this.head = head;
-                this.stop = stop;
-                this.headCargoPos = headCargoPos;
-                this.offered = offered;
-
-                IBlockAccessor ba = head.Api.World.BlockAccessor;
-                junction = ba.GetBlockEntity(stop.Pos) as ILinkJunctionHost;
-                cargoPos = (ba.GetBlock(stop.Pos) as ILinkJunction)?.GetCargoPos(head.Api.World, stop.Pos);
-            }
-
-            // A junction without a paper takes nothing. Either cargo block may keep its side shut
-            // (a machine door), the same as for a damper's own ends.
-            public bool Ready => junction != null && junction.HasPaper && cargoPos != null
-                && AutomationAccess.Allows(head.Api.World.BlockAccessor, headCargoPos, head.Pos)
-                && AutomationAccess.Allows(head.Api.World.BlockAccessor, cargoPos, stop.Pos);
-
-            public TransferOperationResult TryMove()
-            {
-                // Never cached, for the same reason a damper's own transfer is not: the inventories
-                // behind it may be replaced by a chunk reload.
-                IItemTransfer transfer = ItemTransferFactory.CreateTransfer(
-                    head.Api, headCargoPos, cargoPos, 0, 0, junction.Conditions, null, head.Pos, offered);
-                if (transfer == null) return TransferOperationResult.None;
-
-                ItemStackMoveOperation op = new ItemStackMoveOperation(
-                    head.Api.World, EnumMouseButton.Left, 0, EnumMergePriority.DirectMerge, 1);
-                return transfer.TryMove(op);
-            }
-        }
+        private readonly SortRoute sortRoute = new();
 
         #endregion
 
