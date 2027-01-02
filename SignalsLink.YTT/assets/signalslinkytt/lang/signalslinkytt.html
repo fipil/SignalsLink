@@ -62,7 +62,7 @@
     <sl-fold id="train-name" title="Pojmenování vlaku a mapa">
     V podřepu klepněte stříbrnou tabulkou na lokomotivu standardního rozchodu. Jméno smí mít nejvýše 24 znaků. Použijte písmena, číslice, pomlčku, podtržítko nebo tečku. Mezery vynechte.<br>
     První hráč, který lokomotivu pojmenuje, se stává jejím vlastníkem. Název může změnit nebo smazat jen on nebo správce. Jedno jméno může mít víc lokomotiv téhož hráče. Zůstane jim i po sejmutí z kolejí.<br>
-    Jméno lokomotivy napište za znak <strong>#</strong>.<br><sl-example>Příklad</sl-example> Na <a href="handbook://block-signalslink:manageddock-oak">překladišti</a> tento pergamen vyloží zboží pouze ze soupravy s lokomotivou jménem Expres.<br>
+    Na pergamenu dejte před jméno lokomotivy znak <strong>#</strong>. Při pojmenování lokomotivy napište jen samotné jméno.<br><sl-example>Příklad</sl-example> Na <a href="handbook://block-signalslink:manageddock-oak">překladišti</a> tento pergamen vyloží zboží pouze ze soupravy s lokomotivou jménem Expres.<br>
     <sl-code>
     <strong>unload train #Expres</strong><br>
     <br>
@@ -86,13 +86,13 @@
 <translation key="signalslinkytt:block-handbooktext-stoker">
     Topič udržuje oheň v kotli stojící lokomotivy nebo ho na povel uhasí. Postavte ho čelem ke koleji. Ve výchozím nastavení hlídá druhý blok před sebou. Hasákem přepnete vzdálenost od 1 do 10 bloků.<br>
     <sl-fold id="stoker-fire" title="Jak zatopit a udržet oheň">
-    Klepnutím otevřete zásobník topiče a vložte do něj <a href="handbook://item-firestarter">zapalovač</a> na rozdělání ohně. Do topeniště lokomotivy dejte palivo. Chcete-li zatopit při každém zastavení, nechte na Vstupu signál 1.<br><sl-example>Příklad</sl-example> Máte zdroj 15? Připojte ho přes rezistor s útlumem 14. Na Vstup topiče tak dorazí 1.<br>
+    Klepnutím otevřete zásobník topiče a vložte do něj <a href="handbook://item-firestarter">zapalovač</a> nebo hořící pochodeň. Do topeniště lokomotivy dejte palivo. Chcete-li zatopit při každém zastavení, nechte na Vstupu signál 1.<br><sl-example>Příklad</sl-example> Máte zdroj 15? Připojte ho přes rezistor s útlumem 14. Na Vstup topiče tak dorazí 1.<br>
     <ytt-wiring points="55,120|185,55|315,120|445,55" blocks="signals:blocksource-north-down|signals:blockresistor-14-north-down|signalslinkytt:stoker-off-north-down|signals:blocklightbulb-off-north-down" labels="Zdroj 15|Útlum 14|Topič|Kontrolka" tips="Výstup 15 připojte k rezistoru.|Z 15 zbude 1 pro udržování ohně.|Vstup 1 udržuje oheň. Výstup 1 hlásí hoření.|Vstup 1 rozsvítí kontrolku, 0 ji zhasne." wires="0,1|1,2|2,3" values="15|1|0 / 1" hint="Najeďte myší pro popis pinů. Kliknutím otevřete stránku bloku."/>
-    <strong>Vstup 1</strong> – topič znovu zatopí i po doplnění paliva. Jedno použití zapalovače odečte až po úspěšném zapálení.<br>
-    <strong>Výstup</strong> – při hořícím kotli hlásí 1, jinak 0. Chcete-li už jen sledovat oheň, přiveďte na Vstup 0.
+    <sl-icon src="signalslink:icons/pin" size="20"/> <strong>Vstup 1</strong> – topič znovu zatopí i po doplnění paliva. Jedno použití zapalovače odečte až po úspěšném zapálení.<br>
+    <sl-icon src="signalslink:icons/pin" size="20"/> <strong>Výstup</strong> – při hořícím kotli hlásí 1, jinak 0. Chcete-li už jen sledovat oheň, přiveďte na Vstup 0.
     </sl-fold>
     <sl-fold id="stoker-stop" title="Jak uhasit kotel">
-    <strong>Vstup 2</strong> drží kotel vyhaslý. Uhašení spotřebuje z kotle litr vody na každých 100 °C. Při 300 °C tedy potřebujete tři litry. Bez dostatku vody topič nehasí.<br>
+    <sl-icon src="signalslink:icons/pin" size="20"/> <strong>Vstup 2</strong> drží kotel vyhaslý. Uhašení spotřebuje z kotle litr vody na každých 100 °C. Při 300 °C tedy potřebujete tři litry. Bez dostatku vody topič nehasí.<br>
     Nula nechá oheň být. Stejně se chovají hodnoty 3 až 15. Pokud topič nereaguje, zkontrolujte jeho popisek. Do jedoucího vlaku ani do lokomotivy objednané <a href="handbook://item-signalslinkytt:traintaxiticket">jízdenkou</a> nezasahuje.
     </sl-fold>
     <sl-fold id="stoker-supply" title="Jak doplňovat vodu a palivo">
@@ -110,9 +110,18 @@
 
 <translation key="signalslinkytt:block-handbooktext-signalman">
     Hradlař pozná, zda vlak jede nebo stojí, a spočítá cestující. Položte ho na zem k okraji bloku vedle koleje, čelem ke koleji. Sleduje první blok před sebou. Stačí, aby na něm byl kterýkoli vůz soupravy.<br>
-    <sl-fold id="signalman-unload" title="Jak spustit vykládku při zastavení">
-    <strong>Výstup</strong> hlásí 0 na volné koleji, 1 při průjezdu a 2 při zastavení. Druhý výstup <strong>Hráči</strong> hlásí počet sedících hráčů v celé soupravě, nejvýše 15.<br><sl-example>Příklad</sl-example> Chcete vykládat ingoty jen ze stojícího vlaku? Spojte Výstup Hradlaře přímo se Vstupem <a href="handbook://block-signalslink:manageddock-oak">překladiště</a>.
-    <ytt-wiring points="115,55|385,190" blocks="signalslinkytt:signalman-both-north-down|signalslink:manageddock-oak" labels="Hradlař|Překladiště" tips="Výstup 0 bez vlaku, 1 za jízdy, 2 po zastavení.|Vstup 2 aktivuje sekci s podmínkou when 2." wires="0,1" values="0 / 1 / 2" hint="Najeďte myší pro popis pinů. Kliknutím otevřete stránku bloku."/>
+    <sl-icon src="signalslink:icons/pin" size="20"/> <strong>Výstup</strong> hlásí 0 na volné koleji, 1 při průjezdu a 2 při zastavení.<br>
+    <sl-icon src="signalslink:icons/pin" size="20"/> <strong>Hráči</strong> hlásí počet sedících hráčů v celé soupravě, nejvýše 15.<br>
+    <sl-fold id="signalman-crossing" title="Jak zpomalit vlak před přejezdem a rozsvítit výstrahu">
+    <sl-example>Příklad</sl-example> Po jednokolejce jezdí vlaky zleva doprava. Chcete, aby vlak před přejezdem zpomalil, při průjezdu rozsvítil světlo a za přejezdem se zase rozjel naplno. Podél koleje postavte tři Hradlaře. Na lokomotivě odemkněte termostat.<br>
+    <ytt-wiring points="65,45|65,185|65,325|250,325|250,185|435,45|435,185|435,325" blocks="signals:blocksource-north-down|signals:blockresistor-10-north-down|signalslinkytt:signalman-both-north-down|signalslinkytt:signalman-both-north-down|signals:blocklightbulb-off-north-down|signals:blocksource-north-down|signals:blockresistor-5-north-down|signalslinkytt:signalman-both-north-down" labels="Zdroj 15|Útlum 10|A · Zpomalit|B · Přejezd|Výstraha|Zdroj 15|Útlum 5|C · Naplno" tips="Výstup 15 připojte k rezistoru.|Po odečtení 10 zbude 5.|Vstup 5 sníží cílovou teplotu na polovinu maxima.|Výstup 1 při průjezdu, 2 při zastavení, 0 při volné koleji.|Svítí, když některý vůz zabírá sledovaný blok.|Výstup 15 připojte k rezistoru.|Po odečtení 5 zbude 10.|Vstup 10 obnoví plnou cílovou teplotu." wires="0,1|1,2|3,4|5,6|6,7" values="15|5|0–2|15|10" hint="Vlak jede od A přes B k C. Kliknutím otevřete stránku bloku."/>
+    <strong>A před přejezdem.</strong> Na Vstup přiveďte 5. Kotel začne chladnout k polovině bezpečné teploty. Rychlost neklesne hned ani přesně na polovinu. Projeďte trať s naloženým vlakem a pokud nestačí zpomalit, posuňte A dál před přejezd.<br>
+    <strong>B u přejezdu.</strong> Výstup připojte k <a href="handbook://block-signals:blocklightbulb-off-north-down">žárovce</a>. Rozsvítí se až při obsazení sledovaného bloku. Chcete-li, aby vlak také zahoukal, přiveďte na Vstup B signál 15.<br>
+    <strong>C za přejezdem.</strong> Přiveďte na Vstup 10. Kotel se začne znovu ohřívat na bezpečné maximum. Dejte C tak daleko za přejezd, aby ho při příjezdu lokomotivy k C minul i poslední vůz nejdelší soupravy.<br>
+    Jezdí vlaky oběma směry? Hasákem nastavte A a C jen pro jízdu doprava. Pro opačný směr přidejte druhou dvojici v obráceném pořadí. B ponechte pro oba směry.
+    </sl-fold>
+    <sl-fold id="signalman-unload" title="Jak vykládat jen vlaky z jednoho směru">
+    <a href="handbook://block-signalslink:manageddock-oak">Překladiště</a> samo čeká na zastavení. Hradlař navíc rozliší, odkud vlak přijel.<br><sl-example>Příklad</sl-example> Chcete vykládat ingoty jen z vlaků přijíždějících zleva? Nastavte Hradlaře hasákem na jízdu doprava. Spojte Výstup Hradlaře přímo se Vstupem <a href="handbook://block-signalslink:manageddock-oak">překladiště</a>.
     Na překladiště dejte tento pergamen. Řádek <strong>unload train boxcar when 2</strong> povolí vykládku skříňových vozů jen při signálu 2 od Hradlaře. Hradlaře postavte tak, aby po zastavení zůstal před ním vůz.<br>
     <sl-code>
     <strong>unload train boxcar when 2</strong><br>
@@ -126,8 +135,8 @@
     Mimo dohled hráčů udržujte nádraží načtené <a href="handbook://block-signalslink:chunkanchor-off-north">kotvou chunků</a>.
     </sl-fold>
     <sl-fold id="signalman-power" title="Výkon lokomotivy a houkání">
-    <strong>Vstup 1 až 10</strong> nastavuje cílovou teplotu kotle po desetinách bezpečného maxima. Povel dejte už ve stanici, protože ohřev chvíli trvá. Zamčený termostat změnu nedovolí. Nastavení si vlak odveze i mimo načtenou oblast.<br><sl-example>Příklad</sl-example> Signál 5 žádá polovinu bezpečného maxima, signál 10 celé maximum.<br>
-    <strong>Vstup 15</strong> – nechte ho připojený u přejezdu. Každý přijíždějící vlak jednou zahouká. Pro další povel téže soupravě změňte hodnotu na Vstupu. Signály 0 a 11 až 14 jen ponechají měření.
+    <sl-icon src="signalslink:icons/pin" size="20"/> <strong>Vstup 1 až 10</strong> nastavuje cílovou teplotu kotle po desetinách bezpečného maxima. Povel dejte už ve stanici, protože ohřev chvíli trvá. Zamčený termostat změnu nedovolí. Nastavení si vlak odveze i mimo načtenou oblast.<br><sl-example>Příklad</sl-example> Signál 5 žádá polovinu bezpečného maxima, signál 10 celé maximum.<br>
+    <sl-icon src="signalslink:icons/pin" size="20"/> <strong>Vstup 15</strong> – nechte ho připojený u přejezdu. Každý přijíždějící vlak jednou zahouká. Pro další povel téže soupravě změňte hodnotu na Vstupu. Signály 0 a 11 až 14 jen ponechají měření.
     </sl-fold>
 </translation>
 

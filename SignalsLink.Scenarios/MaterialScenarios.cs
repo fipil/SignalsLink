@@ -1,4 +1,5 @@
 using Atlas.XUnit;
+using SignalsLink.src.signals.link;
 using Vintagestory.API.Common;
 using Vintagestory.GameContent;
 using Xunit;
@@ -127,6 +128,57 @@ public class MaterialScenarios(ITestOutputHelper log) : ScenarioSite(log)
         Assert.Equal(0, Total(Start));
         Assert.NotNull(anvil.SelectedRecipe);
         Assert.Equal(bloom ? "ingot-iron" : "metalplate-copper", anvil.SelectedRecipe.Output.ResolvedItemstack.Collectible.Code.Path);
+    }
+
+    [AtlasTheory(DisplayName = "Kovářství a skladování · Doplnění koryta až po poslední porci")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RefillTroughAfterLastPortion(bool sleeve)
+    {
+        const string feedFilter = "game:grain-*";
+        const string troughCode = "trough-genericwood-small-ns";
+        var source = sleeve ? P(4, 0, 3) : Start;
+        if (sleeve)
+        {
+            PowerSource();
+            Ground(source);
+            Chest(source);
+            Ground(End);
+            Put(End, troughCode);
+            var sender = P(3, 0, 3);
+            Put(sender, "signalslink:sleevedamper-north-east");
+            Put(Pipe, "signalslink:sleevedamper-north-east");
+            await World.Ticks(5);
+            Apply(Pipe, feedFilter);
+            Link(sender, 2, Pipe, 2, LinkKind.Sleeve);
+        }
+        else await Line(feedFilter, to: troughCode);
+
+        var trough = Assert.IsType<BlockEntityTrough>(Map.GetBlockEntity(End));
+        Seed(End, 0, "grain-flax", 8);
+        var sensor = P(5);
+        Ground(sensor);
+        Put(sensor, "signalslink:blocksensor-off-fwd-west-down");
+        await World.Ticks(5);
+        Apply(sensor, "inventoryEmpty\noutput 4");
+        Wire(sensor, 1, Pipe);
+        await Drive(sensor, 1);
+
+        foreach (string feed in new[] { "grain-rye", "grain-flax", "grain-rye" })
+        {
+            for (int i = 0; i < 7; i++) Assert.True(trough.ConsumeOnePortion(null) > 0);
+            await World.Ticks(25);
+            Assert.Equal(1, Total(End));
+            Assert.Equal(0, Signal(Pipe));
+
+            Assert.True(trough.ConsumeOnePortion(null) > 0);
+            Assert.Null(Inv(End)[0].Itemstack);
+            // Hold back the supply until the eight-item request has reached the receiver.
+            await World.Until(() => Signal(Pipe) == 4, 90);
+            Seed(source, 0, feed, 8);
+            await World.Until(() => Total(End, feed) == 8 && Signal(Pipe) == 0, 180);
+            Assert.Equal(0, Total(source));
+        }
     }
 
     [AtlasTheory(DisplayName = "Kovářství a skladování · Plnění speciálního cíle")]

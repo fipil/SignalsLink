@@ -54,6 +54,26 @@ public class PressScenarios(ITestOutputHelper log) : ScenarioSite(log)
         await World.Until(() => Signal(Terminal) == 0, 120);
     }
 
+    [AtlasScenario(DisplayName = "Lis na ovoce · Čekání na plnou dávku")]
+    public async Task WaitForFullPress()
+    {
+        await Line(Read("press-full"), to: null);
+        Ground(End.DownCopy());
+        Put(End.DownCopy(), "fruitpress-ns");
+        Put(End, "fruitpresstop-ns");
+        var press = FruitPressAccess.TopAt(Map, End);
+        press.BucketSlot.Itemstack = Stack("woodbucket");
+        Seed(Start, 0, "fruit-blueberry", 16);
+        await Drive(Pipe);
+        await World.Until(() => Total(Start) == 0, 150);
+        await World.Ticks(60);
+        Assert.Equal(5d, FruitPressMash.LitresLeft(press.MashSlot.Itemstack));
+        Assert.False(FruitPressMash.IsPressing(press));
+        Seed(Start, 0, "fruit-blueberry", 16);
+        await World.Until(() => FruitPressMash.IsPressing(press), 180);
+        Assert.Equal(0, Total(Start));
+    }
+
     [AtlasScenario(DisplayName = "Lis na ovoce · Výměna vědra pod lisem")]
     public async Task Buckets()
     {

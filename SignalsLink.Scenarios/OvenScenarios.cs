@@ -59,7 +59,9 @@ public class OvenScenarios(ITestOutputHelper log) : ScenarioSite(log)
         Assert.Equal("coke", coal.inventory[0].Itemstack.Collectible.Code.Path);
         int amount = coal.inventory[0].StackSize;
         await World.Until(() => Signal(Terminal) == 0, 100);
-        Apply(valve, Read("cokeoven-unload"));
+        var unload = Read("cokeoven-unload");
+        Assert.Equal(unload, Read("auto-coke"));
+        Apply(valve, unload);
         await Drive(valve);
         await World.Until(() => Total(source, "coke") == amount, 170);
     }

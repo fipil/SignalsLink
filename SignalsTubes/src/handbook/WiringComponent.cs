@@ -16,6 +16,7 @@ internal sealed class WiringComponent : RichTextComponentBase
     readonly List<Node> nodes = new();
     readonly List<Wire> wires = new();
     readonly string hint;
+    readonly string[] axes;
     double scale, boardHeight;
     int tooltipNode = -1, pressed = -1;
     bool overLink;
@@ -36,6 +37,7 @@ internal sealed class WiringComponent : RichTextComponentBase
         BoundsPerLine = [new LineRectangled(0, 0, 0, 0)];
         string[] Parts(string key) => (token.Attributes.GetValueOrDefault(key) ?? "").Split('|');
         hint = token.Attributes.GetValueOrDefault("hint") ?? "";
+        axes = Parts("axes");
         var codes = Parts("blocks");
         var labels = Parts("labels");
         var tips = Parts("tips");
@@ -46,9 +48,11 @@ internal sealed class WiringComponent : RichTextComponentBase
             if (i >= codes.Length || i >= labels.Length || xy.Length != 2 ||
                 !int.TryParse(xy[0], out int x) || !int.TryParse(xy[1], out int y)) break;
             var block = api.World.GetBlock(new AssetLocation(codes[i]));
-            nodes.Add(new Node(x, y, block == null ? null : new DummySlot(new ItemStack(block)),
+            var slot = block == null ? null : new DummySlot(new ItemStack(block));
+            if (codes[i] == "game:chest-east") slot?.Itemstack.Attributes.SetString("type", "normal-generic");
+            nodes.Add(new Node(x, y, slot,
                 labels[i], tips.ElementAtOrDefault(i) ?? ""));
-            boardHeight = Math.Max(boardHeight, y + 56);
+            boardHeight = Math.Max(boardHeight, y + (axes.Length == 3 ? 100 : 56));
         }
         var values = Parts("values");
         int index = 0;
@@ -108,6 +112,7 @@ internal sealed class WiringComponent : RichTextComponentBase
             ctx.MoveTo(0, y); ctx.LineTo(Width, y - 250);
         }
         ctx.Stroke();
+        if (axes.Length == 3 && nodes.Count == 1) DrawAxes(ctx, nodes[0]);
         foreach (var wire in wires) DrawWire(ctx, wire);
         foreach (var node in nodes)
         {
@@ -144,6 +149,69 @@ internal sealed class WiringComponent : RichTextComponentBase
         ctx.Restore();
     }
 
+    // GetScanSphere places the first cell at Pos + forward + right. Its near
+    // corner coincides with the right vertex of the sensor tile drawn above.
+    void DrawAxes(Context ctx, Node sensor)
+    {
+        ctx.Save();
+        ctx.Translate(sensor.X + 35, sensor.Y + 10);
+        // Project the 3 x 2 x 3 example with the same footprint as the sensor.
+        void Point(int forward, int right, int up, bool move = false)
+        {
+            double x = 35 * (forward + right), y = 17 * (right - forward) - 40 * up;
+            if (move) ctx.MoveTo(x, y);
+            else ctx.LineTo(x, y);
+        }
+
+        ctx.SetSourceRGBA(.35, .85, .62, .18);
+        Point(0, 0, 0, true); Point(3, 0, 0); Point(3, 2, 0); Point(0, 2, 0);
+        ctx.ClosePath(); ctx.Fill();
+
+        ctx.LineWidth = 1;
+        ctx.SetSourceRGBA(.56, .88, .68, .55);
+        for (int i = 0; i <= 3; i++)
+        {
+            Point(i, 0, 0, true); Point(i, 2, 0);
+            Point(i, 0, 3, true); Point(i, 2, 3);
+            Point(0, 0, i, true); Point(0, 2, i); Point(3, 2, i);
+        }
+        for (int j = 0; j <= 2; j++)
+        {
+            Point(0, j, 0, true); Point(3, j, 0);
+            Point(0, j, 3, true); Point(3, j, 3);
+            Point(0, j, 0, true); Point(0, j, 3);
+        }
+        for (int i = 1; i <= 3; i++)
+        {
+            Point(i, 2, 0, true); Point(i, 2, 3);
+        }
+        Point(3, 0, 0, true); Point(3, 0, 3);
+        ctx.Stroke();
+
+        void Axis(double dx, double dy)
+        {
+            double length = Math.Sqrt(dx * dx + dy * dy);
+            ctx.Save();
+            ctx.Rotate(Math.Atan2(dy, dx));
+            ctx.LineWidth = 3;
+            ctx.MoveTo(0, 0); ctx.LineTo(length - 8, 0); ctx.Stroke();
+            ctx.MoveTo(length, 0); ctx.LineTo(length - 11, -5); ctx.LineTo(length - 11, 5);
+            ctx.ClosePath(); ctx.Fill();
+            ctx.Restore();
+        }
+        ctx.SetSourceRGB(1, .76, .29);
+        Axis(105, -51);
+        Axis(70, 34);
+        Axis(0, -120);
+        ctx.SetSourceRGBA(.09, .075, .06, .95);
+        ctx.Rectangle(55, -80, 108, 23);
+        ctx.Fill();
+        Caption(ctx, axes[0], 109, -69, 104);
+        Caption(ctx, axes[1], 70, 53, 130);
+        Caption(ctx, axes[2], -45, -135, 105);
+        ctx.Restore();
+    }
+
     void DrawWire(Context ctx, Wire wire)
     {
         double dx = wire.To.X - wire.From.X, dy = wire.To.Y - wire.From.Y;
@@ -155,7 +223,9 @@ internal sealed class WiringComponent : RichTextComponentBase
         ctx.Translate(x, y);
         ctx.Rotate(Math.Atan2(dy, dx));
         ctx.Translate(0, lane);
-        double end = length / 2 - 27;
+        // Leave room for the caption below a block on vertical connections.
+        double start = length / 2 - (dx == 0 && dy > 0 ? 52 : 27);
+        double end = length / 2 - (dx == 0 && dy < 0 ? 52 : 27);
         void Color()
         {
             if (wire.Kind == "sense") ctx.SetSourceRGB(.56, .88, .68);
@@ -166,10 +236,10 @@ internal sealed class WiringComponent : RichTextComponentBase
         Color();
         ctx.LineWidth = 3;
         if (wire.Kind == "sense") ctx.SetDash(new double[] { 4, 4 }, 0);
-        ctx.MoveTo(-end, 0); ctx.LineTo(end - 8, 0); ctx.Stroke();
+        ctx.MoveTo(-start, 0); ctx.LineTo(end - 8, 0); ctx.Stroke();
         ctx.MoveTo(end, 0); ctx.LineTo(end - 11, -6); ctx.LineTo(end - 11, 6);
         ctx.ClosePath(); ctx.Fill();
-        ctx.Arc(-end, 0, 4, 0, 2 * Math.PI); ctx.Fill();
+        ctx.Arc(-start, 0, 4, 0, 2 * Math.PI); ctx.Fill();
         ctx.Restore();
         if (wire.Label.Length == 0) return;
         x -= dy / length * lane;
@@ -215,6 +285,8 @@ internal sealed class WiringComponent : RichTextComponentBase
 
         // Only the default delay setting has a handbook entry. Resistors have one per value.
         string code = node.Slot.Itemstack.Collectible.Code.ToShortString();
+        if (code.StartsWith("signalslink:hosevalve", StringComparison.Ordinal))
+            code = "signalslink:hosevalve-north-down";
         if (code.StartsWith("signals:blockdelay-north-down-", StringComparison.Ordinal))
             code = "signals:blockdelay-north-down-1";
         args.Handled = true;

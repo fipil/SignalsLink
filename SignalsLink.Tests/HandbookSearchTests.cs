@@ -169,8 +169,8 @@ public class HandbookSearchTests
         var page = Czech("SignalsLink")["signalslink:block-handbooktext-sleevejunction"];
         var example = Tags(VtmlParser.Tokenize(null, page), "sl-fold").Single(t => t.Attributes["id"] == "junction-example");
         var content = VtmlParser.Tokenize(null, FoldComponent.ToVtml(example));
-        var diagram = Assert.Single(Tags(content, "sl-sort"));
-        Assert.Equal(new[] { "Zdroj", "1. Měď", "2. Cín", "3. Zbytek" }, diagram.Attributes["labels"].Split('|'));
+        var diagram = Assert.Single(Tags(content, "sl-wiring"));
+        Assert.Equal(new[] { "Zdroj", "1. Měď", "2. Cín", "3. Zbytek", "Truhla", "Truhla", "Truhla", "Truhla" }, diagram.Attributes["labels"].Split('|'));
         var papers = Tags(content, "sl-code").Select(t => CodeBlockComponent.PlainText(CodeBlockComponent.ExtractLines(t)));
         Assert.Equal(new[] { "sort", "game:ingot-copper", "game:ingot-tin", "*" }, papers);
     }
@@ -181,9 +181,9 @@ public class HandbookSearchTests
         var page = Czech("SignalsLink")["signalslink:block-handbooktext-hosejunction"];
         var example = Tags(VtmlParser.Tokenize(null, page), "sl-fold").Single(t => t.Attributes["id"] == "hosejunction-example");
         var content = VtmlParser.Tokenize(null, FoldComponent.ToVtml(example));
-        var diagram = Assert.Single(Tags(content, "sl-sort"));
-        Assert.Equal("true", diagram.Attributes["liquid"]);
-        Assert.Equal(new[] { "Zdroj", "1. Rezerva", "2. Přebytek" }, diagram.Attributes["labels"].Split('|'));
+        var diagram = Assert.Single(Tags(content, "sl-wiring"));
+        Assert.Equal(3, diagram.Attributes["blocks"].Split('|').Count(b => b == "game:barrel"));
+        Assert.Equal(new[] { "Zdroj", "1. Rezerva", "2. Přebytek", "Sud", "Sud", "Sud" }, diagram.Attributes["labels"].Split('|'));
         var papers = Tags(content, "sl-code").Select(t => CodeBlockComponent.PlainText(CodeBlockComponent.ExtractLines(t)));
         Assert.Equal(new[] { "game:water-*\nsort", "game:water-*\nkeep 5", "game:water-*" }, papers);
     }
@@ -303,7 +303,8 @@ public class HandbookSearchTests
                 IPaperConditionsHost host = key[prefix.Length..] switch
                 {
                     "firewood" or "boat" => new src.signals.manageddock.BEManagedDock(),
-                    "cokeoven" => new src.signals.sleeve.BlockEntitySleeveDamper(),
+                    var pile when pile.StartsWith("piles-") && text.StartsWith("load yard") => new src.signals.manageddock.BEManagedDock(),
+                    "coke" or "cokeoven" => new src.signals.sleeve.BlockEntitySleeveDamper(),
                     "condenser" => new src.signals.hose.BlockEntityHoseValve(),
                     "barrel" or "bucket" when text.Contains("game:water-*") => new src.signals.hose.BlockEntityHoseValve(),
                     _ => new src.signals.managedchute.BEManagedChute()
@@ -313,7 +314,7 @@ public class HandbookSearchTests
                 count++;
             }
         }
-        Assert.Equal(58, count);
+        Assert.Equal(76, count);
     }
 
     [Fact]
