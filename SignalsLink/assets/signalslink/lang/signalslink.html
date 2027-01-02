@@ -989,14 +989,14 @@
     Nabitý <a href="handbook://block-signalslink:igniter-fwd-north-down">zapalovač</a> namiřte na kotel. Změnou signálu z 0 na 1 na jeho Vstupu vyšlete jiskru. Před dalším zapálením vraťte signál na 0.
     </sl-fold>
     <sl-fold id="boiler-feed" title="Jak doplňovat nápoj ze sudu">
-    Na sud s nápojem k destilaci i na kotel připojte po jednom <a href="handbook://block-signalslink:hosevalve-north-down">řízeném ventilu</a>. Spojte je <a href="handbook://item-signalslink:hose">hadicí</a> a signál 15 přiveďte jen k ventilu u kotle. Před zapálením ověřte, že má kondenzátor chladicí vodu a přistavené <a href="handbook://block-woodbucket">vědro</a>.
+    Na sud s nápojem k destilaci i na kotel připojte po jednom <a href="handbook://block-signalslink:hosevalve-north-down">řízeném ventilu</a>. Spojte je <a href="handbook://item-signalslink:hose">hadicí</a> a signál 15 přiveďte jen k ventilu u kotle. Před zapálením přistavte ke kondenzátoru <a href="handbook://block-woodbucket">vědro</a>. Pro vyšší výtěžnost doplňte i chladicí vodu.
     </sl-fold>
     </sl-fold>
 </translation>
 
 <translation key="signalslink:handbooktext-vanilla-condenser">
     <sl-fold id="auto-condenser" title="Automatizace se SignalsLink" icon="signals:blocksource-north-down" heading="true">
-    Kondenzátor má pro <a href="handbook://block-signalslink:hosevalve-north-down">řízený ventil</a> dva sloty. Slot 1 je chladicí voda a slot 2 kapalina v přistaveném vědru. Bez výběru cíle ventil doplňuje nejprve chladicí vodu.<br>
+    Kondenzátor má pro <a href="handbook://block-signalslink:hosevalve-north-down">řízený ventil</a> dva sloty. Slot 1 je chladicí voda a slot 2 kapalina v přistaveném vědru. Destilovat můžete i bez vody. Když se ale vědro postupně plní, bez chlazení přijdete v průměru o polovinu destilátu. První kapka do prázdného vědra se zachytí vždy a nespotřebuje žádnou vodu.<br>
     <sl-fold id="condenser-water" title="Jak doplňovat jen chladicí vodu">
     <sl-example>Příklad</sl-example> Jak doplňovat chladicí vodu a nepustit ji do vědra? Spojte <a href="handbook://block-signalslink:hosevalve-north-down">řízený ventil</a> u kondenzátoru <a href="handbook://item-signalslink:hose">hadicí</a> se <a href="handbook://block-signalslink:hoseintake">sáním</a> ve vodě. Přiveďte na Vstup ventilu 15. Tento pergamen zabrání tomu, aby po naplnění zásobníku natekla voda i do vědra.<br>
     <sl-code>
@@ -1004,7 +1004,7 @@
     <strong>target 1</strong></sl-code>
     </sl-fold>
     <sl-fold id="condenser-drain" title="Jak odebírat destilát bez výměny vědra">
-    <sl-example>Příklad</sl-example> Chcete odvádět destilát do sudu a nechat chladicí vodu na místě? Přistavte prázdné <a href="handbook://block-woodbucket">vědro</a>. Další dvojici <a href="handbook://block-signalslink:hosevalve-north-down">ventilů</a> spojte <a href="handbook://item-signalslink:hose">hadicí</a> mezi kondenzátorem a sběrným sudem. Pergamen a signál 15 patří na ventil u sudu. Ze zdroje vyberte slot 2, jinak byste mohli odsávat chladicí vodu.<br>
+    <sl-example>Příklad</sl-example> Chcete odvádět destilát do sudu a nechat chladicí vodu na místě? Přistavte prázdné <a href="handbook://block-woodbucket">vědro</a>. Ventil na kondenzátoru spojte <a href="handbook://item-signalslink:hose">hadicí</a> s <a href="handbook://block-signalslink:hosevalve-north-down">ventilem</a> na sběrném sudu. Pokud už doplňujete chladicí vodu, připojte obě hadice ke stejnému ventilu na kondenzátoru. Pergamen a signál 15 patří na ventil u sudu. Ze zdroje vyberte slot 2, jinak byste mohli odsávat chladicí vodu.<br>
     <sl-code>
     *<br>
     <strong>source 2</strong></sl-code>
@@ -1472,17 +1472,16 @@
     <strong>Výlevka</strong> – ventil položený na zem kapalinu nenávratně vypouští. Vodu tak do světa neumístíte.<br>
     Ventil nepřenáší lávu. Horká voda se při přečerpání ochladí na okolní teplotu.
     </sl-fold>
-    <sl-fold id="valve-bucket" title="Vědro u lisu nebo kondenzátoru">
-    U <a href="handbook://block-fruitpress-ns">lisu na ovoce</a> připojte ventil ke spodnímu bloku. U lisu i <a href="handbook://block-condenser-west">kondenzátoru</a> je přistavené <a href="handbook://block-woodbucket">vědro</a> ve slotu 2. Kondenzátor má navíc ve slotu 1 chladicí vodu, kterou ventil doplňuje přednostně.<br>
-    <sl-example>Příklad</sl-example> <strong>Odsávání z vědra</strong> – na ventil u sběrné nádoby dejte tento pergamen. Slot zdroje patří vzdálenému konci hadice.<br>
+    <sl-fold id="valve-bucket" title="Jak odebírat šťávu z lisu nebo destilát z kondenzátoru">
+    U <a href="handbook://block-fruitpress-ns">lisu na ovoce</a> připojte ventil ke spodnímu bloku, u <a href="handbook://block-condenser-west">kondenzátoru</a> k jeho tělu. U obou zařízení je přistavené <a href="handbook://block-woodbucket">vědro</a> ve slotu 2. Slot 1 kondenzátoru patří chladicí vodě.<br>
+    <sl-example>Příklad</sl-example> <strong>Jak sbírat destilát do sudu?</strong> K výtoku kondenzátoru přistavte prázdné vědro. Ventil na kondenzátoru spojte <a href="handbook://item-signalslink:hose">hadicí</a> s ventilem na <a href="handbook://block-barrel">sudu</a>. Pergamen dejte na <strong>ventil u sudu</strong> a na jeho Vstup přiveďte 15. Příkaz <strong>source 2</strong> odčerpává z vědra přibývající destilát a chladicí vodu nechá na místě. Stejným předpisem odeberete šťávu z vědra u lisu.<br>
     <sl-code>
     *<br>
     <strong>source 2</strong></sl-code>
-    <sl-example>Příklad</sl-example> <strong>Plnění prázdného vědra</strong> – k výtoku kondenzátoru přistavte prázdné vědro a tento pergamen dejte na ventil u kondenzátoru. Přiveďte k němu signál 15. Do prázdného vědra načerpá najednou pět litrů vody.<br>
+    <sl-example>Příklad</sl-example> <strong>Jak zároveň doplňovat chladicí vodu?</strong> Když se vědro postupně plní, chlazení zvyšuje výtěžnost destilace. Ke <strong>stejnému ventilu na kondenzátoru</strong> připojte druhou <a href="handbook://item-signalslink:hose">hadici</a> od <a href="handbook://block-signalslink:hoseintake">sání</a> ve vodě. Na ventil u kondenzátoru dejte tento pergamen a na jeho Vstup přiveďte 15. Příkaz <strong>target 1</strong> pustí vodu jen do chladicího zásobníku. Do vědra s destilátem se tak nedostane.<br>
     <sl-code>
     game:water-*<br>
-    <strong>target 2 ifEmpty</strong><br>
-    amount 5</sl-code>
+    <strong>target 1</strong></sl-code>
     </sl-fold>
     <sl-fold id="valve-output" title="Hlášení hladiny a zapečetění sudu">
     <sl-icon src="signalslink:icons/pin" size="20"/><strong>Výstup</strong> – signál nastavíte příkazem <strong>output</strong>. Samotné měření vodu nečerpá.<br><sl-example>Příklad</sl-example> Tento pergamen na ventilu u <a href="handbook://block-barrel">sudu</a> hlásí 15, když je v sudu alespoň 20 litrů vody.<br>
